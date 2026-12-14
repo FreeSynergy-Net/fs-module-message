@@ -39,7 +39,7 @@ fn c3_open_does_not_exist_without_test_support() {
     .unwrap();
     // The same versions as the crate itself, and nothing new to fetch.
     std::fs::copy(
-        Path::new(core).join("../../Cargo.lock"),
+        Path::new(&core).join("../../Cargo.lock"),
         dir.join("Cargo.lock"),
     )
     .unwrap();
