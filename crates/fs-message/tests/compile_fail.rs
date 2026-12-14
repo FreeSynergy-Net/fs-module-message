@@ -27,7 +27,8 @@ fn c3_open_does_not_exist_without_test_support() {
     let tmp = Path::new(env!("CARGO_TARGET_TMPDIR"));
     let dir = tmp.join("compile-fail-crate");
     std::fs::create_dir_all(&dir).unwrap();
-    let core = env!("CARGO_MANIFEST_DIR");
+    // A TOML path wants forward slashes (Windows paths carry backslashes).
+    let core = env!("CARGO_MANIFEST_DIR").replace('\\', "/");
     std::fs::write(
         dir.join("Cargo.toml"),
         format!(
