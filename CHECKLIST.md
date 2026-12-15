@@ -12,6 +12,6 @@ These are the open items for this repo.
 - [ ] module trait and catalog (service crate, commands, forms, texts)
 - [ ] upgrade commits (one per dependency, licence check in the commit)
 - [ ] live-server tests before V1 (own Linux workflow, skipped on Windows with a reason)
-- [ ] 15.12. After CN-1 (plan PLAN-cooperation-platforms rev 9): send and receive through a linked conversation: `message.send` names a conversation and the module picks the linked connection(s) (fan-out via the bridge); incoming messages land as our objects; `message.link` / `message.unlink` connect a conversation to a platform chat; own small package with its own row (mail + Matrix first)
+- [ ] 15.12. After the common connection base (cooperation-platforms plan, revision 9): send and receive through a linked conversation: `message.send` names a conversation and the module picks the linked connection(s) (fan-out via the bridge); incoming messages land as our objects; `message.link` / `message.unlink` connect a conversation to a platform chat; own small package with its own row (mail + Matrix first)
 
 Prepared with the help of an AI assistant (Claude).
