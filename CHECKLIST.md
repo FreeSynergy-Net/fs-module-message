@@ -15,3 +15,8 @@ These are the open items for this repo.
 - [ ] 15.12. After the common connection base (cooperation-platforms plan, revision 9): send and receive through a linked conversation: `message.send` names a conversation and the module picks the linked connection(s) (fan-out via the bridge); incoming messages land as our objects; `message.link` / `message.unlink` connect a conversation to a platform chat; own small package with its own row (mail + Matrix first)
 
 Prepared with the help of an AI assistant (Claude).
+- [ ] 21.12. Copies that leave the owner are recorded as outgoing activities · sent attachments and broadcasts to outside targets are recorded as AS2 outgoing activities; received attachments stay unstated with keep-private only
+- [ ] 21.12. Guard module of the messages program needs full review · The AI guard (about 14,600 lines) becomes a module with a full security review
+- [ ] 21.12. Message module provider trait MessageProvider · Provider trait named MessageProvider (legacy name taken) for the message provider contract, CN-3
+- [ ] 21.12. Move the messages core and guard into a module with a local test provider · mail and matrix connections later
+- [ ] 21.12. One conversion to the wire risk type · The legacy wire risk type stays only at the wire edge, with one conversion function in the message module
