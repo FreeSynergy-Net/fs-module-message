@@ -68,3 +68,136 @@ fn the_words_are_the_natives_of_the_note() {
         ]
     );
 }
+
+// ---- the forms and the sample set of the sheet ----
+
+fn sheet_file(name: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../sheet")
+        .join(name);
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+/// The field names of the kind `object` in the sheet.
+fn fields_of(object: &str) -> Vec<String> {
+    let sheet = sheet();
+    let kind = sheet["kinds"]
+        .as_array()
+        .expect("kinds")
+        .iter()
+        .find(|k| k["object"].as_str() == Some(object))
+        .unwrap_or_else(|| panic!("no kind {object}"));
+    kind["field"]
+        .as_array()
+        .expect("fields")
+        .iter()
+        .map(|f| f["name"].as_str().expect("name").to_owned())
+        .collect()
+}
+
+#[test]
+fn the_forms_are_the_released_ones_over_the_kinds_of_the_sheet() {
+    let forms: serde_json::Value =
+        serde_json::from_str(&sheet_file("forms.json")).expect("forms.json is JSON");
+    let forms = forms.as_array().expect("a list of forms");
+    let types: Vec<&str> = forms
+        .iter()
+        .map(|f| f["type"].as_str().expect("type"))
+        .collect();
+    assert_eq!(
+        types,
+        ["Conversation", "Message"],
+        "the list of conversations and the thread"
+    );
+    for form in forms {
+        // no form name is invented: only the released `rows` is used (a `thread` form is a card for the forms kernel)
+        assert_eq!(form["name"], "rows");
+        assert_eq!(form["version"], "1.0.0");
+        let object = form["type"].as_str().expect("type");
+        let known = fields_of(object);
+        for column in form["map"]["columns"].as_array().expect("columns") {
+            let column = column.as_str().expect("column");
+            assert!(
+                known.iter().any(|k| k == column),
+                "{object}: column {column} is no field"
+            );
+        }
+        let label = form["map"]["label"].as_str().expect("label");
+        assert!(
+            known.iter().any(|k| k == label),
+            "{object}: label {label} is no field"
+        );
+        for name in form["fields"].as_object().expect("fields").keys() {
+            assert!(
+                known.iter().any(|k| k == name),
+                "{object}: form field {name} is no field"
+            );
+        }
+    }
+}
+
+#[test]
+fn every_label_of_the_sheet_has_its_english_text() {
+    let texts = sheet_file("texts/en.mf2");
+    let keys: Vec<&str> = texts
+        .lines()
+        .filter_map(|l| l.split_once(" = ").map(|(k, _)| k.trim()))
+        .collect();
+    let source = sheet_file("commands.toml");
+    for line in source.lines() {
+        for part in line.split("label = \"").skip(1) {
+            let label = part.split('"').next().expect("a label");
+            assert!(
+                keys.contains(&label),
+                "label {label} has no text in texts/en.mf2"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_sample_set_is_invented_labelled_and_consistent() {
+    let text = sheet_file("samples.toml");
+    let sample: toml::Table = text.parse().expect("samples.toml is TOML");
+    assert_eq!(sample["source"].as_str(), Some("message.sample"));
+    assert!(
+        text.lines().take(6).any(|l| l.contains("fictional")),
+        "the file says at its top that every person and text is invented"
+    );
+    let conversations = sample["conversations"].as_array().expect("conversations");
+    let messages = sample["messages"].as_array().expect("messages");
+    let memberships = sample["memberships"].as_array().expect("memberships");
+    assert!(conversations.len() >= 2 && messages.len() >= 4);
+    for m in messages {
+        let context = m["context"].as_str().expect("context");
+        assert!(
+            conversations
+                .iter()
+                .any(|c| c["id"].as_str() == Some(context)),
+            "message {} names a conversation that is not in the set",
+            m["id"]
+        );
+        let author = m["author"].as_str().expect("author");
+        assert!(
+            memberships.iter().any(|s| {
+                s["conversation"].as_str() == Some(context) && s["person"].as_str() == Some(author)
+            }),
+            "the author of {} is not a participant of its conversation",
+            m["id"]
+        );
+        assert_eq!(
+            m["aiMarked"].as_bool(),
+            Some(false),
+            "slice 1: no AI messages in the sample"
+        );
+    }
+    // sample people are ids that exist nowhere else
+    for s in memberships {
+        assert!(
+            s["person"]
+                .as_str()
+                .expect("person")
+                .starts_with("urn:uuid:")
+        );
+    }
+}

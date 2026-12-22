@@ -1,0 +1,92 @@
+# The fixed sample set of the message module: the programs point to its source id, they ship no copy of their own.
+source = "message.sample"
+
+# EVERYTHING here is fictional: the people, the addresses and the texts are invented and say nothing about a real person or a real
+# talk. The people are sample ids that exist nowhere else; no AI writes in this set (the AI seats are barred in slice 1).
+# Import data, TOML (CLAUDE.md section 8). The records of a conversation, its participants (one open stay each) and its messages.
+
+[[conversations]]
+id = "conversation-lunch"
+title = "Lunch on Friday"
+form = "chat"
+createdBy = "urn:uuid:0190a000-0000-7000-8000-0000000000b1"
+
+[[conversations]]
+id = "conversation-garden"
+title = "Garden working day"
+form = "chat"
+createdBy = "urn:uuid:0190a000-0000-7000-8000-0000000000b2"
+
+[[memberships]]
+id = "membership-lunch-ada"
+conversation = "conversation-lunch"
+person = "urn:uuid:0190a000-0000-7000-8000-0000000000b1"
+joinedAt = "2026-12-01T09:00:00Z"
+sharedHistory = true
+
+[[memberships]]
+id = "membership-lunch-bruno"
+conversation = "conversation-lunch"
+person = "urn:uuid:0190a000-0000-7000-8000-0000000000b2"
+joinedAt = "2026-12-01T09:00:00Z"
+sharedHistory = true
+
+[[memberships]]
+id = "membership-garden-bruno"
+conversation = "conversation-garden"
+person = "urn:uuid:0190a000-0000-7000-8000-0000000000b2"
+joinedAt = "2026-12-02T18:30:00Z"
+sharedHistory = true
+
+[[memberships]]
+id = "membership-garden-clara"
+conversation = "conversation-garden"
+person = "urn:uuid:0190a000-0000-7000-8000-0000000000b3"
+joinedAt = "2026-12-02T18:30:00Z"
+sharedHistory = true
+
+[[messages]]
+id = "message-lunch-1"
+context = "conversation-lunch"
+author = "urn:uuid:0190a000-0000-7000-8000-0000000000b1"
+body = "Shall we eat at the market hall on Friday?"
+bodyMediaType = "plain"
+sent = "2026-12-01T09:05:00Z"
+delivery = "sent"
+encryption = "none"
+aiMarked = false
+
+[[messages]]
+id = "message-lunch-2"
+context = "conversation-lunch"
+inReplyTo = "message-lunch-1"
+author = "urn:uuid:0190a000-0000-7000-8000-0000000000b2"
+body = "Yes, at one o'clock? I will bring the **map**."
+bodyMediaType = "markdown"
+sent = "2026-12-01T09:12:00Z"
+delivery = "sent"
+encryption = "none"
+aiMarked = false
+
+[[messages]]
+id = "message-garden-1"
+context = "conversation-garden"
+author = "urn:uuid:0190a000-0000-7000-8000-0000000000b3"
+body = "Saturday at ten, bring gloves. Tea and soup are on us."
+bodyMediaType = "plain"
+sent = "2026-12-02T18:40:00Z"
+delivery = "sent"
+encryption = "none"
+aiMarked = false
+
+[[messages]]
+id = "message-garden-2"
+context = "conversation-garden"
+inReplyTo = "message-garden-1"
+author = "urn:uuid:0190a000-0000-7000-8000-0000000000b2"
+body = "I can take two wheelbarrows."
+bodyMediaType = "plain"
+sent = "2026-12-02T18:55:00Z"
+delivery = "sent"
+encryption = "none"
+aiMarked = false

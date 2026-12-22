@@ -8,10 +8,10 @@ These are the open items for this repo.
 - [ ] 23.12. Before a door client implements `GuardWrites`: `place_question` with an explicit conversation must be limited to the guard's own or the engine's own conversations, with a kit row (`check_writes`) that refuses a foreign one. Today the real port loads any conversation, which is fine in-process only (advisor card K1).
 - [ ] 23.12. `message_reads.rs` still puts the module's own error text into `unavailable`; give it a code like `guard_writes.rs` (`message-module-unavailable`).
 - [ ] fs-messages gets "replaced by" this module (after the mail and Matrix moves)
-- [ ] a local test provider: replaced by the core's in-box route (decided 23.12.): M-1 done (LocalDirectory, judge, kit rows); M-2..M-5 per ideas/NOTE-message-module-kinds.md
+- [ ] a local test provider: the in-box route replaces it for local people (decided 23.12.): M-1 done (LocalDirectory, judge, kit rows); `LocalProvider` (in memory, for tests and demos of the remote route) is written (5 rows); M-3..M-5 per ideas/NOTE-message-module-kinds.md
 - [x] licence files like the sibling repos - 14.12.2026
 - [x] adapt to the released contracts (fs-objects 0.5, fs-kernel-interfaces 0.8; real drift 7 literals + 1 impl, all 199 tests pass) - 23.12.2026
-- [ ] module trait and catalog (service crate, commands, forms, texts)
+- [ ] module trait and catalog (service crate, commands, forms, texts): the sheet, the two forms (`rows` of Conversation and `rows` of Message as the thread; a real `thread` form is a card at fs-kernel-forms), the texts and `sheet/samples.toml` are written and tested; OPEN: the service crate with the five natives (M-3) and the hybrid release mode of the tool
 - [ ] upgrade commits (one per dependency, licence check in the commit)
 - [ ] live-server tests before V1 (own Linux workflow, skipped on Windows with a reason)
 - [ ] 15.12. After the common connection base (cooperation-platforms plan, revision 9): send and receive through a linked conversation: `message.send` names a conversation and the module picks the linked connection(s) (fan-out via the bridge); incoming messages land as our objects; `message.link` / `message.unlink` connect a conversation to a platform chat; own small package with its own row (mail + Matrix first)

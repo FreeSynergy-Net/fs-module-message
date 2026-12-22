@@ -47,8 +47,8 @@ pub use listener::{Listener, Subscription};
 pub use messenger::{CONTRACT_VERSION, Messenger};
 pub use model::*;
 pub use provider::{
-    FetchBatch, Outgoing, OutgoingAttachment, Provider, ProviderCursor, RawAttachment, RawMessage,
-    RawToolCall, SendReceipt, TurnScope,
+    FetchBatch, LocalProvider, Outgoing, OutgoingAttachment, Provider, ProviderCursor,
+    RawAttachment, RawMessage, RawToolCall, SendReceipt, TurnScope,
 };
 pub use receipts::{ReceiptChoice, receipts_both_ways};
 pub use repo::{GuardPort, MessengerConfig, MessengerRepo};

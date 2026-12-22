@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+
+- Added (not released): `fs-message::LocalProvider`, a provider that keeps everything in memory (records what it was asked to send, hands out queued batches once each, plans encryption by the keys it was told, can be told to fail), so conversations and sends can be shown and tested without mail or Matrix; the sheet gets `sheet/forms.json` (the released form `rows` over Conversation and over Message as the thread, no new form name) and `sheet/samples.toml` (the fixed fictional sample set `message.sample`: two conversations, participants, four messages). Rows in `tests/local_provider.rs` and `fs-message-rules/tests/sheet.rs`. Written with AI help (Claude Sonnet 5.5, controller C13).
+
 ## 0.2.0
 
 - Working version, only lightly tested, may change (pre-V1).

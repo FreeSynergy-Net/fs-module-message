@@ -1,0 +1,42 @@
+[
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Conversation",
+    "map": {
+      "items": "Conversation",
+      "label": "title",
+      "columns": [
+        "form",
+        "createdBy"
+      ]
+    },
+    "fields": {
+      "title": "text",
+      "form": "text",
+      "createdBy": "text"
+    }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Message",
+    "map": {
+      "items": "Message",
+      "label": "body",
+      "columns": [
+        "author",
+        "sent",
+        "aiMarked",
+        "delivery"
+      ]
+    },
+    "fields": {
+      "body": "text",
+      "author": "text",
+      "sent": "text",
+      "aiMarked": "text",
+      "delivery": "text"
+    }
+  }
+]

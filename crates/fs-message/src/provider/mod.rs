@@ -1,10 +1,12 @@
 //! What a connector offers (ADR 0045); real connectors live in their own crates.
 
+mod local;
 mod outgoing;
 mod raw;
 mod traits;
 mod turn;
 
+pub use local::LocalProvider;
 pub(crate) use outgoing::OutgoingBody;
 pub use outgoing::{Outgoing, OutgoingAttachment, SendReceipt};
 pub use raw::{FetchBatch, ProviderCursor, RawAttachment, RawMessage, RawToolCall};
