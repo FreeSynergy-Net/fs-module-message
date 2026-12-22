@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added: the write side of the contract, `GuardWrites` (`place_question`, `update_call`, `announce_call`, `delete_settled_question`, `settle_open_calls`, `stop_turns`, all answering `Result<_, Refusal>`), with the values `PlacedCall`, `SettledCalls` and `GuardProfile` (a non-empty profile name) in `fs-module-message-contract`. `GuardAttach::Port` is now a `GuardWrites`; `GuardPort` implements it (small adapter file `guard_writes.rs`); the conformance kit has `check_writes` and an in-memory `FakeWrites`. `PlacedCall` and `SettledCalls` moved to the contract crate and stay re-exported by `fs-message`, whose `GuardPort` returns them. Written with AI help (Claude Sonnet 5.5, controller C13).
+
 ## 0.1.0
 
 - Release (pre-V1 working version, only lightly tested, may change): the crates `fs-message` and `fs-module-message-contract` are published to the registry `freesynergy` (`publish = ["freesynergy"]`); the repo has the release callers written by `fs-release repo-init` (check, windows, release, `.fs/release.toml`). Version 0.1.0 (not 0.0.1) so that additive patch releases reach the guard module without a repin.

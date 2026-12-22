@@ -19,6 +19,7 @@ mod guard_attach;
 mod guard_note;
 mod guard_port;
 mod guard_turns;
+mod guard_writes;
 mod handle;
 mod ideas;
 mod ingest;

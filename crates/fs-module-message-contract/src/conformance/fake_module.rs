@@ -10,6 +10,7 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::module::Refusal;
 
 use super::attach_kit::AttachHarness;
+use super::fake_writes::FakeWrites;
 use crate::refusal::{GUARD_ATTACHED, PROVIDERS_REGISTERED, STORE_SHARED, already_held};
 use crate::{EngineGuard, GuardAttach, SenderLookup, StoreIdentity};
 
@@ -24,14 +25,14 @@ pub struct FakeModule {
 }
 
 impl GuardAttach for FakeModule {
-    type Port = ();
+    type Port = FakeWrites;
 
     fn attach(
         &self,
         _: Arc<dyn EngineGuard>,
         _: Arc<dyn SenderLookup>,
         store: Option<StoreIdentity>,
-    ) -> Result<(), Refusal> {
+    ) -> Result<FakeWrites, Refusal> {
         if store == Some(StoreIdentity::new(OWN_STORE)) {
             return Err(already_held(STORE_SHARED));
         }
@@ -41,7 +42,7 @@ impl GuardAttach for FakeModule {
         if self.attached.swap(true, Ordering::SeqCst) {
             return Err(already_held(GUARD_ATTACHED));
         }
-        Ok(())
+        Ok(FakeWrites::default())
     }
 }
 
@@ -50,15 +51,15 @@ impl GuardAttach for FakeModule {
 pub struct LeakyModule;
 
 impl GuardAttach for LeakyModule {
-    type Port = ();
+    type Port = FakeWrites;
 
     fn attach(
         &self,
         _: Arc<dyn EngineGuard>,
         _: Arc<dyn SenderLookup>,
         _: Option<StoreIdentity>,
-    ) -> Result<(), Refusal> {
-        Ok(())
+    ) -> Result<FakeWrites, Refusal> {
+        Ok(FakeWrites::default())
     }
 }
 

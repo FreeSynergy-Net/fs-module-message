@@ -8,9 +8,11 @@
 mod attach_kit;
 mod fake;
 mod fake_module;
+mod fake_writes;
 mod kit;
 
 pub use attach_kit::{AttachHarness, check_attach};
 pub use fake::{FakeGuard, FakeLookup, FakeMessages};
 pub use fake_module::{FakeHarness, FakeModule, LeakyModule};
+pub use fake_writes::{FakeWrites, check_writes};
 pub use kit::{check_guard, check_lookup, check_reads};

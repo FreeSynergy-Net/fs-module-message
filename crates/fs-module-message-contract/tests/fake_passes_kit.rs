@@ -3,8 +3,8 @@
 //! Pattern: Test Kit run on its own fake.
 
 use fs_module_message_contract::conformance::{
-    FakeGuard, FakeHarness, FakeLookup, FakeMessages, FakeModule, LeakyModule, check_attach,
-    check_guard, check_lookup, check_reads,
+    FakeGuard, FakeHarness, FakeLookup, FakeMessages, FakeModule, FakeWrites, LeakyModule,
+    check_attach, check_guard, check_lookup, check_reads, check_writes,
 };
 use fs_module_message_contract::{MessageEntry, SenderKind, SenderName};
 use fs_objects::ObjectId;
@@ -46,4 +46,9 @@ async fn a_leaky_module_fails_the_attach_kit() {
 #[test]
 fn an_empty_sender_is_no_sender() {
     assert!(SenderName::parse("  ").is_none());
+}
+
+#[tokio::test]
+async fn the_fake_writes_pass_the_write_kit() {
+    check_writes(&FakeWrites::default()).await;
 }

@@ -18,6 +18,7 @@ use crate::error::{Error, Result};
 use crate::guard_hook::{EngineGuard, SenderLookup};
 use crate::model::{Event, SenderKind, ToolCall, ToolCallChange};
 use fs_module_message_contract::SenderName;
+pub use fs_module_message_contract::{PlacedCall, SettledCalls};
 use fs_module_message_contract::{ToolCallOutcome, ToolCallState};
 
 /// How long the core waits for the guard's answer to `open_for_reports`, which it does under its write
@@ -28,24 +29,6 @@ pub(super) const GUARD_WAIT: Duration = Duration::from_secs(1);
 pub(super) struct Wiring {
     pub(super) guard: Arc<dyn EngineGuard>,
     senders: Arc<dyn SenderLookup>,
-}
-
-/// Where a question was put.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PlacedCall {
-    /// Its conversation.
-    pub conversation: ObjectId,
-    /// Its message.
-    pub message: ObjectId,
-}
-
-/// What settling found.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct SettledCalls {
-    /// Calls now settled as `cancelled`.
-    pub settled: usize,
-    /// Marked records that could not be read, so what they show stays.
-    pub unreadable: usize,
 }
 
 /// Held by the guard. Not `Clone` and without a public constructor.

@@ -1,0 +1,80 @@
+//! `GuardPort` as an implementor of the contract's write port.
+//!
+//! Pattern: Adapter: `GuardWrites` of `fs-module-message-contract` over the port's own methods. A failure of the
+//! module is told to the guard as a refusal: `not-found` for what is not there, `unavailable` for the rest.
+
+use std::time::Duration;
+
+use async_trait::async_trait;
+use fs_kernel_interfaces::module::Refusal;
+use fs_module_message_contract::refusal::{not_found, unavailable};
+use fs_module_message_contract::{
+    GuardProfile, GuardWrites, PlacedCall, SettledCalls, ToolCall, TurnStop,
+};
+use fs_objects::ObjectId;
+
+use super::guard_port::GuardPort;
+use crate::error::Error;
+
+fn refusal_of(error: Error) -> Refusal {
+    match error {
+        Error::NotFound(id) => not_found(&id.to_string()),
+        other => unavailable(&other.to_string()),
+    }
+}
+
+#[async_trait]
+impl GuardWrites for GuardPort {
+    async fn place_question(
+        &self,
+        conversation: Option<ObjectId>,
+        profile: &GuardProfile,
+        call: ToolCall,
+    ) -> Result<PlacedCall, Refusal> {
+        Self::place_question(self, conversation, profile.as_str(), call)
+            .await
+            .map_err(refusal_of)
+    }
+
+    async fn update_call(&self, message: ObjectId, call: ToolCall) -> Result<(), Refusal> {
+        Self::update_call(self, message, call)
+            .await
+            .map_err(refusal_of)
+    }
+
+    async fn announce_call(
+        &self,
+        conversation: ObjectId,
+        message: ObjectId,
+        call: ToolCall,
+    ) -> Result<(), Refusal> {
+        Self::announce_call(self, conversation, message, call)
+            .await
+            .map_err(refusal_of)
+    }
+
+    async fn delete_settled_question(&self, message: ObjectId) -> Result<(), Refusal> {
+        Self::delete_settled_question(self, message)
+            .await
+            .map_err(refusal_of)
+    }
+
+    async fn settle_open_calls(
+        &self,
+        conversation: Option<ObjectId>,
+    ) -> Result<SettledCalls, Refusal> {
+        Self::settle_open_calls(self, conversation)
+            .await
+            .map_err(refusal_of)
+    }
+
+    async fn stop_turns(
+        &self,
+        conversation: Option<ObjectId>,
+        wait: Duration,
+    ) -> Result<Vec<TurnStop>, Refusal> {
+        Self::stop_turns(self, conversation, wait)
+            .await
+            .map_err(refusal_of)
+    }
+}

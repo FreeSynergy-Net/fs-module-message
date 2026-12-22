@@ -20,6 +20,7 @@
 pub mod conformance;
 mod engine_guard;
 mod guard_attach;
+mod guard_writes;
 mod message_action;
 mod message_reads;
 pub mod refusal;
@@ -35,6 +36,7 @@ mod turn_stop;
 
 pub use engine_guard::{EngineGuard, SenderLookup};
 pub use guard_attach::GuardAttach;
+pub use guard_writes::{GuardProfile, GuardWrites, PlacedCall, SettledCalls};
 pub use message_action::MessageAction;
 pub use message_reads::{EntryCursor, EntryPage, Lease, MessageEntry, MessageReads};
 pub use report_gate::ReportGate;

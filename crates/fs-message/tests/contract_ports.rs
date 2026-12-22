@@ -11,7 +11,7 @@ use async_trait::async_trait;
 use common::{account, raw, setup};
 use fs_message::{Ingest, Ingested, Messenger, MessengerRepo, Provider};
 use fs_module_message_contract::conformance::{
-    AttachHarness, FakeGuard, FakeLookup, check_attach, check_reads,
+    AttachHarness, FakeGuard, FakeLookup, check_attach, check_reads, check_writes,
 };
 use fs_module_message_contract::refusal::{GUARD_ATTACHED, PROVIDERS_REGISTERED, STORE_SHARED};
 use fs_module_message_contract::{GuardAttach, MessageReads, StoreIdentity};
@@ -87,4 +87,13 @@ async fn each_refusal_carries_its_own_code() {
     let (second, _) = setup().await;
     second.register_provider(ObjectId::new(), Arc::new(Idle));
     assert_eq!(refused(&second, None), PROVIDERS_REGISTERED);
+}
+
+#[tokio::test]
+async fn the_port_the_repo_hands_back_passes_the_write_kit() {
+    let (repo, _) = setup().await;
+    let port = repo
+        .attach(Arc::new(FakeGuard), Arc::new(FakeLookup), None)
+        .expect("attach");
+    check_writes(&port).await;
 }
