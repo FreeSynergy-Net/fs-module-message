@@ -5,8 +5,9 @@ mod common;
 use common::{TestProvider, account, alias, conversation_of, raw, setup, with_provider};
 use fs_message::{
     Encryption, Error, FetchBatch, Ingest, Ingested, Messenger, ProviderCursor, RawMessage,
-    SearchFilter, SenderKind, ToolCall, ToolCallState,
+    SearchFilter, SenderKind, ToolCall,
 };
+use fs_module_message_contract::ToolCallState;
 use fs_objects::{ObjectId, Query};
 
 async fn stored(repo: &fs_message::MessengerRepo, me: ObjectId, m: RawMessage) -> ObjectId {

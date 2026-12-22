@@ -10,8 +10,9 @@ use common::{
 };
 use fs_message::{
     DeliveryState, Encryption, Event, EventFilter, Ingest, Ingested, Kind, MessageAction,
-    Messenger, MessengerConfig, MessengerRepo, ToolCall, ToolCallState,
+    Messenger, MessengerConfig, MessengerRepo, ToolCall,
 };
+use fs_module_message_contract::ToolCallState;
 use fs_objects::TursoStore;
 
 #[tokio::test]

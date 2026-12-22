@@ -7,8 +7,9 @@ use std::sync::Arc;
 use common::{ME, account, alias, conversation_of, message_id, raw};
 use fs_message::{
     Error, Ingest, Ingested, Messenger, MessengerConfig, MessengerRepo, RawAttachment, RawMessage,
-    RawToolCall, SearchFilter, ToolCall, ToolCallState,
+    RawToolCall, SearchFilter, ToolCall,
 };
+use fs_module_message_contract::ToolCallState;
 use fs_objects::{Blob, Store};
 
 async fn limited(limit: usize) -> MessengerRepo {

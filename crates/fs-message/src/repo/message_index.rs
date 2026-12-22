@@ -12,7 +12,8 @@ use super::consts::{
 };
 use super::keys::{alias_key, arrival_desc_key, arrival_key, desc_key};
 use super::text::indexable;
-use crate::model::{Message, ToolCallState};
+use crate::model::Message;
+use fs_module_message_contract::ToolCallState;
 
 fn searchable(m: &Message) -> String {
     if m.summary.undecrypted || m.summary.too_large > 0 {

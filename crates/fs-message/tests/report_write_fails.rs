@@ -12,9 +12,10 @@ use common::{account, raw};
 use fs_kernel_interfaces::module::Refusal;
 use fs_message::{
     EngineGuard, Ingest, Ingested, Messenger, MessengerConfig, MessengerRepo, Result, SenderKind,
-    SenderLookup, ToolCall, ToolCallDecision, ToolCallKind, ToolCallOutcome, ToolCallState,
+    SenderLookup, ToolCall,
 };
 use fs_module_message_contract::{ReportGate, SenderName};
+use fs_module_message_contract::{ToolCallDecision, ToolCallKind, ToolCallOutcome, ToolCallState};
 use fs_objects::{
     Activity, ActivityFilter, ActivityId, ActivityKind, By, CompactionReport, LogEntry, LogStats,
     ObjectId, Outcome, Query, Retention, Store, StoredObject, Timestamp, TursoStore, UndoState,

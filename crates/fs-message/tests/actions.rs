@@ -5,8 +5,8 @@ mod common;
 use common::{conversation_of, raw, setup, with_provider};
 use fs_message::{
     Encryption, Error, Ingest, Ingested, MessageAction, Messenger, MessengerRepo, RawAttachment,
-    ToolCallDecision,
 };
+use fs_module_message_contract::ToolCallDecision;
 use fs_objects::{Blob, ObjectId};
 
 async fn sent_message(repo: &MessengerRepo) -> (ObjectId, ObjectId) {

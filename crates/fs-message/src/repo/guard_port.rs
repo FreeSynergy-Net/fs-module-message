@@ -16,8 +16,9 @@ use super::handle::{Inner, MessengerRepo};
 use super::message_codec::{message_from, message_to};
 use crate::error::{Error, Result};
 use crate::guard_hook::{EngineGuard, SenderLookup};
-use crate::model::{Event, SenderKind, ToolCall, ToolCallChange, ToolCallOutcome, ToolCallState};
+use crate::model::{Event, SenderKind, ToolCall, ToolCallChange};
 use fs_module_message_contract::SenderName;
+use fs_module_message_contract::{ToolCallOutcome, ToolCallState};
 
 /// How long the core waits for the guard's answer to `open_for_reports`, which it does under its write
 /// lock (`tool_calls.rs`). The guard never calls the core back from that answer, so this cannot

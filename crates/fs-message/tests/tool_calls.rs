@@ -3,9 +3,9 @@
 mod common;
 
 use common::{account, conversation_of, raw, setup};
-use fs_message::{
-    Ingest, Ingested, Message, Messenger, MessengerRepo, RawToolCall, ToolCall, ToolCallChoice,
-    ToolCallKind, ToolCallOption, ToolCallOutcome, ToolCallRisk, ToolCallState,
+use fs_message::{Ingest, Ingested, Message, Messenger, MessengerRepo, RawToolCall, ToolCall};
+use fs_module_message_contract::{
+    ToolCallChoice, ToolCallKind, ToolCallOption, ToolCallOutcome, ToolCallRisk, ToolCallState,
 };
 use fs_objects::ObjectId;
 

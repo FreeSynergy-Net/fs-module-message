@@ -13,7 +13,8 @@ use fs_objects::ObjectId;
 use super::handle::Inner;
 use super::report_landing::Landing;
 use crate::error::{Error, Result};
-use crate::model::{Message, ToolCall, ToolCallRisk, ToolCallState};
+use crate::model::{Message, ToolCall};
+use fs_module_message_contract::{ToolCallRisk, ToolCallState};
 
 /// Take the agent's fields only. `id` and `revision` are assigned by the caller.
 fn from_agent(mut call: ToolCall) -> ToolCall {

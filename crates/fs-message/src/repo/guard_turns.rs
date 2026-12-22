@@ -12,7 +12,7 @@ use tokio::time::{Instant, timeout_at};
 use super::guard_port::GuardPort;
 use crate::error::{Error, Result};
 use crate::provider::{Provider, TurnScope};
-pub use fs_module_message_contract::{TurnStop, TurnStopOutcome};
+use fs_module_message_contract::{TurnStop, TurnStopOutcome};
 
 fn outcome_of(answer: Result<()>) -> TurnStopOutcome {
     match answer {

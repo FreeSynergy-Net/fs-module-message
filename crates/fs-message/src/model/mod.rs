@@ -24,8 +24,5 @@ pub use message::{Message, MessageSummary};
 pub use page::{ConversationPage, Cursor, MessagePage, Page};
 pub use plan::EncryptionPlan;
 pub use search::SearchFilter;
-pub use tool_call_reexport::{
-    MessageAction, SenderKind, ToolCall, ToolCallChoice, ToolCallDecision, ToolCallKind,
-    ToolCallOption, ToolCallOutcome, ToolCallRisk, ToolCallState,
-};
+pub use tool_call_reexport::{MessageAction, SenderKind, ToolCall};
 pub use usage::Usage;

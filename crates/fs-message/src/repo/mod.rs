@@ -43,5 +43,4 @@ mod text;
 mod tool_calls;
 
 pub use guard_port::{GuardPort, PlacedCall, SettledCalls};
-pub use guard_turns::{TurnStop, TurnStopOutcome};
 pub use handle::{MessengerConfig, MessengerRepo};

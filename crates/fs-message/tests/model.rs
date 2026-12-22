@@ -5,8 +5,9 @@ mod common;
 use common::{account, conversation_of, raw, setup};
 use fs_message::{
     AccountSetup, Encryption, Error, Ingest, Ingested, Kind, MessageAction, Messenger, Provider,
-    SendReceipt, SenderKind, ToolCall, ToolCallChoice, ToolCallKind, ToolCallOption, ToolCallRisk,
+    SendReceipt, SenderKind, ToolCall,
 };
+use fs_module_message_contract::{ToolCallChoice, ToolCallKind, ToolCallOption, ToolCallRisk};
 use fs_objects::ObjectId;
 use serde_json::{from_value, json};
 

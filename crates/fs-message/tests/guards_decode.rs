@@ -5,8 +5,9 @@ mod common;
 use common::{account, conversation_of, raw_at, setup};
 use fs_message::{
     DeliveryState, Encryption, Ingest, Ingested, Kind, Messenger, MessengerRepo, SearchFilter,
-    ToolCall, ToolCallOutcome, ToolCallState,
+    ToolCall,
 };
+use fs_module_message_contract::{ToolCallOutcome, ToolCallState};
 use fs_objects::ObjectId;
 use serde_json::{from_value, json};
 

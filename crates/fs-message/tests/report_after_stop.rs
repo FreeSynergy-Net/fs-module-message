@@ -9,11 +9,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use async_trait::async_trait;
 use common::{account, raw, setup};
 use fs_kernel_interfaces::module::Refusal;
-use fs_message::{
-    EngineGuard, Ingest, Ingested, SenderKind, SenderLookup, ToolCall, ToolCallDecision,
-    ToolCallKind, ToolCallOutcome, ToolCallState,
-};
+use fs_message::{EngineGuard, Ingest, Ingested, SenderKind, SenderLookup, ToolCall};
 use fs_module_message_contract::{ReportGate, SenderName};
+use fs_module_message_contract::{ToolCallDecision, ToolCallKind, ToolCallOutcome, ToolCallState};
 use fs_objects::ObjectId;
 
 /// Shut, and sure of whom it knows by the first letters of the address.

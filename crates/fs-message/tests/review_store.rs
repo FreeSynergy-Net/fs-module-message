@@ -7,8 +7,9 @@ use std::sync::Arc;
 use common::{account, alias, conversation_of, raw, repo_over, setup, with_provider};
 use fs_message::{
     DeliveryState, Encryption, Error, Ingest, Ingested, Kind, MessageAction, Messenger,
-    MessengerRepo, RawAttachment, RawMessage, ToolCallState,
+    MessengerRepo, RawAttachment, RawMessage,
 };
+use fs_module_message_contract::ToolCallState;
 use fs_objects::{ObjectId, Store};
 use serde_json::json;
 

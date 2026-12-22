@@ -19,7 +19,8 @@ use super::handle::Inner;
 use super::message_codec::message_to;
 use super::tool_calls::apply;
 use crate::error::{Error, Result};
-use crate::model::{Message, SenderKind, ToolCall, ToolCallOutcome, ToolCallState};
+use crate::model::{Message, SenderKind, ToolCall};
+use fs_module_message_contract::{ToolCallOutcome, ToolCallState};
 
 /// Tries to write the cancelling, and the pause between them.
 const CANCEL_TRIES: usize = 3;
