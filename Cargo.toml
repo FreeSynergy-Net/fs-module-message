@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-message", "crates/fs-module-message-contract"]
+members = ["crates/fs-message", "crates/fs-module-message-contract", "crates/fs-module-message"]
 
 [workspace.package]
 version = "0.2.0"

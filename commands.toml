@@ -1,0 +1,208 @@
+# Source of the Message module's catalog (`fs-blueprint commands`): the Conversation, Message, Membership and ReadMark kinds as DATA on the object layer, plus the few natives.
+# Design: ideas/NOTE-message-module-kinds.md (JOINT Advisor 3 + Advisor 1, 23.12.2026; musts M1-M4). LOCAL DRAFT, not built, not pushed.
+# FACETS (CUT-object-facets): today the sheet keeps the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
+#   Conversation: extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"] (Versioned = card)
+#   Message:      extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"]
+# NOT Sensitive, NOT PersonsOnly, NOT Collection (joint Q1/Q3). `sees` per record on EVERY read path: a Message is seen by the participants of its
+# Conversation FROM THEIR JOIN TIME on (M4; unless the adder chose "share history"); a non-participant gets NotFound. Delivery is the ONE Message record, never a copy.
+# AI and bot seats: message.send, conversation.create and the participant words are barred in slice 1 (ai_access = barred; kit row).
+# M1: participants are persons (and profiles for remote addresses) only; groups and AI participants are a card.
+module = "message"
+contract = "message"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["conversations", "messages"]
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
+
+[[kinds]]
+kind = "conversations"
+object = "Conversation"
+names = "title"
+label = "message.conversation"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
+# create/delete only through the natives below (the participant rules cannot be skipped); the host words stay for rename (update of `title`) and trash.
+field = [
+  { name = "title", basic = "text", label = "message.conversation.title" },
+  { name = "form", basic = "choice", choices = ["chat", "mail", "comment"], read_only = true, label = "message.conversation.form" },
+  { name = "createdBy", basic = "reference", target = "Person", read_only = true, label = "message.conversation.created-by" },
+  { name = "participants", basic = "reference", target = "Membership", multiple = true, owned = true, read_only = true, label = "message.conversation.participants" },
+]
+
+[[kinds]]
+kind = "memberships"
+object = "Membership"
+names = "person"
+label = "message.membership"
+sets = []
+# one participant of ONE conversation; written only through conversation.add-participant / remove-participant (no own write words: the creator rule M2 and the history rule M4 cannot be skipped).
+field = [
+  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "message.membership.person" },
+  { name = "joinedAt", basic = "dateTime", read_only = true, label = "message.membership.joined-at" },
+  { name = "leftAt", basic = "dateTime", read_only = true, label = "message.membership.left-at" },
+  { name = "sharedHistory", basic = "flag", read_only = true, label = "message.membership.shared-history" },
+]
+
+[[kinds]]
+kind = "messages"
+object = "Message"
+names = "body"
+label = "message.message"
+sets = [{ "set" = "records.trash", "version" = 1 }]
+# `bodyMediaType` words are plain, markdown, html (mapped to the media type at the edge). Created ONLY by message.send (the judge, the AI bar and the author cannot be skipped); `update` is refused once a remote recipient got it (M3); delete is the author's act.
+field = [
+  { name = "context", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.message.context" },
+  { name = "inReplyTo", basic = "reference", target = "Message", read_only = true, label = "message.message.in-reply-to" },
+  { name = "author", basic = "reference", target = "Actor", read_only = true, label = "message.message.author" },
+  { name = "body", basic = "multilineText", required = true, label = "message.message.body" },
+  { name = "bodyMediaType", basic = "choice", choices = ["plain", "markdown", "html"], label = "message.message.media-type" },
+  { name = "sent", basic = "dateTime", read_only = true, label = "message.message.sent" },
+  { name = "delivery", basic = "choice", choices = ["draft", "sending", "sent", "failed"], read_only = true, label = "message.message.delivery" },
+  { name = "encryption", basic = "choice", choices = ["mls", "openpgp", "megolm", "transport-only", "none", "unknown"], read_only = true, label = "message.message.encryption" },
+  { name = "aiMarked", basic = "flag", read_only = true, label = "message.message.ai-marked" },
+]
+words = [
+  { word = "delete", human_only = true, expect = "required", ask = "message.ask.delete" },
+]
+
+[[kinds]]
+kind = "read-marks"
+object = "ReadMark"
+names = "message"
+label = "message.read-mark"
+sets = []
+# one person has read one message; `sees` = the reader only; written only by message.mark-read; purged with its message and with the reader's forget.
+field = [
+  { name = "message", basic = "reference", target = "Message", required = true, read_only = true, label = "message.read-mark.message" },
+  { name = "reader", basic = "reference", target = "Person", required = true, read_only = true, label = "message.read-mark.reader" },
+]
+
+[[commands]]
+capability = "conversation.create"
+object = "Conversation"
+activity = "Create"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.conversation-create"
+help = { "topic" = "message-conversation-create", "text" = "message.help.conversation-create" }
+
+[[commands.params]]
+path = "with"
+type = "reference"
+required = true
+order = 1
+label = "message.param.with"
+hint = "message.hint.with"
+
+[[commands.params]]
+path = "title"
+type = "text"
+order = 2
+label = "message.param.title"
+hint = "message.hint.title"
+
+[[commands]]
+capability = "conversation.add-participant"
+object = "Conversation"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.add-participant"
+help = { "topic" = "message-add-participant", "text" = "message.help.add-participant" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"
+
+[[commands.params]]
+path = "person"
+type = "reference"
+required = true
+order = 2
+label = "message.param.person"
+hint = "message.hint.person"
+
+[[commands.params]]
+path = "shareHistory"
+type = "flag"
+order = 3
+label = "message.param.shareHistory"
+hint = "message.hint.shareHistory"
+
+[[commands]]
+capability = "conversation.remove-participant"
+object = "Conversation"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.remove-participant"
+help = { "topic" = "message-remove-participant", "text" = "message.help.remove-participant" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"
+
+[[commands.params]]
+path = "person"
+type = "reference"
+required = true
+order = 2
+label = "message.param.person"
+hint = "message.hint.person"
+
+[[commands]]
+capability = "message.send"
+object = "Message"
+activity = "Create"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.send"
+help = { "topic" = "message-send", "text" = "message.help.send" }
+
+[[commands.params]]
+path = "conversation"
+type = "reference"
+required = true
+order = 1
+label = "message.param.conversation"
+hint = "message.hint.conversation"
+
+[[commands.params]]
+path = "body"
+type = "multilineText"
+required = true
+order = 2
+label = "message.param.body"
+hint = "message.hint.body"
+
+[[commands.params]]
+path = "inReplyTo"
+type = "reference"
+order = 3
+label = "message.param.inReplyTo"
+hint = "message.hint.inReplyTo"
+
+[[commands]]
+capability = "message.mark-read"
+object = "Message"
+activity = "Read"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.mark-read"
+help = { "topic" = "message-mark-read", "text" = "message.help.mark-read" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"

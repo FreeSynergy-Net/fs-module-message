@@ -739,6 +739,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-module-message"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "fs-module-message-contract"
 version = "0.2.0"
 dependencies = [
