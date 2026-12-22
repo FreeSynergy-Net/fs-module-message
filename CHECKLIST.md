@@ -29,3 +29,35 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 23.12. K1 (advisor 3, guard switch step 3) the providers-registered check runs outside the lock `install_guard` takes: move it under the same lock
 - [ ] 23.12. K2 (advisor 3) `store: Option<StoreIdentity>`: None skips the check, make it an explicit word (own store / no store)
 - [ ] 23.12. K3 (advisor 3) `unavailable(&other.to_string())` puts a module error text into the refusal detail: use a fixed code
+
+## Feature cards (23.12.2026): messages, ordered by value; `standard` = all or almost all of Element, Signal, Slack, Teams, Telegram, Mattermost have it, `extra` = more than the standard set. List: .scratch/ideas/FEATURES-messages-2026-12-23.md. Program cards (views, components) are in the CHECKLIST of fs-messages.
+
+- [ ] 23.12. [standard] #1 Direct, group and channel conversations (list and open): Conversation (form chat|channel) + Membership; participants may be persons, groups or AI actors (Actor reference); list = the object host's generic list, no own list form.
+- [ ] 23.12. [standard] #2 Send and reply (threads): native message.send (the judge) with in_reply_to; the thread is a view of the Conversation kind.
+- [ ] 23.12. [standard] #4 Edit and delete own message: host words set/trash on Message, author-only door rule, delete human_only with expect=required; edit history later (Versioned).
+- [ ] 23.12. [standard] #5 Unread markers and mark as unread: ReadMark kind (sees = reader only): read word over the caller's marks, native message.mark-read; mark-unread removes the mark.
+- [ ] 23.12. [standard] #7 Mentions: owned part `mentions` (references to Actors) on Message; notification trigger for the mentioned; picker = person picker component of fs-kernel-components.
+- [ ] 23.12. [standard] #8 Reactions: owned part `reactions` (emoji text + actor, one per actor and emoji); host part words, no native.
+- [ ] 23.12. [standard] #9 Attachments: files and images: owned part `attachments` = references to media objects (fs-module-files, fs-module-picture), never copies.
+- [ ] 23.12. [standard] #10 Search messages and people: Searchable facet of Message/Conversation (host search word), filters by conversation, author, date; people search = fs-module-person.
+- [ ] 23.12. [standard] #11 Invitations and joining: Membership with state invited|joined|left; native conversation.add-participant; invitation to a remote address through a provider route.
+- [ ] 23.12. [standard] #13 Pin messages: a link of the Linkable facet Conversation -> Message with role pinned (no new kind).
+- [ ] 23.12. [standard] #16 Typing indicator: not stored: a short-lived event on the conversation feed (Observable); privacy: off by default per person, setting profile.
+- [ ] 23.12. [standard] #17 Forward: native message.forward: a NEW message with a link `forwarded_from`; the judge applies to the new recipients; the original author is named.
+- [ ] 23.12. [standard] #18 Roles and moderation (kick, restrict, report): roles come from fs-module-group (nesting, owner); natives remove-participant and message.report (report goes to the guard module); no own role table.
+- [ ] 23.12. [standard] #19 Blocking and spam protection: a block relation per person in fs-module-person; the judge refuses delivery from a blocked sender; unknown remote senders go to a request list.
+- [ ] 23.12. [standard] #21 Presence and status: member.status (C10, NOTE-member-status.md) read by the participant list; no own presence store.
+- [ ] 23.12. [standard] #22 Voice and video calls with screen share: a call is a link from the Conversation to a studio/conference object (fs-module-broadcast family); the message module only holds the link and the ring; out of slice 1.
+- [ ] 23.12. [standard] #23 Export of a conversation: AS2 export (our format rule), plus mail/mbox where the provider needs it; the export codec exists in fs-message (export.rs).
+- [ ] 23.12. [standard] #25 Retention and disappearing messages: Trashable + a retention profile per conversation (named profile, §7a.11); purge by the host's purge word; default = keep.
+- [ ] 23.12. [standard] #26 Bridges to mail, Matrix, Discord, Telegram: providers behind the Provider trait (connection packages fs-connection-mail, -matrix, -discord); one conversation can have a provider route.
+- [ ] 23.12. [extra] #27 Translation per message: our translation module (fs-module-translation): a link Message -> translation; the program shows the translated body next to the original; the language of the reader from the person profile.
+- [ ] 23.12. [extra] #28 Message to task: native message.to-task creates a Task in fs-module-task with a link back (Linkable); the task shows its source message; no copy of the text, a reference.
+- [ ] 23.12. [extra] #29 Poll in a conversation: a Survey of fs-module-survey linked to the Conversation; the message shows the question and the result view; the survey rules (anonymity) apply, not new ones.
+- [ ] 23.12. [extra] #30 Chat on any object (comments): a Conversation whose context is any object (document, task, survey, picture): the unifying form of fs-module-comment; one thread view everywhere.
+- [ ] 23.12. [extra] #31 Message to calendar entry: native message.to-event creates an entry in fs-module-event/fs-calendars from a date in the message, with a link back.
+- [ ] 23.12. [extra] #32 Scheduled send, snooze and reminders: a scheduled Message is a draft with a send-at time; a workflow trigger of fs-module-clock sends it; reminder = a ReadMark-like `remind-at` held by the person (workflow, not code).
+- [ ] 23.12. [extra] #33 Saved messages and bookmarks: a link Person -> Message with role saved (Linkable, sees = the person only).
+- [ ] 23.12. [extra] #34 Open AI participation: AI actors as participants only through a human grant of the conversation; every AI message carries ai_marked; the guard decides tool calls (barred in slice 1).
+- [ ] 23.12. [extra] #35 Help requests from a conversation: a conversation can become a help request in fs-module-helpdesk with its on-duty claim rule; one object, no copy.
+- [ ] 23.12. [extra] #36 Workflows on messages (bots, slash commands, webhooks): a message event (Observable) starts a workflow (descriptive data); slash commands are commands of the commands palette; incoming webhooks through fs-connection-http; no bot framework of our own.
