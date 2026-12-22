@@ -4,7 +4,7 @@ mod common;
 
 use common::{TestProvider, account, alias, conversation_of, raw, repo_over, setup, with_provider};
 use fs_message::{Encryption, Error, FetchBatch, Ingest, Ingested, Messenger, ProviderCursor};
-use fs_objects::{Query, Store, TursoStore};
+use fs_objects::{Query, Store};
 use std::sync::Arc;
 
 #[tokio::test]
@@ -42,7 +42,7 @@ async fn sync_moves_the_cursor_after_storing_and_dedupes_a_repeated_batch() {
 
 #[tokio::test]
 async fn a_cursor_survives_a_restart() {
-    let store: Arc<dyn Store> = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store: Arc<dyn Store> = Arc::new(common::memory_store().await);
     let repo = repo_over(store.clone(), 50).await;
     let me = account(&repo, "me@example.org").await;
     let p = TestProvider::new(Encryption::Mls, &[]);

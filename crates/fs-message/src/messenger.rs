@@ -6,7 +6,7 @@
 //! `Conversation` capability is flattened to methods with the conversation's id.
 
 use async_trait::async_trait;
-use fs_interfaces::provider::{Capabilities, Unsupported};
+use fs_kernel_interfaces::provider::{Capabilities, Unsupported};
 use fs_objects::{Blob, ObjectId};
 
 use crate::draft::{Draft, DraftInfo};

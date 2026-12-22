@@ -3,7 +3,7 @@
 //! Pattern: Repository. The sync cursor is kept with the account and never shown. Secrets are not
 //! stored at all until the key vault exists (ADR 0024).
 
-use fs_interfaces::provider::Unsupported;
+use fs_kernel_interfaces::provider::Unsupported;
 use fs_objects::{Envelope, ObjectId, Query, StoredObject};
 use serde::{Deserialize, Serialize};
 

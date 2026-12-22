@@ -118,7 +118,7 @@ async fn c13_next_unread_follows_arrival_not_dates() {
 #[tokio::test]
 async fn c13_the_sequence_goes_on_after_a_restart() {
     let store: std::sync::Arc<dyn fs_objects::Store> =
-        std::sync::Arc::new(fs_objects::TursoStore::open_in_memory().await.unwrap());
+        std::sync::Arc::new(common::memory_store().await);
     let repo = common::repo_over(store.clone(), 50).await;
     let me = account(&repo, "me@example.org").await;
     let before = stored(&repo, me.id, raw_at("before", "t", 1)).await;

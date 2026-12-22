@@ -11,13 +11,11 @@ use fs_objects::{
 };
 
 fn encrypted() -> OpenOptions {
-    OpenOptions {
-        key_provider: Some(Arc::new(StaticKeyProvider(EncryptionKey {
-            cipher: Cipher::Aes256Gcm,
-            key: vec![7; 32],
-        }))),
-        ..OpenOptions::default()
-    }
+    OpenOptions::default()
+        .with_owner(common::owner())
+        .with_key_provider(Arc::new(StaticKeyProvider::new(
+            EncryptionKey::new(Cipher::Aes256Gcm, vec![7; 32]).expect("a 32 byte key"),
+        )))
 }
 
 fn config() -> MessengerConfig {
@@ -27,7 +25,14 @@ fn config() -> MessengerConfig {
 #[tokio::test]
 async fn a_plain_store_is_refused_and_gets_nothing_written() {
     let dir = tempfile::tempdir().unwrap();
-    let plain = Arc::new(TursoStore::open(dir.path().join("plain.db")).await.unwrap());
+    let plain = Arc::new(
+        TursoStore::open_with(
+            dir.path().join("plain.db"),
+            OpenOptions::default().with_owner(common::owner()),
+        )
+        .await
+        .unwrap(),
+    );
     let result = MessengerRepo::open(plain.clone(), config()).await;
     assert!(matches!(result, Err(Error::StoreNotEncrypted)));
     assert_eq!(plain.count(&Query::new()).await.unwrap(), 0);
@@ -38,10 +43,7 @@ async fn a_plain_store_is_refused_and_gets_nothing_written() {
 #[tokio::test]
 async fn open_turso_also_refuses_a_store_that_opted_out_of_the_rule() {
     let dir = tempfile::tempdir().unwrap();
-    let opted_out = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    };
+    let opted_out = common::owned_options();
     let store = TursoStore::open_with(dir.path().join("p.db"), opted_out)
         .await
         .unwrap();
@@ -98,7 +100,7 @@ async fn an_encrypted_store_opens_keeps_no_plaintext_and_reopens_without_growing
 
 #[tokio::test]
 async fn everything_the_program_stores_is_marked_sensitive() {
-    let store: Arc<dyn Store> = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store: Arc<dyn Store> = Arc::new(common::memory_store().await);
     let repo = repo_over(store.clone(), 50).await;
     let (me, _) = common::with_provider(&repo, fs_message::Encryption::Mls, &["b@x"]).await;
     let mut m = raw("m1", "t", "x");
@@ -149,10 +151,7 @@ async fn everything_the_program_stores_is_marked_sensitive() {
 async fn the_stores_own_refusal_holds_for_a_message_built_by_the_program() {
     // Written through a repo on an opted-out store, then offered to a plain one: refused there too.
     let dir = tempfile::tempdir().unwrap();
-    let opted_out = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    };
+    let opted_out = common::owned_options();
     let source = Arc::new(
         TursoStore::open_with(dir.path().join("a.db"), opted_out)
             .await
@@ -164,7 +163,12 @@ async fn the_stores_own_refusal_holds_for_a_message_built_by_the_program() {
         panic!();
     };
     let object = source.get(id).await.unwrap().unwrap();
-    let plain = TursoStore::open(dir.path().join("b.db")).await.unwrap();
+    let plain = TursoStore::open_with(
+        dir.path().join("b.db"),
+        OpenOptions::default().with_owner(common::owner()),
+    )
+    .await
+    .unwrap();
     let refused = plain.put(object, ME).await;
     assert!(matches!(
         refused,

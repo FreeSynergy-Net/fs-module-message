@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use fs_interfaces::provider::{Capabilities, Unsupported};
+use fs_kernel_interfaces::provider::{Capabilities, Unsupported};
 use fs_objects::{Blob, ObjectId, Query};
 
 use super::capabilities::report;
@@ -178,7 +178,7 @@ impl Messenger for MessengerRepo {
         if let Some(parent) = reply_to {
             let m = self.inner.load_note(parent).await?;
             let context = m.summary.envelope.context.as_deref().unwrap_or_default();
-            let conversation = context.parse().map_err(crate::Error::Store)?;
+            let conversation = context.parse().map_err(crate::Error::Model)?;
             // The conversation knows the account as it is now; the message as it was then.
             data.account = self
                 .inner

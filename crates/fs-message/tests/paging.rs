@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use common::{account, raw_at, repo_over};
 use fs_message::{Cursor, Ingest, Messenger};
-use fs_objects::{Store, TursoStore};
+use fs_objects::Store;
 
 async fn small_pages(size: usize) -> fs_message::MessengerRepo {
-    let store: Arc<dyn Store> = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store: Arc<dyn Store> = Arc::new(common::memory_store().await);
     repo_over(store, size).await
 }
 

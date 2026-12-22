@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use fs_interfaces::provider::Unsupported;
+use fs_kernel_interfaces::provider::Unsupported;
 use fs_objects::ObjectId;
 
 use super::consts::{TEXT_MARKDOWN, TEXT_PLAIN};

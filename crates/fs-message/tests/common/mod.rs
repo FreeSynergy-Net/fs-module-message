@@ -7,19 +7,43 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use chrono::{DateTime, TimeZone, Utc};
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
+use fs_kernel_types::BasicValue as _;
 use fs_message::{
     Account, AccountSetup, Encryption, EncryptionPlan, Error, Event, ExternalId, FetchBatch, Kind,
     Listener, Messenger, MessengerConfig, MessengerRepo, Outgoing, Provider, ProviderCursor,
     RawMessage, Result, SendReceipt,
 };
-use fs_objects::{ObjectId, Store, TursoStore};
+use fs_objects::{ObjectId, OpenOptions, PersonRef, Store, TursoStore};
 use tokio::sync::mpsc;
 
 pub const ME: &str = "https://local.invalid/users/owner";
 
+/// The owner of every test store: since fs-objects 0.5 a store with no owner accepts no write.
+pub fn owner() -> PersonRef {
+    PersonRef {
+        id: fs_kernel_types::Reference::parse(ME).expect("a valid owner IRI"),
+        art: fs_kernel_types::PersonArt::Person,
+        abzug: None,
+    }
+}
+
+/// The options of an owned, plain (unencrypted) test store.
+pub fn owned_options() -> OpenOptions {
+    OpenOptions::default()
+        .with_sensitive_unencrypted()
+        .with_owner(owner())
+}
+
+/// An owned in-memory store (what `TursoStore::open_in_memory` was before fs-objects 0.5).
+pub async fn memory_store() -> TursoStore {
+    TursoStore::open_with(":memory:", owned_options())
+        .await
+        .expect("an in-memory store")
+}
+
 pub async fn setup() -> (MessengerRepo, Arc<dyn Store>) {
-    let store: Arc<dyn Store> = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store: Arc<dyn Store> = Arc::new(memory_store().await);
     (repo_over(store.clone(), 50).await, store)
 }
 

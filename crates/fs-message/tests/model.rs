@@ -104,8 +104,8 @@ async fn a_messenger_without_overrides_says_not_possible_and_the_repo_reports_th
     struct Nothing;
     #[async_trait::async_trait]
     impl Messenger for Nothing {
-        fn capabilities(&self) -> fs_interfaces::Capabilities {
-            fs_interfaces::Capabilities::new("nothing")
+        fn capabilities(&self) -> fs_kernel_interfaces::Capabilities {
+            fs_kernel_interfaces::Capabilities::new("nothing")
         }
     }
     let id = ObjectId::new();

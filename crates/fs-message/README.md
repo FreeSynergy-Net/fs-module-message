@@ -1,6 +1,6 @@
 # fs-message
 
-The message model of the message module: one model for conversations and messages over `fs-objects`, encrypted only, providers as strategies. It is the core of the old program fs-messages, moved here with all its tests (15 in `src`, 184 in `tests`), unchanged apart from the crate rename (`fs-messages-core` to `fs-message`, lib name `fs_message`). It builds on the OLD pins (`fs-interfaces` tag v0.0.27, `fs-objects` tag v0.0.6) for now; the adaptation to the 0.7.1 contracts is a separate step.
+The message model of the message module: one model for conversations and messages over `fs-objects`, encrypted only, providers as strategies. It is the core of the old program fs-messages, moved here with all its tests (15 in `src`, 184 in `tests`), unchanged apart from the crate rename (`fs-messages-core` to `fs-message`, lib name `fs_message`). It builds on the released `fs-objects` 0.5 and `fs-kernel-interfaces` 0.8 from the registry `freesynergy`.
 
 Layout: `src/model/` (the value types), `src/repo/` (the store-backed repository), `src/provider/` (the provider trait and its values), and the top-level flows (ingest, send, drafts, export, receipts, cool-down).
 

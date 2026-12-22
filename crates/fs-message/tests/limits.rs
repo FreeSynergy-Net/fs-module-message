@@ -9,10 +9,10 @@ use fs_message::{
     Error, Ingest, Ingested, Messenger, MessengerConfig, MessengerRepo, RawAttachment, RawMessage,
     RawToolCall, SearchFilter, ToolCall, ToolCallState,
 };
-use fs_objects::{Blob, Store, TursoStore};
+use fs_objects::{Blob, Store};
 
 async fn limited(limit: usize) -> MessengerRepo {
-    let store: Arc<dyn Store> = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store: Arc<dyn Store> = Arc::new(common::memory_store().await);
     let mut config = MessengerConfig::new(ME);
     config.max_message_bytes = limit;
     MessengerRepo::open(store, config).await.unwrap()

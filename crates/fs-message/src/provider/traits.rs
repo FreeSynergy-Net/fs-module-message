@@ -6,7 +6,7 @@
 //! which only the core can build, after the check of ADR 0018.
 
 use async_trait::async_trait;
-use fs_interfaces::provider::{Capabilities, Unsupported};
+use fs_kernel_interfaces::provider::{Capabilities, Unsupported};
 
 use super::{FetchBatch, Outgoing, ProviderCursor, SendReceipt, TurnScope};
 use crate::error::Result;

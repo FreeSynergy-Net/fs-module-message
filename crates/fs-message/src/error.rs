@@ -17,12 +17,15 @@ pub enum Error {
     /// The object store failed.
     #[error("object store: {0}")]
     Store(#[from] fs_objects::Error),
+    /// An id or a field of the object model could not be read (the model has its own error since fs-objects 0.5).
+    #[error("object model: {0}")]
+    Model(#[from] fs_objects::ModelError),
     /// JSON could not be read or written.
     #[error("json: {0}")]
     Json(#[from] serde_json::Error),
     /// The explicit "not possible" (ADR 0045).
     #[error(transparent)]
-    Unsupported(#[from] fs_interfaces::provider::Unsupported),
+    Unsupported(#[from] fs_kernel_interfaces::provider::Unsupported),
     /// No such object.
     #[error("{0} not found")]
     NotFound(ObjectId),

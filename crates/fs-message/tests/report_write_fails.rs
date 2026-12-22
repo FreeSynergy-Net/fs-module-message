@@ -14,8 +14,9 @@ use fs_message::{
     SenderLookup, ToolCall, ToolCallDecision, ToolCallKind, ToolCallOutcome, ToolCallState,
 };
 use fs_objects::{
-    Activity, ActivityFilter, ActivityId, ActivityKind, CompactionReport, LogEntry, LogStats,
-    ObjectId, Query, Retention, Store, StoredObject, Timestamp, TursoStore, UndoState,
+    Activity, ActivityFilter, ActivityId, ActivityKind, By, CompactionReport, LogEntry, LogStats,
+    ObjectId, Outcome, Query, Retention, Store, StoredObject, Timestamp, TursoStore, UndoState,
+    Write,
 };
 use tokio::sync::broadcast;
 
@@ -50,6 +51,9 @@ impl Store for Flaky {
         e: Vec<LogEntry>,
     ) -> fs_objects::Result<Vec<Activity>> {
         Store::put_and_log(&self.real, o, a, e).await
+    }
+    async fn write_by(&self, by: &By, writes: Vec<Write>) -> fs_objects::Result<Outcome> {
+        Store::write_by(&self.real, by, writes).await
     }
     async fn get(&self, id: ObjectId) -> fs_objects::Result<Option<StoredObject>> {
         Store::get(&self.real, id).await
@@ -146,7 +150,7 @@ fn working() -> ToolCall {
 /// writes that fail right after the first write of the report.
 async fn report_with_failing_cancel(failing: usize) -> (Result<ToolCall>, ToolCall) {
     let store = Arc::new(Flaky {
-        real: TursoStore::open_in_memory().await.unwrap(),
+        real: common::memory_store().await,
         pass: AtomicUsize::new(0),
         fail: AtomicUsize::new(0),
     });

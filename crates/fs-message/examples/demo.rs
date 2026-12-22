@@ -1,6 +1,7 @@
 //! Pattern: Facade in use. The core end to end, over a real encrypted store, with a provider made up for this demo:
 //! `cargo run -p fs-message --example demo`
 
+use fs_kernel_types::BasicValue as _;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -44,13 +45,17 @@ impl Provider for DemoProvider {
 async fn main() -> Result<()> {
     let dir = std::env::temp_dir().join(format!("fs-messages-demo-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a temporary folder");
-    let options = OpenOptions {
-        key_provider: Some(Arc::new(StaticKeyProvider(EncryptionKey {
-            cipher: Cipher::Aes256Gcm,
-            key: vec![42; 32],
-        }))),
-        ..OpenOptions::default()
+    let owner = fs_objects::PersonRef {
+        id: fs_kernel_types::Reference::parse("https://local.invalid/users/owner")
+            .expect("an owner IRI"),
+        art: fs_kernel_types::PersonArt::Person,
+        abzug: None,
     };
+    let options = OpenOptions::default()
+        .with_owner(owner)
+        .with_key_provider(Arc::new(StaticKeyProvider::new(
+            EncryptionKey::new(Cipher::Aes256Gcm, vec![42; 32]).expect("a 32 byte key"),
+        )));
     let store = TursoStore::open_with(dir.join("messages.db"), options).await?;
     let config = MessengerConfig::new("https://local.invalid/users/owner");
     let repo = MessengerRepo::open_turso(Arc::new(store), config).await?;

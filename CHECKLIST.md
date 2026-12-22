@@ -8,7 +8,7 @@ These are the open items for this repo.
 - [ ] fs-messages gets "replaced by" this module (after the mail and Matrix moves)
 - [ ] a local test provider
 - [x] licence files like the sibling repos - 14.12.2026
-- [ ] adapt to the 0.7.1 contracts (message provider contract, guard contract; the 41 construction sites of changed API)
+- [x] adapt to the released contracts (fs-objects 0.5, fs-kernel-interfaces 0.8; real drift 7 literals + 1 impl, all 199 tests pass) - 23.12.2026
 - [ ] module trait and catalog (service crate, commands, forms, texts)
 - [ ] upgrade commits (one per dependency, licence check in the commit)
 - [ ] live-server tests before V1 (own Linux workflow, skipped on Windows with a reason)

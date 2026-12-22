@@ -4,7 +4,7 @@
 //! Builder of coding.md section 2). The report of the provider rule (ADR 0045):
 //! what is missing says so, with why.
 
-use fs_interfaces::provider::Capabilities;
+use fs_kernel_interfaces::provider::Capabilities;
 
 pub(super) fn report(guard_installed: bool) -> Capabilities {
     let mut caps = Capabilities::new("fs-messages");

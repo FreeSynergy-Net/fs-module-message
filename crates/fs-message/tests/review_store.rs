@@ -9,7 +9,7 @@ use fs_message::{
     DeliveryState, Encryption, Error, Ingest, Ingested, Kind, MessageAction, Messenger,
     MessengerRepo, RawAttachment, RawMessage, ToolCallState,
 };
-use fs_objects::{ObjectId, Store, TursoStore};
+use fs_objects::{ObjectId, Store};
 use serde_json::json;
 
 async fn stored(repo: &MessengerRepo, me: ObjectId, m: RawMessage) -> ObjectId {
@@ -112,7 +112,7 @@ async fn attachment_names_lose_control_characters() {
 
 #[tokio::test]
 async fn a_second_handle_on_the_same_store_is_refused_until_the_first_is_gone() {
-    let store: Arc<dyn Store> = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store: Arc<dyn Store> = Arc::new(common::memory_store().await);
     let first = repo_over(store.clone(), 50).await;
     let second = first.clone();
     let config = fs_message::MessengerConfig::new(common::ME);

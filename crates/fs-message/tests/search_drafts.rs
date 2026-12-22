@@ -79,8 +79,7 @@ async fn search_finds_subject_and_text_and_filters_narrow_it() {
 
 #[tokio::test]
 async fn search_pages_with_a_cursor() {
-    let store: std::sync::Arc<dyn Store> =
-        std::sync::Arc::new(fs_objects::TursoStore::open_in_memory().await.unwrap());
+    let store: std::sync::Arc<dyn Store> = std::sync::Arc::new(common::memory_store().await);
     let repo = common::repo_over(store, 2).await;
     let me = account(&repo, "me@example.org").await;
     for n in 0..3 {

@@ -12,7 +12,7 @@ use fs_message::{
     DeliveryState, Encryption, Event, EventFilter, Ingest, Ingested, Kind, MessageAction,
     Messenger, MessengerConfig, MessengerRepo, ToolCall, ToolCallState,
 };
-use fs_objects::{OpenOptions, TursoStore};
+use fs_objects::TursoStore;
 
 #[tokio::test]
 async fn created_updated_deleted_arrive_in_order() {
@@ -143,11 +143,8 @@ async fn filters_and_dropping_end_what_is_heard() {
 
 #[tokio::test]
 async fn a_slow_listener_misses_nothing() {
-    let options = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        subscribe_capacity: 2,
-        ..OpenOptions::default()
-    };
+    let mut options = common::owned_options();
+    options.subscribe_capacity = 2;
     let dir = tempfile::tempdir().unwrap();
     let store = TursoStore::open_with(dir.path().join("lag.db"), options)
         .await

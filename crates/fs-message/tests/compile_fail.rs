@@ -18,6 +18,11 @@ fn check(dir: &Path, target: &Path, call: &str) -> Output {
         .args(["check", "-j", "4", "--offline"])
         .current_dir(dir)
         .env("CARGO_TARGET_DIR", target)
+        // The harness crate sits outside this repo, so it does not see .cargo/config.toml: name the registry here (the same index string).
+        .env(
+            "CARGO_REGISTRIES_FREESYNERGY_INDEX",
+            "https://github.com/FreeSynergy-Net/fs-crates",
+        )
         .output()
         .unwrap()
 }
