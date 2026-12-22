@@ -1,4 +1,4 @@
-# Source of the Message module's catalog (`fs-blueprint commands`): the Conversation, Message, Membership and ReadMark kinds as DATA on the object layer, plus the few natives.
+# Source of the Message module's catalog (read at start by the object host; nothing generated is committed): the Conversation, Message, Membership and ReadMark kinds as DATA on the object layer, plus the few natives.
 # Design: ideas/NOTE-message-module-kinds.md (JOINT Advisor 3 + Advisor 1, 23.12.2026; musts M1-M4). LOCAL DRAFT, not built, not pushed.
 # FACETS (CUT-object-facets): today the sheet keeps the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   Conversation: extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"] (Versioned = card)

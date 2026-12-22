@@ -1,13 +1,13 @@
 [package]
-name = "fs-module-message"
-description = "The Message module of FreeSynergy: the catalog of the Conversation, Message, Membership and ReadMark kinds (fields, owned parts, words) that the object host serves; the natives follow (M-3)"
+name = "fs-message-rules"
+description = "The participant rules of the Message module as decision objects (who sees, who may add, remove or edit, and the reuse of an open pair); no storage. The natives of the module use them."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-publish = ["freesynergy"]
+publish = false
 
 [dependencies]
 fs-kernel-decision = { version = "0.8", registry = "freesynergy" }
@@ -15,4 +15,4 @@ fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 
 [dev-dependencies]
-serde_json = "1"
+toml = "1"

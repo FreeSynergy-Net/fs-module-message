@@ -739,13 +739,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-module-message"
+name = "fs-message-rules"
 version = "0.1.0"
 dependencies = [
  "chrono",
  "fs-kernel-decision",
  "fs-kernel-interfaces",
- "serde_json",
+ "toml 1.2.3+spec-1.1.0",
 ]
 
 [[package]]

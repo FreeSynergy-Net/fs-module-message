@@ -1,7 +1,7 @@
 //! Kit rows of the participant rules (advisors 23.12.2026: M2 creator removes, M3 no edit after a remote copy, M4 history from the join).
 use chrono::{DateTime, TimeZone, Utc};
 use fs_kernel_decision::{Decide, Ruling};
-use fs_module_message::{
+use fs_message_rules::{
     Allowed, MayAdd, MayEdit, MayRemove, Member, Refusal, Removal, Seen, Visibility,
 };
 
@@ -111,7 +111,7 @@ fn a_message_is_edited_by_its_author_only_and_not_after_a_remote_copy() {
 
 #[test]
 fn an_untitled_conversation_of_exactly_the_two_is_reused_and_nothing_else() {
-    use fs_module_message::{Existing, Reuse, ReusePair};
+    use fs_message_rules::{Existing, Reuse, ReusePair};
     let rule = ReusePair::of("a", "b");
     let pair = |title: Option<&str>, now_in: Vec<&'static str>| Existing {
         title: title.map(String::from),
