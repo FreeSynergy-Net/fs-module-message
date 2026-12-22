@@ -36,6 +36,9 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 23.12. The AI mark is drawn by the component's actor mark, not shown as the raw column `aiMarked` (K2, advisor 3): card at C14 (fs-kernel-components).
 - [ ] 23.12. `sheet/forms.json` in TOML, if the sheet reader takes it (K3, advisor 3).
 
+- [ ] 23.12. `Visibility` and the other rule objects of `fs-message-rules` are the kit ORACLE only, never a second rule set on a read path (advisor 1): once the host decides `sees`, a kit row compares the host's answer with the oracle for the same stay.
+- [ ] 23.12. `sharedHistory` is set by the adding native from the conversation's policy, never by the joiner (advisor 1): kit row that a joiner's argument is refused or ignored.
+
 ## Feature cards (23.12.2026): messages, ordered by value; `standard` = all or almost all of Element, Signal, Slack, Teams, Telegram, Mattermost have it, `extra` = more than the standard set. List: .scratch/ideas/FEATURES-messages-2026-12-23.md. Program cards (views, components) are in the CHECKLIST of fs-messages.
 
 - [ ] 23.12. [standard] #1 Direct, group and channel conversations (list and open): Conversation (form chat|channel) + Membership; participants may be persons, groups or AI actors (Actor reference); list = the object host's generic list, no own list form.
