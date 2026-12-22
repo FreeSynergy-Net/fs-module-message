@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use common::{account, raw};
+use fs_kernel_interfaces::module::Refusal;
 use fs_message::{
     EngineGuard, Ingest, Ingested, Messenger, MessengerConfig, MessengerRepo, Result, SenderKind,
     SenderLookup, ToolCall, ToolCallDecision, ToolCallKind, ToolCallOutcome, ToolCallState,
@@ -119,10 +120,15 @@ struct StopsAfterAnswer(AtomicBool);
 
 #[async_trait]
 impl EngineGuard for StopsAfterAnswer {
-    async fn decide(&self, _: ObjectId, _: ObjectId, _: ToolCallDecision) -> Result<()> {
+    async fn decide(
+        &self,
+        _: ObjectId,
+        _: ObjectId,
+        _: ToolCallDecision,
+    ) -> std::result::Result<(), Refusal> {
         Ok(())
     }
-    async fn stop_conversation(&self, _: ObjectId) -> Result<()> {
+    async fn stop_conversation(&self, _: ObjectId) -> std::result::Result<(), Refusal> {
         Ok(())
     }
     async fn open_for_reports(&self, _: &str) -> bool {

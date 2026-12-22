@@ -27,6 +27,7 @@ mod ingest_upgrade;
 mod keys;
 mod message_codec;
 mod message_index;
+mod message_reads;
 mod messages;
 mod paging;
 mod preserve;

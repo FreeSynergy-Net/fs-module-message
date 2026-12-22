@@ -1,4 +1,4 @@
-//! The small enums of a message: [`Encryption`], [`Kind`], [`SenderKind`], [`DeliveryState`].
+//! The small enums of a message: [`Encryption`], [`Kind`], [`DeliveryState`].
 //!
 //! Pattern: Value objects with fail-safe defaults. An unset or unrecognised encryption reads as
 //! `unknown`, which is never proof of encryption, and an unset sender as `unknown`: a record can
@@ -78,22 +78,6 @@ impl Kind {
             Self::Unknown => "unknown",
         }
     }
-}
-
-/// Who wrote a message (ADR 0054): from the sender's card, never a guess from the text.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum SenderKind {
-    /// A person.
-    Person,
-    /// Plain software.
-    Software,
-    /// An AI, marked so that everyone can see it is not human.
-    Ai,
-    /// Not known. Unset and unrecognised values read as this.
-    #[default]
-    #[serde(other)]
-    Unknown,
 }
 
 /// What a provider's signature check found. Not in the contract. Only `Valid` says anything for a

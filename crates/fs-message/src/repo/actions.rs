@@ -24,7 +24,10 @@ impl Inner {
         match action {
             MessageAction::None => Err(Error::Invalid("no action given; nothing was done".into())),
             MessageAction::Decide(decision) => match self.guard() {
-                Some(guard) => guard.decide(conversation, id, decision).await,
+                Some(guard) => guard
+                    .decide(conversation, id, decision)
+                    .await
+                    .map_err(Error::from),
                 None => Err(Unsupported::new("toolcall.decide", "no guard is installed").into()),
             },
             MessageAction::Edit(_) => Err(Unsupported::new("message.edit", NOT_CARRIED).into()),

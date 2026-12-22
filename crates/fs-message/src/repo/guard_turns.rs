@@ -12,28 +12,7 @@ use tokio::time::{Instant, timeout_at};
 use super::guard_port::GuardPort;
 use crate::error::{Error, Result};
 use crate::provider::{Provider, TurnScope};
-
-/// How one provider answered `stop_turns`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum TurnStopOutcome {
-    /// It says its turns have ended.
-    Ended,
-    /// It cannot end a turn. Its work may go on.
-    Unsupported(String),
-    /// It tried and failed. Its work may go on.
-    Failed(String),
-    /// It did not answer in time, or crashed. Its work may go on.
-    NoAnswer,
-}
-
-/// One provider's answer.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TurnStop {
-    /// The account the provider is registered for.
-    pub account: ObjectId,
-    /// What it answered.
-    pub outcome: TurnStopOutcome,
-}
+pub use fs_module_message_contract::{TurnStop, TurnStopOutcome};
 
 fn outcome_of(answer: Result<()>) -> TurnStopOutcome {
     match answer {

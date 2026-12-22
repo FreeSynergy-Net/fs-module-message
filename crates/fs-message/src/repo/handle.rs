@@ -66,6 +66,8 @@ pub(super) struct Inner {
     providers: RwLock<HashMap<ObjectId, Arc<dyn Provider>>>,
     /// Set once, by `install_guard`.
     pub(super) wiring: OnceLock<Wiring>,
+    /// Held while a lease of `MessageReads::claim` lives: one engine guard only.
+    pub(super) engine_claim: Arc<std::sync::atomic::AtomicBool>,
     /// Events that come from no store write: a refused decision changes nothing.
     pub(super) announcements: broadcast::Sender<Event>,
 }
@@ -104,6 +106,7 @@ impl MessengerRepo {
                 _handle: handle,
                 providers: RwLock::new(HashMap::new()),
                 wiring: OnceLock::new(),
+                engine_claim: Arc::default(),
                 announcements: broadcast::channel(ANNOUNCEMENTS).0,
             }),
         })
