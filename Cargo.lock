@@ -684,6 +684,12 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "8f40b596cc5e18f381545c763f31687d3da2cb0f54012cbe62ed28c141f0c53d"
 
 [[package]]
+name = "fs-kernel-risk"
+version = "0.7.18"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "0f7c640fd9bb6be4fbfec4765ad23009bd7fd86db7e4c5c07a45a77bd589fad2"
+
+[[package]]
 name = "fs-kernel-types"
 version = "0.2.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -723,11 +729,25 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-types",
  "fs-message",
+ "fs-module-message-contract",
  "fs-objects",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "fs-module-message-contract"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "fs-kernel-interfaces",
+ "fs-kernel-risk",
+ "fs-module-message-contract",
+ "fs-objects",
+ "serde",
  "tokio",
 ]
 

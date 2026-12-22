@@ -3,7 +3,7 @@
 //! Pattern: Command: one enum of operations, applied by `Messenger::act`. Deliberately no `Default`:
 //! an action is never assumed. `None` mirrors ordinal 0 of the contract and is refused.
 
-use super::ToolCallDecision;
+use crate::tool_call::ToolCallDecision;
 
 /// An action on one message.
 #[derive(Clone, Debug, PartialEq, Eq)]

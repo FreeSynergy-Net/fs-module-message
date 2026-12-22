@@ -19,4 +19,5 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. Guard module of the messages program needs full review · The AI guard (about 14,600 lines) becomes a module with a full security review
 - [ ] 21.12. Message module provider trait MessageProvider · Provider trait named MessageProvider (legacy name taken) for the message provider contract, CN-3
 - [ ] 21.12. Move the messages core and guard into a module with a local test provider · mail and matrix connections later
+- [ ] 23.12. Guard module depends on `fs-module-message-contract` instead of the old program repo (implement `EngineGuard`, `SenderLookup`, use `MessageReads` and `GuardAttach`); then retire `MessengerRepo` behind a door client
 - [ ] 21.12. One conversion to the wire risk type · The legacy wire risk type stays only at the wire edge, with one conversion function in the message module

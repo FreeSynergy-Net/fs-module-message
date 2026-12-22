@@ -8,8 +8,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
 use common::{account, raw, setup};
+use fs_kernel_interfaces::module::Refusal;
 use fs_message::{
-    EngineGuard, Ingest, Ingested, Result, SenderKind, SenderLookup, ToolCall, ToolCallDecision,
+    EngineGuard, Ingest, Ingested, SenderKind, SenderLookup, ToolCall, ToolCallDecision,
     ToolCallKind, ToolCallOutcome, ToolCallState,
 };
 use fs_objects::ObjectId;
@@ -19,10 +20,10 @@ struct Shut;
 
 #[async_trait]
 impl EngineGuard for Shut {
-    async fn decide(&self, _: ObjectId, _: ObjectId, _: ToolCallDecision) -> Result<()> {
+    async fn decide(&self, _: ObjectId, _: ObjectId, _: ToolCallDecision) -> Result<(), Refusal> {
         Ok(())
     }
-    async fn stop_conversation(&self, _: ObjectId) -> Result<()> {
+    async fn stop_conversation(&self, _: ObjectId) -> Result<(), Refusal> {
         Ok(())
     }
     async fn open_for_reports(&self, _: &str) -> bool {
@@ -95,10 +96,10 @@ struct StopsAfterAnswer(AtomicBool);
 
 #[async_trait]
 impl EngineGuard for StopsAfterAnswer {
-    async fn decide(&self, _: ObjectId, _: ObjectId, _: ToolCallDecision) -> Result<()> {
+    async fn decide(&self, _: ObjectId, _: ObjectId, _: ToolCallDecision) -> Result<(), Refusal> {
         Ok(())
     }
-    async fn stop_conversation(&self, _: ObjectId) -> Result<()> {
+    async fn stop_conversation(&self, _: ObjectId) -> Result<(), Refusal> {
         Ok(())
     }
     async fn open_for_reports(&self, _: &str) -> bool {

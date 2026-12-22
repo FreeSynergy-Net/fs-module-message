@@ -16,7 +16,7 @@ use super::draft_handle::StoredDraft;
 use super::handle::MessengerRepo;
 use super::subscription;
 use crate::draft::{Draft, DraftInfo};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::ingest::{Ingest, IngestSteps, Ingested, SyncReport};
 use crate::listener::{Listener, Subscription};
 use crate::messenger::Messenger;
@@ -158,7 +158,10 @@ impl Messenger for MessengerRepo {
     }
     async fn stop(&self, conversation: ObjectId) -> Result<()> {
         match self.inner.guard() {
-            Some(guard) => guard.stop_conversation(conversation).await,
+            Some(guard) => guard
+                .stop_conversation(conversation)
+                .await
+                .map_err(Error::from),
             None => Err(Unsupported::new("turn.stop", "no guard is installed").into()),
         }
     }
