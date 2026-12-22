@@ -5,6 +5,8 @@ Idea: module-message = conversations and messages (AS2 Note); the core/guard cod
 These are the open items for this repo.
 
 - [x] MB-5: MOVE the core of fs-messages into this module (code and tests move; the guard went to fs-module-guard) - core moved as crate fs-message with all 199 tests, 14.12.2026
+- [ ] 23.12. Before a door client implements `GuardWrites`: `place_question` with an explicit conversation must be limited to the guard's own or the engine's own conversations, with a kit row (`check_writes`) that refuses a foreign one. Today the real port loads any conversation, which is fine in-process only (advisor card K1).
+- [ ] 23.12. `message_reads.rs` still puts the module's own error text into `unavailable`; give it a code like `guard_writes.rs` (`message-module-unavailable`).
 - [ ] fs-messages gets "replaced by" this module (after the mail and Matrix moves)
 - [ ] a local test provider
 - [x] licence files like the sibling repos - 14.12.2026
