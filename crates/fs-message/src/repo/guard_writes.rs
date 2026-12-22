@@ -1,7 +1,8 @@
 //! `GuardPort` as an implementor of the contract's write port.
 //!
 //! Pattern: Adapter: `GuardWrites` of `fs-module-message-contract` over the port's own methods. A failure of the
-//! module is told to the guard as a refusal: `not-found` for what is not there, `unavailable` for the rest.
+//! module is told to the guard as a refusal: `not-found` for what is not there, `unavailable` for the rest, by a code
+//! and never with the module's own error text.
 
 use std::time::Duration;
 
@@ -16,10 +17,13 @@ use fs_objects::ObjectId;
 use super::guard_port::GuardPort;
 use crate::error::Error;
 
+/// The code of every refusal that is not `not-found`.
+const UNAVAILABLE_CODE: &str = "message-module-unavailable";
+
 fn refusal_of(error: Error) -> Refusal {
     match error {
         Error::NotFound(id) => not_found(&id.to_string()),
-        other => unavailable(&other.to_string()),
+        _ => unavailable(UNAVAILABLE_CODE),
     }
 }
 
