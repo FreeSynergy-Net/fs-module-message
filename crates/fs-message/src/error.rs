@@ -26,6 +26,9 @@ pub enum Error {
     /// The explicit "not possible" (ADR 0045).
     #[error(transparent)]
     Unsupported(#[from] fs_kernel_interfaces::provider::Unsupported),
+    /// ADR 0018 per recipient: at least one recipient is refused, so the WHOLE send is refused (nothing written, nothing sent).
+    #[error("send refused: {} recipient(s) cannot be reached end-to-end", .0.len())]
+    SendRefused(Vec<crate::judge::Refused>),
     /// No such object.
     #[error("{0} not found")]
     NotFound(ObjectId),
