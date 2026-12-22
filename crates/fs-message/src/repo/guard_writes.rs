@@ -20,7 +20,7 @@ use crate::error::Error;
 /// The code of every refusal that is not `not-found`.
 const UNAVAILABLE_CODE: &str = "message-module-unavailable";
 
-fn refusal_of(error: Error) -> Refusal {
+fn refusal_of(error: &Error) -> Refusal {
     match error {
         Error::NotFound(id) => not_found(&id.to_string()),
         _ => unavailable(UNAVAILABLE_CODE),
@@ -37,13 +37,13 @@ impl GuardWrites for GuardPort {
     ) -> Result<PlacedCall, Refusal> {
         Self::place_question(self, conversation, profile.as_str(), call)
             .await
-            .map_err(refusal_of)
+            .map_err(|e| refusal_of(&e))
     }
 
     async fn update_call(&self, message: ObjectId, call: ToolCall) -> Result<(), Refusal> {
         Self::update_call(self, message, call)
             .await
-            .map_err(refusal_of)
+            .map_err(|e| refusal_of(&e))
     }
 
     async fn announce_call(
@@ -54,13 +54,13 @@ impl GuardWrites for GuardPort {
     ) -> Result<(), Refusal> {
         Self::announce_call(self, conversation, message, call)
             .await
-            .map_err(refusal_of)
+            .map_err(|e| refusal_of(&e))
     }
 
     async fn delete_settled_question(&self, message: ObjectId) -> Result<(), Refusal> {
         Self::delete_settled_question(self, message)
             .await
-            .map_err(refusal_of)
+            .map_err(|e| refusal_of(&e))
     }
 
     async fn settle_open_calls(
@@ -69,7 +69,7 @@ impl GuardWrites for GuardPort {
     ) -> Result<SettledCalls, Refusal> {
         Self::settle_open_calls(self, conversation)
             .await
-            .map_err(refusal_of)
+            .map_err(|e| refusal_of(&e))
     }
 
     async fn stop_turns(
@@ -79,6 +79,6 @@ impl GuardWrites for GuardPort {
     ) -> Result<Vec<TurnStop>, Refusal> {
         Self::stop_turns(self, conversation, wait)
             .await
-            .map_err(refusal_of)
+            .map_err(|e| refusal_of(&e))
     }
 }
