@@ -20,6 +20,8 @@ kind = "conversations"
 object = "Conversation"
 names = "title"
 label = "message.conversation"
+ai_access = "no"
+sees = [{ by = "memberships", of = "conversation", who = "person" }]
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
 # create/delete only through the natives below (the participant rules cannot be skipped); the host words stay for rename (update of `title`) and trash.
 field = [
@@ -33,6 +35,8 @@ kind = "memberships"
 object = "Membership"
 names = "person"
 label = "message.membership"
+ai_access = "no"
+sees = [{ by = "memberships", of = "conversation", who = "person", on = "conversation" }]
 sets = []
 # one STAY of one person in ONE conversation, its own kind in slice 1 (advisor 3, 23.12.: host 0.3.0 has no `owned` parts; moving it to an owned part later is a STORE change, acceptable only because no user data exists).
 # M1 sets = []: every write goes through the natives (create with the conversation, add, remove, leave), so no generic create can forge a membership. M2: at most ONE open stay per (conversation, person); a re-add after leaving is a NEW record with a new joinedAt.
@@ -50,6 +54,8 @@ kind = "messages"
 object = "Message"
 names = "body"
 label = "message.message"
+ai_access = "no"
+sees = [{ by = "memberships", of = "conversation", who = "person", on = "context", at = "sent", from = "joinedAt", until = "leftAt", unless = "sharedHistory" }]
 sets = [{ "set" = "records.trash", "version" = 1 }]
 # `bodyMediaType` words are plain, markdown, html (mapped to the media type at the edge). Created ONLY by message.send (the judge, the AI bar and the author cannot be skipped); `update` is refused once a remote recipient got it (M3); delete is the author's act.
 field = [
@@ -72,6 +78,8 @@ kind = "read-marks"
 object = "ReadMark"
 names = "message"
 label = "message.read-mark"
+ai_access = "no"
+sees = [{ by = "self", who = "reader" }]
 sets = []
 # one person has read one message; `sees` = the reader only; written only by message.mark-read; purged with its message and with the reader's forget.
 field = [

@@ -201,3 +201,19 @@ fn the_sample_set_is_invented_labelled_and_consistent() {
         );
     }
 }
+
+#[test]
+fn every_kind_says_who_sees_it_and_bars_the_ai_in_slice_one() {
+    let sheet = sheet();
+    for kind in sheet["kinds"].as_array().expect("kinds") {
+        let name = kind["kind"].as_str().expect("key");
+        assert_eq!(kind["ai_access"].as_str(), Some("no"), "{name}: ai_access");
+        let sees = kind["sees"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{name}: sees"));
+        assert!(
+            !sees.is_empty(),
+            "{name}: a kind with no sees is owner only"
+        );
+    }
+}
