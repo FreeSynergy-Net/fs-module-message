@@ -47,5 +47,5 @@ pub use provider::{
     RawToolCall, SendReceipt, TurnScope,
 };
 pub use receipts::{ReceiptChoice, receipts_both_ways};
-pub use repo::{GuardPort, MessengerConfig, MessengerRepo, PlacedCall, SettledCalls};
+pub use repo::{GuardPort, MessengerConfig, MessengerRepo};
 pub use why_plain::{Facts as EncryptionFacts, Remedy, WhyNot, why_not};

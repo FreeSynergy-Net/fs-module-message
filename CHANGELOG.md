@@ -4,6 +4,11 @@ Version = tag.
 
 ## Unreleased
 
+## 0.2.0
+
+- Working version, only lightly tested, may change (pre-V1).
+- Changed (breaking): `GuardAttach::Port` is now bound to the new `GuardWrites` (a tighter bound on the associated type, so the minor goes up in 0.y).
+- Changed (breaking, moved): `PlacedCall` and `SettledCalls` moved into `fs-module-message-contract`; the old paths `fs_message::PlacedCall` and `fs_message::SettledCalls` are removed, no re-export, no shim (this is the breaking release). `GuardPort` returns them from the contract; the guard imports them from `fs_module_message_contract`.
 - Added: the write side of the contract, `GuardWrites` (`place_question`, `update_call`, `announce_call`, `delete_settled_question`, `settle_open_calls`, `stop_turns`, all answering `Result<_, Refusal>`), with the values `PlacedCall`, `SettledCalls` and `GuardProfile` (a non-empty profile name) in `fs-module-message-contract`. `GuardAttach::Port` is now a `GuardWrites`; `GuardPort` implements it (small adapter file `guard_writes.rs`); the conformance kit has `check_writes` and an in-memory `FakeWrites`. `PlacedCall` and `SettledCalls` moved to the contract crate and stay re-exported by `fs-message`, whose `GuardPort` returns them. Written with AI help (Claude Sonnet 5.5, controller C13).
 
 ## 0.1.0

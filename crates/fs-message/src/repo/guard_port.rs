@@ -18,7 +18,7 @@ use crate::error::{Error, Result};
 use crate::guard_hook::{EngineGuard, SenderLookup};
 use crate::model::{Event, SenderKind, ToolCall, ToolCallChange};
 use fs_module_message_contract::SenderName;
-pub use fs_module_message_contract::{PlacedCall, SettledCalls};
+use fs_module_message_contract::{PlacedCall, SettledCalls};
 use fs_module_message_contract::{ToolCallOutcome, ToolCallState};
 
 /// How long the core waits for the guard's answer to `open_for_reports`, which it does under its write
