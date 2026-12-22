@@ -46,7 +46,7 @@ impl GuardWrites for FakeWrites {
         call: ToolCall,
     ) -> Result<PlacedCall, Refusal> {
         let placed = PlacedCall {
-            conversation: conversation.unwrap_or_else(ObjectId::new),
+            conversation: conversation.unwrap_or_default(),
             message: ObjectId::new(),
         };
         self.held().push(Held {
