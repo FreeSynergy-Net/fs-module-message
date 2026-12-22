@@ -20,3 +20,4 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. Message module provider trait MessageProvider · Provider trait named MessageProvider (legacy name taken) for the message provider contract, CN-3
 - [ ] 21.12. Move the messages core and guard into a module with a local test provider · mail and matrix connections later
 - [ ] 21.12. One conversion to the wire risk type · The legacy wire risk type stays only at the wire edge, with one conversion function in the message module
+- [ ] 22.12. E5 Release first: tag and registry line for crate fs-message, so fs-connection-mail and fs-connection-matrix can pin a VERSION instead of the git rev 88b07fe (their comment: dev pin until the next module tag). They also pin fs-objects v0.0.6 and fs-interfaces v0.0.27 by git tag (registry has fs-objects 0.4.0 and fs-interfaces 0.7.18): a code adaptation of the connections follows the release (design-error review E5).
