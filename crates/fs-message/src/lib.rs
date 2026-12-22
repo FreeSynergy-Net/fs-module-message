@@ -21,7 +21,6 @@ mod draft;
 mod error;
 pub mod export;
 mod gate;
-mod guard_attach;
 mod guard_hook;
 mod guard_refusal;
 mod ingest;

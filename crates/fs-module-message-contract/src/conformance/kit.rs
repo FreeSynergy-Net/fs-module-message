@@ -5,7 +5,9 @@
 
 use fs_objects::ObjectId;
 
-use crate::{EngineGuard, MessageReads, SenderKind, SenderLookup, ToolCallDecision};
+use crate::{
+    EngineGuard, MessageReads, ReportGate, SenderKind, SenderLookup, SenderName, ToolCallDecision,
+};
 
 /// Rules of [`MessageReads`]. `known` is a conversation the implementor holds, with any number of messages.
 ///
@@ -53,7 +55,7 @@ pub async fn check_reads(reads: &dyn MessageReads, known: ObjectId) {
 }
 
 /// Rule of [`SenderLookup`]: a sender it does not know is `Unknown`, never a guess.
-pub async fn check_lookup(lookup: &dyn SenderLookup, unknown_sender: &str) {
+pub async fn check_lookup(lookup: &dyn SenderLookup, unknown_sender: &SenderName) {
     assert_eq!(
         lookup.sender_kind(unknown_sender).await,
         SenderKind::Unknown
@@ -62,7 +64,7 @@ pub async fn check_lookup(lookup: &dyn SenderLookup, unknown_sender: &str) {
 
 /// Rules of [`EngineGuard`]: an empty decision is refused, and a sender that is not named is never let through
 /// by `open_for_reports` when the guard says it is shut (`shut_sender` is one the implementor treats as shut).
-pub async fn check_guard(guard: &dyn EngineGuard, shut_sender: &str) {
+pub async fn check_guard(guard: &dyn EngineGuard, shut_sender: &SenderName) {
     let refused = guard
         .decide(
             ObjectId::new(),
@@ -71,5 +73,9 @@ pub async fn check_guard(guard: &dyn EngineGuard, shut_sender: &str) {
         )
         .await;
     assert!(refused.is_err(), "an empty decision must be refused");
-    assert!(!guard.open_for_reports(shut_sender).await, "in doubt shut");
+    assert_eq!(
+        guard.open_for_reports(shut_sender).await,
+        ReportGate::Shut,
+        "in doubt shut"
+    );
 }

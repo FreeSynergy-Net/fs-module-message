@@ -17,7 +17,7 @@ fs-objects = { version = "0.5", registry = "freesynergy" }
 # `Refusal`, the one refusal type of the contracts: the hook traits answer with it, never with a module error.
 fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }
 # `RiskClass`, the runtime risk vocabulary; `ToolCallRisk` stays the wire-edge value.
-fs-kernel-risk = { version = "0.7", registry = "freesynergy" }
+fs-kernel-risk = { version = "0.8", registry = "freesynergy" }
 serde = { version = "1", features = ["derive"] }
 async-trait = "0.1"
 

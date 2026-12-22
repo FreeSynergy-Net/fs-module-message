@@ -9,17 +9,20 @@ use std::sync::Arc;
 use fs_kernel_interfaces::module::Refusal;
 
 use crate::engine_guard::{EngineGuard, SenderLookup};
+use crate::store_identity::StoreIdentity;
 
 /// Implemented by the message module.
 pub trait GuardAttach {
     /// The capability handed back on success: the right to write what the engine itself says about a call.
     type Port;
 
-    /// Put the guard in: `decide` and `stop` go to it from now on. Works once, and only before any provider is
-    /// registered; a second guard is refused (`guard-attached`).
+    /// Put the guard in: `decide` and `stop` go to it from now on. `store` is the store the guard writes to, if it can
+    /// say. Refused (see `refusal`): a second guard (`guard-attached`), a provider registered already
+    /// (`providers-registered`), a guard on the module's own store (`store-shared`).
     fn attach(
         &self,
         guard: Arc<dyn EngineGuard>,
         senders: Arc<dyn SenderLookup>,
+        store: Option<StoreIdentity>,
     ) -> Result<Self::Port, Refusal>;
 }

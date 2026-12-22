@@ -17,6 +17,7 @@ use super::message_codec::{message_from, message_to};
 use crate::error::{Error, Result};
 use crate::guard_hook::{EngineGuard, SenderLookup};
 use crate::model::{Event, SenderKind, ToolCall, ToolCallChange, ToolCallOutcome, ToolCallState};
+use fs_module_message_contract::SenderName;
 
 /// How long the core waits for the guard's answer to `open_for_reports`, which it does under its write
 /// lock (`tool_calls.rs`). The guard never calls the core back from that answer, so this cannot
@@ -83,10 +84,13 @@ impl Inner {
     /// Called without any lock held, and a guard that does not answer cannot stall a messenger write:
     /// no answer in time reads as `Unknown`, which carries no right. Without a guard: `Unknown`.
     pub(super) async fn sender_kind_of(&self, sender: &str) -> SenderKind {
+        let Some(sender) = SenderName::parse(sender) else {
+            return SenderKind::Unknown;
+        };
         let Some(wiring) = self.wiring.get() else {
             return SenderKind::Unknown;
         };
-        timeout(GUARD_WAIT, wiring.senders.sender_kind(sender))
+        timeout(GUARD_WAIT, wiring.senders.sender_kind(&sender))
             .await
             .unwrap_or(SenderKind::Unknown)
     }

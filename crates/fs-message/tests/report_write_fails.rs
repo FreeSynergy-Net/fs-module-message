@@ -14,6 +14,7 @@ use fs_message::{
     EngineGuard, Ingest, Ingested, Messenger, MessengerConfig, MessengerRepo, Result, SenderKind,
     SenderLookup, ToolCall, ToolCallDecision, ToolCallKind, ToolCallOutcome, ToolCallState,
 };
+use fs_module_message_contract::{ReportGate, SenderName};
 use fs_objects::{
     Activity, ActivityFilter, ActivityId, ActivityKind, By, CompactionReport, LogEntry, LogStats,
     ObjectId, Outcome, Query, Retention, Store, StoredObject, Timestamp, TursoStore, UndoState,
@@ -131,14 +132,18 @@ impl EngineGuard for StopsAfterAnswer {
     async fn stop_conversation(&self, _: ObjectId) -> std::result::Result<(), Refusal> {
         Ok(())
     }
-    async fn open_for_reports(&self, _: &str) -> bool {
-        self.0.swap(false, Ordering::SeqCst)
+    async fn open_for_reports(&self, _: &SenderName) -> ReportGate {
+        if self.0.swap(false, Ordering::SeqCst) {
+            ReportGate::Open
+        } else {
+            ReportGate::Shut
+        }
     }
 }
 
 #[async_trait]
 impl SenderLookup for StopsAfterAnswer {
-    async fn sender_kind(&self, _: &str) -> SenderKind {
+    async fn sender_kind(&self, _: &SenderName) -> SenderKind {
         SenderKind::Ai
     }
 }

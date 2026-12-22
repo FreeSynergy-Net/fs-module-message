@@ -8,7 +8,9 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::module::Refusal;
 use fs_objects::ObjectId;
 
+use crate::report_gate::ReportGate;
 use crate::sender_kind::SenderKind;
+use crate::sender_name::SenderName;
 use crate::tool_call::ToolCallDecision;
 
 /// What `Messenger::act` and `Messenger::stop` hand over.
@@ -25,10 +27,10 @@ pub trait EngineGuard: Send + Sync {
     /// `Conversation.stop`: ends its turns and settles its open calls as cancelled.
     async fn stop_conversation(&self, conversation: ObjectId) -> Result<(), Refusal>;
 
-    /// May a report of a tool call from this sender land as it is? `false` while the program is stopped, not open,
+    /// May a report of a tool call from this sender land as it is? `Shut` while the program is stopped, not open,
     /// or cannot say: in doubt shut. A report is then kept as `cancelled`. The message module asks this under its
     /// write lock, so an answer must not wait for the guard's own writes.
-    async fn open_for_reports(&self, sender: &str) -> bool;
+    async fn open_for_reports(&self, sender: &SenderName) -> ReportGate;
 }
 
 /// The kind on a sender's card (ADR 0054). Answers `Unknown` for whom it does not know; never a guess from the
@@ -36,5 +38,5 @@ pub trait EngineGuard: Send + Sync {
 #[async_trait]
 pub trait SenderLookup: Send + Sync {
     /// What this sender is.
-    async fn sender_kind(&self, sender: &str) -> SenderKind;
+    async fn sender_kind(&self, sender: &SenderName) -> SenderKind;
 }
