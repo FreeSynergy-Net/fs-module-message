@@ -4,28 +4,28 @@
 //! `Error`, by the kind and the code of the refusal, never by its wording.
 
 use fs_kernel_interfaces::module::{Refusal, kinds};
-use fs_module_message_contract::refusal::{
-    DECISION_INVALID, DECISION_NOT_ASKED_OF, DECISION_SETTLED, DECISION_STALE,
-};
+use fs_module_message_contract::refusal::DecisionRefusal;
 
 use crate::error::Error;
 use crate::guard_hook::DecisionProblem;
 
-fn problem_of(code: &str) -> Option<DecisionProblem> {
-    match code {
-        DECISION_STALE => Some(DecisionProblem::Stale),
-        DECISION_SETTLED => Some(DecisionProblem::Settled),
-        DECISION_NOT_ASKED_OF => Some(DecisionProblem::NotAskedOf),
-        DECISION_INVALID => Some(DecisionProblem::Invalid),
-        _ => None,
+fn problem_of(why: DecisionRefusal) -> DecisionProblem {
+    match why {
+        DecisionRefusal::Stale => DecisionProblem::Stale,
+        DecisionRefusal::Settled => DecisionProblem::Settled,
+        DecisionRefusal::NotAskedOf => DecisionProblem::NotAskedOf,
+        DecisionRefusal::Invalid => DecisionProblem::Invalid,
     }
 }
 
 impl From<Refusal> for Error {
     fn from(refusal: Refusal) -> Self {
         let detail = refusal.detail().to_string();
-        if let Some(problem) = problem_of(&detail) {
-            return Self::DecisionRefused { problem, detail };
+        if let Some(why) = DecisionRefusal::of(&refusal) {
+            return Self::DecisionRefused {
+                problem: problem_of(why),
+                detail,
+            };
         }
         if refusal.is(kinds::UNAVAILABLE) {
             Self::GuardUnavailable(detail)

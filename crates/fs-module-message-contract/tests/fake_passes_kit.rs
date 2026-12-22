@@ -3,9 +3,10 @@
 //! Pattern: Test Kit run on its own fake.
 
 use fs_module_message_contract::conformance::{
-    FakeGuard, FakeLookup, FakeMessages, check_guard, check_lookup, check_reads,
+    FakeGuard, FakeHarness, FakeLookup, FakeMessages, FakeModule, LeakyModule, check_attach,
+    check_guard, check_lookup, check_reads,
 };
-use fs_module_message_contract::{MessageEntry, SenderKind};
+use fs_module_message_contract::{MessageEntry, SenderKind, SenderName};
 use fs_objects::ObjectId;
 
 fn entry() -> MessageEntry {
@@ -26,6 +27,23 @@ async fn the_fake_messages_pass() {
 
 #[tokio::test]
 async fn the_fake_guard_and_lookup_pass() {
-    check_guard(&FakeGuard, "someone").await;
-    check_lookup(&FakeLookup, "someone").await;
+    let someone = SenderName::parse("someone").unwrap();
+    check_guard(&FakeGuard, &someone).await;
+    check_lookup(&FakeLookup, &someone).await;
+}
+
+#[tokio::test]
+async fn the_fake_module_passes_the_attach_kit() {
+    check_attach(&FakeHarness::<FakeModule>::default()).await;
+}
+
+#[tokio::test]
+#[should_panic(expected = "the attach must be refused")]
+async fn a_leaky_module_fails_the_attach_kit() {
+    check_attach(&FakeHarness::<LeakyModule>::default()).await;
+}
+
+#[test]
+fn an_empty_sender_is_no_sender() {
+    assert!(SenderName::parse("  ").is_none());
 }

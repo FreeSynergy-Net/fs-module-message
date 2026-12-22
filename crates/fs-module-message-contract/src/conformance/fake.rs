@@ -10,10 +10,10 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::module::Refusal;
 use fs_objects::ObjectId;
 
-use crate::refusal::{DECISION_INVALID, ENGINE_CLAIMED, already_held, decision_refused, not_found};
+use crate::refusal::{DecisionRefusal, ENGINE_CLAIMED, already_held, not_found};
 use crate::{
-    EngineGuard, EntryCursor, EntryPage, Lease, MessageEntry, MessageReads, SenderKind,
-    SenderLookup, ToolCallDecision,
+    EngineGuard, EntryCursor, EntryPage, Lease, MessageEntry, MessageReads, ReportGate, SenderKind,
+    SenderLookup, SenderName, ToolCallDecision,
 };
 
 /// How many messages a page of the fake holds.
@@ -78,15 +78,15 @@ pub struct FakeGuard;
 #[async_trait]
 impl EngineGuard for FakeGuard {
     async fn decide(&self, _: ObjectId, _: ObjectId, _: ToolCallDecision) -> Result<(), Refusal> {
-        Err(decision_refused(DECISION_INVALID))
+        Err(DecisionRefusal::Invalid.into())
     }
 
     async fn stop_conversation(&self, _: ObjectId) -> Result<(), Refusal> {
         Ok(())
     }
 
-    async fn open_for_reports(&self, _: &str) -> bool {
-        false
+    async fn open_for_reports(&self, _: &SenderName) -> ReportGate {
+        ReportGate::Shut
     }
 }
 
@@ -95,7 +95,7 @@ pub struct FakeLookup;
 
 #[async_trait]
 impl SenderLookup for FakeLookup {
-    async fn sender_kind(&self, _: &str) -> SenderKind {
+    async fn sender_kind(&self, _: &SenderName) -> SenderKind {
         SenderKind::Unknown
     }
 }

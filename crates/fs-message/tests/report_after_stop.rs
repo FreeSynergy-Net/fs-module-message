@@ -13,6 +13,7 @@ use fs_message::{
     EngineGuard, Ingest, Ingested, SenderKind, SenderLookup, ToolCall, ToolCallDecision,
     ToolCallKind, ToolCallOutcome, ToolCallState,
 };
+use fs_module_message_contract::{ReportGate, SenderName};
 use fs_objects::ObjectId;
 
 /// Shut, and sure of whom it knows by the first letters of the address.
@@ -26,15 +27,15 @@ impl EngineGuard for Shut {
     async fn stop_conversation(&self, _: ObjectId) -> Result<(), Refusal> {
         Ok(())
     }
-    async fn open_for_reports(&self, _: &str) -> bool {
-        false
+    async fn open_for_reports(&self, _: &SenderName) -> ReportGate {
+        ReportGate::Shut
     }
 }
 
 #[async_trait]
 impl SenderLookup for Shut {
-    async fn sender_kind(&self, sender: &str) -> SenderKind {
-        match sender.chars().next() {
+    async fn sender_kind(&self, sender: &SenderName) -> SenderKind {
+        match sender.as_str().chars().next() {
             Some('p') => SenderKind::Person,
             Some('s') => SenderKind::Software,
             Some('a') => SenderKind::Ai,
@@ -102,14 +103,18 @@ impl EngineGuard for StopsAfterAnswer {
     async fn stop_conversation(&self, _: ObjectId) -> Result<(), Refusal> {
         Ok(())
     }
-    async fn open_for_reports(&self, _: &str) -> bool {
-        self.0.swap(false, Ordering::SeqCst)
+    async fn open_for_reports(&self, _: &SenderName) -> ReportGate {
+        if self.0.swap(false, Ordering::SeqCst) {
+            ReportGate::Open
+        } else {
+            ReportGate::Shut
+        }
     }
 }
 
 #[async_trait]
 impl SenderLookup for StopsAfterAnswer {
-    async fn sender_kind(&self, _: &str) -> SenderKind {
+    async fn sender_kind(&self, _: &SenderName) -> SenderKind {
         SenderKind::Ai
     }
 }

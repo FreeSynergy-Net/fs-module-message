@@ -20,4 +20,5 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. Message module provider trait MessageProvider · Provider trait named MessageProvider (legacy name taken) for the message provider contract, CN-3
 - [ ] 21.12. Move the messages core and guard into a module with a local test provider · mail and matrix connections later
 - [ ] 23.12. Guard module depends on `fs-module-message-contract` instead of the old program repo (implement `EngineGuard`, `SenderLookup`, use `MessageReads` and `GuardAttach`); then retire `MessengerRepo` behind a door client
+- [ ] 23.12. Contract crate: take `ObjectId` from fs-types if it is there (today fs-objects 0.5 only for the id); in step 3 make the engine write capability a contract trait (e.g. `GuardWrites`) bound on `GuardAttach::Port`, so the guard never names `fs_message::GuardPort`
 - [ ] 21.12. One conversion to the wire risk type · The legacy wire risk type stays only at the wire edge, with one conversion function in the message module

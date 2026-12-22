@@ -15,6 +15,7 @@ mod draft_data;
 mod draft_handle;
 mod feed;
 mod forward;
+mod guard_attach;
 mod guard_note;
 mod guard_port;
 mod guard_turns;

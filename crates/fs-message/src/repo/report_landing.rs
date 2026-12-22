@@ -12,6 +12,8 @@
 
 use std::time::Duration;
 
+use fs_module_message_contract::{ReportGate, SenderName};
+
 use super::guard_port::GUARD_WAIT;
 use super::handle::Inner;
 use super::message_codec::message_to;
@@ -55,13 +57,18 @@ impl Inner {
         let Some(wiring) = self.wiring.get() else {
             return false;
         };
-        let sender = message.summary.envelope.attributed_to.as_deref();
-        let open = tokio::time::timeout(
-            GUARD_WAIT,
-            wiring.guard.open_for_reports(sender.unwrap_or_default()),
-        )
-        .await;
-        !open.unwrap_or(false)
+        // A report with no sender name has nobody to ask the guard about: shut.
+        let Some(sender) = message
+            .summary
+            .envelope
+            .attributed_to
+            .as_deref()
+            .and_then(SenderName::parse)
+        else {
+            return true;
+        };
+        let gate = tokio::time::timeout(GUARD_WAIT, wiring.guard.open_for_reports(&sender)).await;
+        gate.unwrap_or_default() == ReportGate::Shut
     }
 
     /// Apply the reports (agent reference and call) to the message, write it, and answer the calls as

@@ -9,11 +9,10 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 // `Refusal` is the one refusal type of the contracts (it is large, by design); the errors of every method are the
-// refusals named in `refusal`, documented once there; the kit panics by design, naming the rule that broke.
+// refusals named in `refusal`, documented once there.
 #![allow(
     clippy::module_name_repetitions,
     clippy::missing_errors_doc,
-    clippy::missing_panics_doc,
     clippy::result_large_err
 )]
 
@@ -24,8 +23,11 @@ mod guard_attach;
 mod message_action;
 mod message_reads;
 pub mod refusal;
+mod report_gate;
 mod risk_class;
 mod sender_kind;
+mod sender_name;
+mod store_identity;
 mod tool_call;
 mod tool_call_kinds;
 mod tool_call_risk;
@@ -35,8 +37,11 @@ pub use engine_guard::{EngineGuard, SenderLookup};
 pub use guard_attach::GuardAttach;
 pub use message_action::MessageAction;
 pub use message_reads::{EntryCursor, EntryPage, Lease, MessageEntry, MessageReads};
+pub use report_gate::ReportGate;
 pub use risk_class::{risk_class_of, wire_risk_of};
 pub use sender_kind::SenderKind;
+pub use sender_name::SenderName;
+pub use store_identity::StoreIdentity;
 pub use tool_call::{ToolCall, ToolCallDecision, ToolCallOption};
 pub use tool_call_kinds::{ToolCallChoice, ToolCallKind, ToolCallOutcome, ToolCallState};
 pub use tool_call_risk::ToolCallRisk;
