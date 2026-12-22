@@ -186,23 +186,12 @@
           "name": "createdBy",
           "read_only": true,
           "target": "Person"
-        },
-        {
-          "basic": "reference",
-          "label": "message.conversation.participants",
-          "multiple": true,
-          "name": "participants",
-          "read_only": true,
-          "target": "Membership"
         }
       ],
       "kind": "conversations",
       "label": "message.conversation",
       "names": "title",
       "object": "Conversation",
-      "owned": [
-        "participants"
-      ],
       "sets": [
         {
           "set": "records",
@@ -218,6 +207,14 @@
     {
       "extends": [],
       "fields": [
+        {
+          "basic": "reference",
+          "label": "message.membership.conversation",
+          "name": "conversation",
+          "read_only": true,
+          "required": true,
+          "target": "Conversation"
+        },
         {
           "basic": "reference",
           "label": "message.membership.person",

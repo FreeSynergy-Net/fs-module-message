@@ -26,7 +26,6 @@ field = [
   { name = "title", basic = "text", label = "message.conversation.title" },
   { name = "form", basic = "choice", choices = ["chat", "mail", "comment"], read_only = true, label = "message.conversation.form" },
   { name = "createdBy", basic = "reference", target = "Person", read_only = true, label = "message.conversation.created-by" },
-  { name = "participants", basic = "reference", target = "Membership", multiple = true, owned = true, read_only = true, label = "message.conversation.participants" },
 ]
 
 [[kinds]]
@@ -35,8 +34,11 @@ object = "Membership"
 names = "person"
 label = "message.membership"
 sets = []
-# one participant of ONE conversation; written only through conversation.add-participant / remove-participant (no own write words: the creator rule M2 and the history rule M4 cannot be skipped).
+# one STAY of one person in ONE conversation, its own kind in slice 1 (advisor 3, 23.12.: host 0.3.0 has no `owned` parts; moving it to an owned part later is a STORE change, acceptable only because no user data exists).
+# M1 sets = []: every write goes through the natives (create with the conversation, add, remove, leave), so no generic create can forge a membership. M2: at most ONE open stay per (conversation, person); a re-add after leaving is a NEW record with a new joinedAt.
+# M3: `sees` of a membership = the participants of its conversation, no wider, on every read path.
 field = [
+  { name = "conversation", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.membership.conversation" },
   { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "message.membership.person" },
   { name = "joinedAt", basic = "dateTime", read_only = true, label = "message.membership.joined-at" },
   { name = "leftAt", basic = "dateTime", read_only = true, label = "message.membership.left-at" },
