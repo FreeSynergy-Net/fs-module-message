@@ -8,6 +8,18 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod circle;
+mod edit;
+mod membership;
+mod pair;
+mod refusal;
+
+pub use circle::{Allowed, MayAdd, MayRemove, Removal};
+pub use edit::MayEdit;
+pub use membership::{Member, Seen, Visibility};
+pub use pair::{Existing, Reuse, ReusePair};
+pub use refusal::Refusal;
+
 /// The generated catalog of the module (JSON text), a byte-equal copy of `catalog/commands.json` inside the crate (the test
 /// `the_crate_copy_is_the_generated_catalog` proves it), so the crate can be packaged.
 pub const CATALOG: &str = include_str!("../data/commands.json");

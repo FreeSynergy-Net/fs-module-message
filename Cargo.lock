@@ -742,6 +742,9 @@ dependencies = [
 name = "fs-module-message"
 version = "0.1.0"
 dependencies = [
+ "chrono",
+ "fs-kernel-decision",
+ "fs-kernel-interfaces",
  "serde_json",
 ]
 
