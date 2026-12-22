@@ -1,3 +1,4 @@
+#![cfg(feature = "test-support")]
 //! The local provider: a provider that keeps everything in memory, so conversations and sends show without mail or Matrix.
 //!
 //! Pattern: Test Double kept as a public lib type (fake provider). Rows: it records what it was asked to send, hands out the

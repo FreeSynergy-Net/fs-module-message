@@ -47,9 +47,14 @@ pub use listener::{Listener, Subscription};
 pub use messenger::{CONTRACT_VERSION, Messenger};
 pub use model::*;
 pub use provider::{
-    FetchBatch, LocalProvider, Outgoing, OutgoingAttachment, Provider, ProviderCursor,
-    RawAttachment, RawMessage, RawToolCall, SendReceipt, TurnScope,
+    FetchBatch, Outgoing, OutgoingAttachment, Provider, ProviderCursor, RawAttachment, RawMessage,
+    RawToolCall, SendReceipt, TurnScope,
 };
 pub use receipts::{ReceiptChoice, receipts_both_ways};
 pub use repo::{GuardPort, MessengerConfig, MessengerRepo};
 pub use why_plain::{Facts as EncryptionFacts, Remedy, WhyNot, why_not};
+
+/// A provider that keeps everything in memory, for tests and demos. Behind the feature `test-support`: in a normal build it could
+/// claim end-to-end encryption while nothing leaves the process.
+#[cfg(feature = "test-support")]
+pub use provider::LocalProvider;

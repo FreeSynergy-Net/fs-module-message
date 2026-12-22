@@ -30,6 +30,12 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 23.12. K2 (advisor 3) `store: Option<StoreIdentity>`: None skips the check, make it an explicit word (own store / no store)
 - [ ] 23.12. K3 (advisor 3) `unavailable(&other.to_string())` puts a module error text into the refusal detail: use a fixed code
 
+- [ ] 23.12. BLOCKER before the first start or the first tag (B1, advisor 3): `sees` per record on every read path, enforced by the host; host main has no `sees` key yet, so the Message `rows` form must not be served before it exists. Kit row: a non-participant reading the thread gets NotFound.
+- [ ] 23.12. BLOCKER before the first start or the first tag (B2, advisor 3): `ai_access` as data on every command and host word, enforced through the host's `audience_of`; a row in `tests/sheet.rs` checks that every command carries it.
+- [ ] 23.12. German texts beside `sheet/texts/en.mf2` (K1, advisor 3; helper translation, proofread day by day).
+- [ ] 23.12. The AI mark is drawn by the component's actor mark, not shown as the raw column `aiMarked` (K2, advisor 3): card at C14 (fs-kernel-components).
+- [ ] 23.12. `sheet/forms.json` in TOML, if the sheet reader takes it (K3, advisor 3).
+
 ## Feature cards (23.12.2026): messages, ordered by value; `standard` = all or almost all of Element, Signal, Slack, Teams, Telegram, Mattermost have it, `extra` = more than the standard set. List: .scratch/ideas/FEATURES-messages-2026-12-23.md. Program cards (views, components) are in the CHECKLIST of fs-messages.
 
 - [ ] 23.12. [standard] #1 Direct, group and channel conversations (list and open): Conversation (form chat|channel) + Membership; participants may be persons, groups or AI actors (Actor reference); list = the object host's generic list, no own list form.
