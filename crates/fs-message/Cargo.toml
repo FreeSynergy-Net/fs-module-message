@@ -7,6 +7,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+publish = ["freesynergy"]
 
 [features]
 # Lets tests open a repo on any store, such as a plain in-memory one. Off unless a build asks for it:
@@ -14,7 +15,7 @@ rust-version.workspace = true
 test-support = []
 
 [dependencies]
-fs-module-message-contract = { path = "../fs-module-message-contract", version = "0.0.1", registry = "freesynergy" }
+fs-module-message-contract = { path = "../fs-module-message-contract", version = "0.1.0", registry = "freesynergy" }
 fs-objects = { version = "0.5", registry = "freesynergy" }
 # The provider rule (ADR 0045): `Capabilities` and `Unsupported`. No generated types in our public API.
 fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }

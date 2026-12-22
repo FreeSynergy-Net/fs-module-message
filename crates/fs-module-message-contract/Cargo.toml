@@ -7,6 +7,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+publish = ["freesynergy"]
 
 [features]
 # The conformance kit and an in-memory fake, for every implementor of the traits.
