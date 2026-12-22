@@ -26,3 +26,6 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. One conversion to the wire risk type · The legacy wire risk type stays only at the wire edge, with one conversion function in the message module
 - [ ] Gate before any tag or landing of M-3 (natives): the host's hybrid API (`Natives`, `with_natives`) must be RELEASED (fs-object-host 0.3.0, owner C5) and the DEV-ONLY patch block must be gone (CLAUDE.md 4b); the pure rules (`Visibility`, `MayRemove`, `MayAdd`, `MayEdit`, `ReusePair`) are done and need no host.
 - [ ] Card: `memberships` is its own kind in slice 1 (host 0.3.0 has no `owned` parts); when `owned` is released it becomes an owned part of the conversation: that is a STORE change (records of one kind become parts of another), acceptable only because no user data exists yet. Message attachments are a card too (none in slice 1).
+- [ ] 23.12. K1 (advisor 3, guard switch step 3) the providers-registered check runs outside the lock `install_guard` takes: move it under the same lock
+- [ ] 23.12. K2 (advisor 3) `store: Option<StoreIdentity>`: None skips the check, make it an explicit word (own store / no store)
+- [ ] 23.12. K3 (advisor 3) `unavailable(&other.to_string())` puts a module error text into the refusal detail: use a fixed code
