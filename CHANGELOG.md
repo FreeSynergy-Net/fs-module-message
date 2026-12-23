@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (breaking; AI-assisted by Claude Sonnet 5.5): the minimum Rust version is 1.95 (`rust-version`), because the 0.8.6 kernel crates require it (order of C10, MSRV scan).
+
 ## 0.2.0
 
 - Working version, only lightly tested, may change (pre-V1).
