@@ -12,9 +12,11 @@ mod edit;
 mod membership;
 mod pair;
 mod refusal;
+mod send_many;
 
 pub use circle::{Allowed, MayAdd, MayRemove, Removal};
 pub use edit::MayEdit;
 pub use membership::{Member, Seen, Visibility};
 pub use pair::{Existing, Reuse, ReusePair};
 pub use refusal::Refusal;
+pub use send_many::{Delivery, Item, MAX_RECIPIENTS, Recipient, Recipients, Row, send_many};

@@ -33,6 +33,26 @@ impl Refusal {
     pub const NOT_SEEN: Self = Self {
         code: "message.not-seen",
     };
+    /// The list of recipients has no line.
+    pub const NO_RECIPIENTS: Self = Self {
+        code: "message.no-recipients",
+    };
+    /// A line of the list is not a person link `<kind>:<id>`.
+    pub const BAD_LINK: Self = Self {
+        code: "message.bad-recipient-link",
+    };
+    /// The body is empty.
+    pub const NO_BODY: Self = Self {
+        code: "message.no-body",
+    };
+    /// More lines than `MAX_RECIPIENTS`: nothing is sent.
+    pub const TOO_MANY_RECIPIENTS: Self = Self {
+        code: "message.too-many-recipients",
+    };
+    /// This recipient cannot be reached safely or may not be written to by the caller (the reason of `message.send`).
+    pub const NOT_REACHABLE: Self = Self {
+        code: "message.recipient-not-reachable",
+    };
 }
 
 impl Why for Refusal {

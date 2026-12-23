@@ -201,6 +201,33 @@ label = "message.param.inReplyTo"
 hint = "message.hint.inReplyTo"
 
 [[commands]]
+capability = "message.send-many"
+object = "Message"
+activity = "Create"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.send-many"
+help = { "topic" = "message-send-many", "text" = "message.help.send-many" }
+# one text to many people, each in their own untitled 1:1 (found, or made as conversation.create with `with` makes it); the caller is the sender; the object is
+# Message, so the AI and bot bar of the kind (ai_access = "no") holds for it as for message.send; the answer is one row per refused recipient (empty = all went out).
+
+[[commands.params]]
+path = "recipients"
+type = "multilineText"
+required = true
+order = 1
+label = "message.param.recipients"
+hint = "message.hint.recipients"
+
+[[commands.params]]
+path = "body"
+type = "multilineText"
+required = true
+order = 2
+label = "message.param.body"
+hint = "message.hint.body"
+
+[[commands]]
 capability = "message.mark-read"
 object = "Message"
 activity = "Read"
