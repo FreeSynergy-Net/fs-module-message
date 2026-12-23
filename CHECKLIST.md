@@ -73,3 +73,19 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 23.12. [extra] #35 Help requests from a conversation: a conversation can become a help request in fs-module-helpdesk with its on-duty claim rule; one object, no copy.
 - [ ] 23.12. [extra] #36 Workflows on messages (bots, slash commands, webhooks): a message event (Observable) starts a workflow (descriptive data); slash commands are commands of the commands palette; incoming webhooks through fs-connection-http; no bot framework of our own.
 - [ ] TAG GATE (Advisor1, 23.12.): host kit rows for the history window of `sees` on Message: a later joiner does not see earlier messages unless `sharedHistory`; a leaver sees nothing after `leftAt`; a non-member sees nothing (rows in the object host kit or in this repo's service tests once the natives crate exists).
+
+## Cards taken over from the old central list (audit 23.12.2026, triaged by c2; DONE and OBSOLETE cards were dropped)
+- [ ] 23.12. (audit of the old list, triaged by c2) Shared thread for people and AIs (Zed/Delta model, AS2 history, CRDT) — later idea, no code
+- [ ] 23.12. (audit of the old list, triaged by c2) Re-cut userbot approval for ~2,500 groups — needs the Telegram plan; no SendAs/moderation code in crates (grep: none)
+- [ ] 23.12. (audit of the old list, triaged by c2) Foreign service sets the outer limit; plugin reports rights per group — no code (grep for SendAs/Moderate: nothing)
+- [ ] 23.12. (audit of the old list, triaged by c2) Five required rules in the moderation contracts before M1..M6; AI never gets Moderate/SendAs — no moderation contract exists in this repo; unverified elsewhere
+- [ ] 23.12. (audit of the old list, triaged by c2) Extend M0 and prove three facts on the Bot API path — no code; Telegram module not checked out
+- [ ] 23.12. (audit of the old list, triaged by c2) Rewrite M3 (ForeignLink, MandateBatch, redeem) with security review — no such types in the repo (grep none); note the CHECKLIST uses "M-3" for message.send-many natives instead (different M-3); naming clash, unverified plan
+- [ ] 23.12. (audit of the old list, triaged by c2) Correct the plugin cut: fs-module-telegram, fs-module-message, messenger.transport, fs:provides — plan document card; unverified
+- [ ] 23.12. (audit of the old list, triaged by c2) SendAs target limit in message cut (only module message builds Outgoing) — crates/fs-message/src/provider/outgoing.rs exists; no SendAs rule; message.send-many commit f0c05a8 adds checks for sending but not SendAs
+- [ ] 23.12. (audit of the old list, triaged by c2) Three-level display on every conversation (E2E, provider-readable, public) — no code found
+- [ ] 23.12. (audit of the old list, triaged by c2) Decide how to answer senders with no key; then extend H10 with YouTube/GitHub terms — decision, no trace
+- [ ] 23.12. (audit of the old list, triaged by c2) Support communication across many channels (later) — vision card; CHECKLIST.md 15.12. connection fan-out card covers it
+- [ ] 23.12. (audit of the old list, triaged by c2) Phone calls via livekit/sip (later) — no code
+- [ ] 23.12. (audit of the old list, triaged by c2) Review the cut of messages into nine units, starting with message and connection — the cut is partly executed (fs-message, fs-message-rules, fs-module-message-contract); review not recorded
+- [ ] 23.12. (audit of the old list, triaged by c2) Decide how group calls are recorded — decision, no trace
