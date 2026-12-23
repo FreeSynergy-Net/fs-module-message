@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (behaviour; AI-assisted by Claude Sonnet 5.5): who sees which record is now declared per kind in the sheet (`sees`, read by the object host 0.3.0), and every kind says `ai_access = "no"` (an AI actor sees none and writes none): (1) a Conversation is seen by its members only (`by memberships of conversation`); (2) a Membership is seen by the members of its conversation; (3) a Message is seen by a member from the time it was sent inside the member's stay (`from joinedAt`, `until leftAt`): a later joiner does not see earlier messages unless `sharedHistory` is set on the membership, a leaver sees nothing after `leftAt`, a non-member sees nothing; (4) a ReadMark is seen by its reader only (`by self`). The host kit rows for the history window are a card for the tag gate.
+
 - Changed (breaking; AI-assisted by Claude Sonnet 5.5): the minimum Rust version is 1.95 (`rust-version`), because the 0.8.6 kernel crates require it (order of C10, MSRV scan).
 
 ## 0.2.0
