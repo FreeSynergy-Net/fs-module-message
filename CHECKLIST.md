@@ -88,4 +88,3 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 23.12. (audit of the old list, triaged by c2) Phone calls via livekit/sip (later) — no code
 - [ ] 23.12. (audit of the old list, triaged by c2) Review the cut of messages into nine units, starting with message and connection — the cut is partly executed (fs-message, fs-message-rules, fs-module-message-contract); review not recorded
 - [ ] 23.12. (audit of the old list, triaged by c2) Decide how group calls are recorded — decision, no trace
-- [ ] 24.12. `message_reads.rs` and `guard_attach.rs` now drop the cause of a module failure without logging it: log it to the module's own log (as person's `broken()` does) so the owner can still diagnose; the guard still gets only the code `message-module-unavailable` (A1 + A2, 24.12.).

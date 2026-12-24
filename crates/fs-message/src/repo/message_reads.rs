@@ -19,7 +19,10 @@ use crate::model::Cursor;
 fn refusal_of(error: &Error) -> Refusal {
     match error {
         Error::NotFound(id) => not_found(&id.to_string()),
-        _ => unavailable(UNAVAILABLE_CODE),
+        other => {
+            eprintln!("fs-message: a read failed: {other}");
+            unavailable(UNAVAILABLE_CODE)
+        }
     }
 }
 

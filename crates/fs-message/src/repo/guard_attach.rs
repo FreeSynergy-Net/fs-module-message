@@ -34,7 +34,10 @@ impl GuardAttach for MessengerRepo {
         }
         self.install_guard(guard, senders).map_err(|e| match e {
             Error::Conflict(_) => already_held(GUARD_ATTACHED),
-            _ => unavailable(UNAVAILABLE_CODE),
+            other => {
+                eprintln!("fs-message: the guard could not attach: {other}");
+                unavailable(UNAVAILABLE_CODE)
+            }
         })
     }
 }
