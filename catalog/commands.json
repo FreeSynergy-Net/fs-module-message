@@ -1,0 +1,432 @@
+{
+  "catalog_version": "1.0.0",
+  "commands": [
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "conversation.create",
+      "help": {
+        "text": "message.help.conversation-create",
+        "topic": "message-conversation-create"
+      },
+      "label": "message.cmd.conversation-create",
+      "object": "Conversation",
+      "params": [
+        {
+          "hint": "message.hint.with",
+          "label": "message.param.with",
+          "order": 1,
+          "path": "with",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.title",
+          "label": "message.param.title",
+          "order": 2,
+          "path": "title",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Add",
+      "call": "FormSource.invoke",
+      "capability": "conversation.add-participant",
+      "help": {
+        "text": "message.help.add-participant",
+        "topic": "message-add-participant"
+      },
+      "label": "message.cmd.add-participant",
+      "object": "Conversation",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.person",
+          "label": "message.param.person",
+          "order": 2,
+          "path": "person",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.shareHistory",
+          "label": "message.param.shareHistory",
+          "order": 3,
+          "path": "shareHistory",
+          "type": "flag"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Remove",
+      "call": "FormSource.invoke",
+      "capability": "conversation.remove-participant",
+      "help": {
+        "text": "message.help.remove-participant",
+        "topic": "message-remove-participant"
+      },
+      "label": "message.cmd.remove-participant",
+      "object": "Conversation",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.person",
+          "label": "message.param.person",
+          "order": 2,
+          "path": "person",
+          "required": true,
+          "type": "reference"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "message.send",
+      "help": {
+        "text": "message.help.send",
+        "topic": "message-send"
+      },
+      "label": "message.cmd.send",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.conversation",
+          "label": "message.param.conversation",
+          "order": 1,
+          "path": "conversation",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.body",
+          "label": "message.param.body",
+          "order": 2,
+          "path": "body",
+          "required": true,
+          "type": "multilineText"
+        },
+        {
+          "hint": "message.hint.inReplyTo",
+          "label": "message.param.inReplyTo",
+          "order": 3,
+          "path": "inReplyTo",
+          "type": "reference"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Read",
+      "call": "FormSource.invoke",
+      "capability": "message.mark-read",
+      "help": {
+        "text": "message.help.mark-read",
+        "topic": "message-mark-read"
+      },
+      "label": "message.cmd.mark-read",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ]
+    }
+  ],
+  "contract": "message",
+  "contract_version": "0.1.0",
+  "form_source_level": 2,
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "kinds": [
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "text",
+          "label": "message.conversation.title",
+          "name": "title"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "chat",
+            "mail",
+            "comment"
+          ],
+          "label": "message.conversation.form",
+          "name": "form",
+          "read_only": true
+        },
+        {
+          "basic": "reference",
+          "label": "message.conversation.created-by",
+          "name": "createdBy",
+          "read_only": true,
+          "target": "Person"
+        }
+      ],
+      "kind": "conversations",
+      "label": "message.conversation",
+      "names": "title",
+      "object": "Conversation",
+      "sees": [
+        {
+          "by": "memberships",
+          "of": "conversation",
+          "who": "person"
+        }
+      ],
+      "sets": [
+        {
+          "set": "records",
+          "version": 1
+        },
+        {
+          "set": "records.trash",
+          "version": 1
+        }
+      ],
+      "standard": "message"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.membership.conversation",
+          "name": "conversation",
+          "read_only": true,
+          "required": true,
+          "target": "Conversation"
+        },
+        {
+          "basic": "reference",
+          "label": "message.membership.person",
+          "name": "person",
+          "read_only": true,
+          "required": true,
+          "target": "Person"
+        },
+        {
+          "basic": "dateTime",
+          "label": "message.membership.joined-at",
+          "name": "joinedAt",
+          "read_only": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "message.membership.left-at",
+          "name": "leftAt",
+          "read_only": true
+        },
+        {
+          "basic": "flag",
+          "label": "message.membership.shared-history",
+          "name": "sharedHistory",
+          "read_only": true
+        }
+      ],
+      "kind": "memberships",
+      "label": "message.membership",
+      "names": "person",
+      "object": "Membership",
+      "sees": [
+        {
+          "by": "memberships",
+          "of": "conversation",
+          "on": "conversation",
+          "who": "person"
+        }
+      ],
+      "sets": [],
+      "standard": "message"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.message.context",
+          "name": "context",
+          "read_only": true,
+          "required": true,
+          "target": "Conversation"
+        },
+        {
+          "basic": "reference",
+          "label": "message.message.in-reply-to",
+          "name": "inReplyTo",
+          "read_only": true,
+          "target": "Message"
+        },
+        {
+          "basic": "reference",
+          "label": "message.message.author",
+          "name": "author",
+          "read_only": true,
+          "target": "Actor"
+        },
+        {
+          "basic": "multilineText",
+          "label": "message.message.body",
+          "name": "body",
+          "required": true
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "plain",
+            "markdown",
+            "html"
+          ],
+          "label": "message.message.media-type",
+          "name": "bodyMediaType"
+        },
+        {
+          "basic": "dateTime",
+          "label": "message.message.sent",
+          "name": "sent",
+          "read_only": true
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "draft",
+            "sending",
+            "sent",
+            "failed"
+          ],
+          "label": "message.message.delivery",
+          "name": "delivery",
+          "read_only": true
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "mls",
+            "openpgp",
+            "megolm",
+            "transport-only",
+            "none",
+            "unknown"
+          ],
+          "label": "message.message.encryption",
+          "name": "encryption",
+          "read_only": true
+        },
+        {
+          "basic": "flag",
+          "label": "message.message.ai-marked",
+          "name": "aiMarked",
+          "read_only": true
+        }
+      ],
+      "kind": "messages",
+      "label": "message.message",
+      "names": "body",
+      "object": "Message",
+      "sees": [
+        {
+          "at": "sent",
+          "by": "memberships",
+          "from": "joinedAt",
+          "of": "conversation",
+          "on": "context",
+          "unless": "sharedHistory",
+          "until": "leftAt",
+          "who": "person"
+        }
+      ],
+      "sets": [
+        {
+          "set": "records.trash",
+          "version": 1
+        }
+      ],
+      "standard": "message",
+      "words": [
+        {
+          "ask": "message.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "delete"
+        }
+      ]
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.read-mark.message",
+          "name": "message",
+          "read_only": true,
+          "required": true,
+          "target": "Message"
+        },
+        {
+          "basic": "reference",
+          "label": "message.read-mark.reader",
+          "name": "reader",
+          "read_only": true,
+          "required": true,
+          "target": "Person"
+        }
+      ],
+      "kind": "read-marks",
+      "label": "message.read-mark",
+      "names": "message",
+      "object": "ReadMark",
+      "sees": [
+        {
+          "by": "self",
+          "who": "reader"
+        }
+      ],
+      "sets": [],
+      "standard": "message"
+    }
+  ],
+  "module": "message",
+  "provides": [
+    "conversations",
+    "messages"
+  ],
+  "requires": [
+    {
+      "at_least": "0.6.3",
+      "module": "person",
+      "required": true
+    }
+  ],
+  "scope": "own-contract",
+  "version": "0.2.0"
+}

@@ -1,0 +1,169 @@
+//! The host world of the message rows: a real in-memory store, the host over the sheet of the module plus its natives, and the stamped
+//! asks of a person on a connection.
+#![allow(
+    dead_code,
+    clippy::result_large_err,
+    clippy::must_use_candidate,
+    clippy::missing_panics_doc,
+    clippy::missing_errors_doc
+)]
+
+use std::sync::Arc;
+
+use fs_kernel_interfaces::module::{
+    Actor, Applied, Caller, CommandFacts, Context, Declaration, Refusal,
+};
+use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
+use fs_kernel_rights::RightsCatalog;
+use fs_kernel_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
+use fs_message_natives::{ConversationList, Kinds, Thread, handlers};
+use fs_object_host::{
+    HostRights, HostUnit, JsonSheet, Natives, ObjectHost, SheetSource as _, facts_of, shipped_words,
+};
+use fs_objects::{By, Envelope, ObjectId, Store as _, StoredObject, TursoStore};
+use fs_record_words::{RecordUnit as _, Stored};
+use fs_rpc::handled::Parts;
+
+static TICK: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+
+pub const COMMANDS: &str = fs_message_natives::COMMANDS;
+pub const FORMS: &str = include_str!("../../../../catalog/forms.json");
+
+pub fn person(id: ObjectId) -> PersonRef {
+    PersonRef {
+        id: Reference::parse(&format!("urn:uuid:{id}")).unwrap(),
+        art: PersonArt::Person,
+        abzug: None,
+    }
+}
+
+pub fn rt() -> tokio::runtime::Runtime {
+    tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap()
+}
+
+pub struct World {
+    pub unit: HostUnit,
+    pub host: ObjectHost,
+    pub owner: PersonRef,
+    pub kinds: Kinds,
+    pub hosted: Vec<fs_object_host::HostedKind>,
+}
+
+/// A fresh store whose owner is the person that asks; the host serves the sheet and the three natives.
+pub fn world() -> World {
+    let store = Arc::new(rt().block_on(TursoStore::open_in_memory()).unwrap());
+    let me_id = ObjectId::new();
+    let owner = person(me_id);
+    // the store has an owner: the person's own anchor object is born first (the person module's record in a real installation)
+    let mut me = StoredObject::new(
+        Envelope::new("Person", "me"),
+        "Person",
+        serde_json::json!({"title": ["me"]}),
+    );
+    me.envelope.id = me_id;
+    rt().block_on(store.birth(&By::new("test", owner.clone()), me))
+        .unwrap();
+    let sheet = JsonSheet::parse("message", COMMANDS, FORMS).unwrap();
+    let hosted = sheet.kinds().expect("the sheet");
+    let kinds = Kinds::of(&hosted).expect("the four kinds");
+    let served = hosted.clone();
+    let rights =
+        HostRights::named("owner-only", &RightsCatalog::standard(), &owner).expect("a rule");
+    let mut facts: Vec<CommandFacts> = hosted.iter().flat_map(|k| facts_of(k).unwrap()).collect();
+    // the words the module answers itself: key, object, activity as `commands.toml` says them
+    for (key, object, activity) in fs_message_natives::WORDS {
+        facts.push(CommandFacts::new(
+            CommandKey::parse(key).unwrap(),
+            KindName::parse(object).unwrap(),
+            activity,
+        ));
+    }
+    let declared = Declaration::of(facts).expect("a declaration");
+    let natives = Natives::of(handlers(&kinds), sheet.declared_params())
+        .with_projections(sheet.projections(&hosted).expect("the projections"))
+        .with_pages(vec![Box::new(ConversationList), Box::new(Thread)]);
+    let host = ObjectHost::start_with(
+        "message",
+        store,
+        owner.clone(),
+        rights,
+        declared,
+        hosted,
+        &shipped_words(),
+        natives,
+    )
+    .expect("the host starts");
+    let unit = Parts::unit(&host, &context(&owner, Actor::Person));
+    World {
+        unit,
+        host,
+        owner,
+        kinds,
+        hosted: served,
+    }
+}
+
+pub fn context(who: &PersonRef, actor: Actor) -> Context {
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
+    Context::from_connection(caller, actor, who.clone())
+}
+
+pub fn stamped(
+    who: &PersonRef,
+    key: &str,
+    object: &str,
+    args: &[(&str, &str)],
+    actor: Actor,
+) -> Stamped {
+    let mut c = Command::new(
+        KindName::parse(object).unwrap(),
+        "Create",
+        &CommandKey::parse(key).unwrap(),
+    );
+    for (path, text) in args {
+        c = c.arg(path, text);
+    }
+    c.stamped_by_connection(
+        context(who, actor),
+        Utc::from_millis(
+            1_700_000_000_000 + TICK.fetch_add(1000, std::sync::atomic::Ordering::SeqCst),
+        ),
+    )
+}
+
+impl World {
+    /// A word asked by the owner as a person.
+    pub fn run(&self, key: &str, object: &str, args: &[(&str, &str)]) -> Result<Applied, Refusal> {
+        self.run_as(&self.owner, Actor::Person, key, object, args)
+    }
+
+    pub fn run_as(
+        &self,
+        who: &PersonRef,
+        actor: Actor,
+        key: &str,
+        object: &str,
+        args: &[(&str, &str)],
+    ) -> Result<Applied, Refusal> {
+        let handler = Parts::handlers(&self.host).get(key).expect("a handler");
+        rt().block_on(handler.run(&self.unit, &stamped(who, key, object, args, actor)))
+    }
+
+    /// The resolved kind served under the kind key `key` (`conversations`, `messages`, ...).
+    pub fn kind(&self, key: &str) -> fs_record_words::ResolvedKind {
+        (*self
+            .hosted
+            .iter()
+            .find(|h| h.key == key)
+            .expect("a kind")
+            .kind)
+            .clone()
+    }
+
+    /// The record `id` of a kind of the module, as the host reads it.
+    pub fn get(&self, kind: &fs_record_words::ResolvedKind, id: &str) -> Option<Stored> {
+        rt().block_on(self.unit.scoped(kind).get(id)).unwrap()
+    }
+}

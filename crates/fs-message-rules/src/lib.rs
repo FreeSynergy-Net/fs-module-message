@@ -1,6 +1,6 @@
 //! `fs-message-rules`: the participant rules of the Message module as decision objects: who sees a conversation and from when,
 //! who may add or remove a participant, who may edit a message, and when an open pair of people reuses an existing conversation.
-//! The kinds and words of the module are data in `sheet/commands.toml`; this crate holds only the rules that are not data.
+//! The kinds and words of the module are data in `commands.toml`; this crate holds only the rules that are not data.
 //!
 //! Pattern: Strategy (one decision object per question, answering yes, no or what is missing); no storage here.
 

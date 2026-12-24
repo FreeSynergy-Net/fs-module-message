@@ -1,5 +1,10 @@
 # Checklist: fs-module-message
 
+- [ ] 25.12. CONSUMERS of the crates this conversion keeps (core rule 3: they die only in the wave of their consumers): `fs-module-message-contract` is used by fs-module-guard (crate fs-guard: EngineGuard, SenderLookup, MessageReads, GuardAttach); it dies in the guard conversion, when those ports move to the guards side (fs-kernel-guard-contract, C6 with C4). `fs-message` (the old core with the provider trait) is used by fs-connection-mail and fs-connection-matrix (count 2, registry 0.2); it dies with their conversion. Nothing is wrapped meanwhile; this head changes neither crate.
+- [ ] 25.12. `message.send-many` returns later as a native (A1 25.12.): the pure order of work is `fs_message_rules::send_many` (rows green); needs the native over the store (find-or-create of each 1:1) and the sheet command back; musts N1 and the cards of the old lines below stay.
+- [ ] 25.12. Two-person chat: the host rights catalog has only `owner-only` (one person per process); the rule "any person of this installation" is owned by C5/C6. Until then the natives are proven with the owner as the only caller.
+- [ ] 25.12. After the conversion lands: the unfreeze of this repo needs two rows (A1); then the pin of the person directory (LocalDirectory >= 0.6.3) comes in the first normal head, and participants are checked against it instead of by shape.
+
 Idea: module-message = conversations and messages (AS2 Note); the core/guard code MOVES in from the legacy program fs-messages; providers are connection packages.
 
 These are the open items for this repo.

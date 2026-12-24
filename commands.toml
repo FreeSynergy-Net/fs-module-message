@@ -1,4 +1,4 @@
-# Source of the Message module's catalog (read at start by the object host; nothing generated is committed): the Conversation, Message, Membership and ReadMark kinds as DATA on the object layer, plus the few natives.
+# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership and ReadMark kinds as DATA on the object layer, plus the few natives.
 # Design: ideas/NOTE-message-module-kinds.md (JOINT Advisor 3 + Advisor 1, 23.12.2026; musts M1-M4).
 # FACETS (CUT-object-facets): today the sheet keeps the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   Conversation: extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"] (Versioned = card)
@@ -199,33 +199,6 @@ type = "reference"
 order = 3
 label = "message.param.inReplyTo"
 hint = "message.hint.inReplyTo"
-
-[[commands]]
-capability = "message.send-many"
-object = "Message"
-activity = "Create"
-access = "write"
-call = "FormSource.invoke"
-label = "message.cmd.send-many"
-help = { "topic" = "message-send-many", "text" = "message.help.send-many" }
-# one text to many people, each in their own untitled 1:1 (found, or made as conversation.create with `with` makes it); the caller is the sender; the object is
-# Message, so the AI and bot bar of the kind (ai_access = "no") holds for it as for message.send; the answer is one row per refused recipient (empty = all went out).
-
-[[commands.params]]
-path = "recipients"
-type = "multilineText"
-required = true
-order = 1
-label = "message.param.recipients"
-hint = "message.hint.recipients"
-
-[[commands.params]]
-path = "body"
-type = "multilineText"
-required = true
-order = 2
-label = "message.param.body"
-hint = "message.hint.body"
 
 [[commands]]
 capability = "message.mark-read"

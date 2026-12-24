@@ -1,11 +1,11 @@
-//! The sheet of the module (`sheet/commands.toml`) names the module, its four kinds and the five natives of the note.
+//! The sheet of the module (`commands.toml`) names the module, its four kinds and the natives of the note.
 //!
 //! Pattern: Test Kit over data: the sheet is read as TOML, nothing generated is committed.
 
 use std::path::Path;
 
 fn sheet() -> toml::Table {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../sheet/commands.toml");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml");
     std::fs::read_to_string(path)
         .expect("the sheet is there")
         .parse()
@@ -65,7 +65,6 @@ fn the_words_are_the_natives_of_the_note() {
             "conversation.remove-participant",
             "message.mark-read",
             "message.send",
-            "message.send-many",
         ]
     );
 }
@@ -74,7 +73,7 @@ fn the_words_are_the_natives_of_the_note() {
 
 fn sheet_file(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../sheet")
+        .join("../..")
         .join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
@@ -99,7 +98,7 @@ fn fields_of(object: &str) -> Vec<String> {
 #[test]
 fn the_forms_are_the_released_ones_over_the_kinds_of_the_sheet() {
     let forms: serde_json::Value =
-        serde_json::from_str(&sheet_file("forms.json")).expect("forms.json is JSON");
+        serde_json::from_str(&sheet_file("catalog/forms.json")).expect("forms.json is JSON");
     let forms = forms.as_array().expect("a list of forms");
     let types: Vec<&str> = forms
         .iter()
@@ -217,37 +216,4 @@ fn every_kind_says_who_sees_it_and_bars_the_ai_in_slice_one() {
             "{name}: a kind with no sees is owner only"
         );
     }
-}
-
-#[test]
-fn send_many_takes_a_list_and_a_body_and_sits_on_the_barred_message_kind() {
-    let sheet = sheet();
-    let cmd = sheet["commands"]
-        .as_array()
-        .expect("commands")
-        .iter()
-        .find(|c| c["capability"].as_str() == Some("message.send-many"))
-        .expect("message.send-many");
-    assert_eq!(cmd["object"].as_str(), Some("Message"));
-    assert_eq!(cmd["access"].as_str(), Some("write"));
-    let params: Vec<(&str, bool)> = cmd["params"]
-        .as_array()
-        .expect("params")
-        .iter()
-        .map(|p| {
-            (
-                p["path"].as_str().expect("path"),
-                p["required"].as_bool() == Some(true),
-            )
-        })
-        .collect();
-    assert_eq!(params, [("recipients", true), ("body", true)]);
-    // the AI and bot bar is the kind's: every kind says ai_access = "no" (checked above), and Message is one of them
-    let message = sheet["kinds"]
-        .as_array()
-        .expect("kinds")
-        .iter()
-        .find(|k| k["object"].as_str() == Some("Message"))
-        .expect("Message kind");
-    assert_eq!(message["ai_access"].as_str(), Some("no"));
 }

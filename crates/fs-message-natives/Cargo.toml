@@ -1,0 +1,32 @@
+[package]
+name = "fs-message-natives"
+description = "The words of the message module that the sheet cannot say: conversation.create, message.send and message.mark-read, as handlers over the host of the sheet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lib]
+name = "fs_message_natives"
+
+[dependencies]
+fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
+# The hybrid: the host that serves the sheet and the words this module answers itself.
+fs-object-host = { version = "0.5.0", registry = "freesynergy", default-features = false }
+fs-record-words = { version = "0.16.0", registry = "freesynergy" }
+async-trait = "0.1"
+
+[dev-dependencies]
+toml = "1"
+fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["testing"] }
+fs-kernel-rights = { version = "0.16.0", registry = "freesynergy" }
+fs-kernel-way = { version = "0.15.1", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy", features = ["fake"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+serde_json = "1"
+fs-rpc = { version = "0.17.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
