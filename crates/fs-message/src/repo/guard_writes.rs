@@ -17,8 +17,8 @@ use fs_objects::ObjectId;
 use super::guard_port::GuardPort;
 use crate::error::Error;
 
-/// The code of every refusal that is not `not-found`.
-const UNAVAILABLE_CODE: &str = "message-module-unavailable";
+/// The code of every refusal that is not `not-found`, here and in the other adapters of the contract (never the module's own error text).
+pub(super) const UNAVAILABLE_CODE: &str = "message-module-unavailable";
 
 fn refusal_of(error: &Error) -> Refusal {
     match error {

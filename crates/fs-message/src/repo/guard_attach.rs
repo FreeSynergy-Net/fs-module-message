@@ -13,6 +13,7 @@ use fs_module_message_contract::refusal::{
 use fs_module_message_contract::{EngineGuard, GuardAttach, SenderLookup, StoreIdentity};
 
 use super::guard_port::GuardPort;
+use super::guard_writes::UNAVAILABLE_CODE;
 use super::handle::MessengerRepo;
 use crate::error::Error;
 
@@ -33,7 +34,7 @@ impl GuardAttach for MessengerRepo {
         }
         self.install_guard(guard, senders).map_err(|e| match e {
             Error::Conflict(_) => already_held(GUARD_ATTACHED),
-            other => unavailable(&other.to_string()),
+            _ => unavailable(UNAVAILABLE_CODE),
         })
     }
 }

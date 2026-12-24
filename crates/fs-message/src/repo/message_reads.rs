@@ -11,14 +11,15 @@ use fs_module_message_contract::refusal::{ENGINE_CLAIMED, already_held, not_foun
 use fs_module_message_contract::{EntryCursor, EntryPage, Lease, MessageEntry, MessageReads};
 use fs_objects::ObjectId;
 
+use super::guard_writes::UNAVAILABLE_CODE;
 use super::handle::MessengerRepo;
 use crate::error::Error;
 use crate::model::Cursor;
 
-fn refusal_of(error: Error) -> Refusal {
+fn refusal_of(error: &Error) -> Refusal {
     match error {
         Error::NotFound(id) => not_found(&id.to_string()),
-        other => unavailable(&other.to_string()),
+        _ => unavailable(UNAVAILABLE_CODE),
     }
 }
 
@@ -34,7 +35,7 @@ impl MessageReads for MessengerRepo {
             .inner
             .messages_page(conversation, cursor.as_ref())
             .await
-            .map_err(refusal_of)?;
+            .map_err(|e| refusal_of(&e))?;
         let mut items = Vec::with_capacity(page.items.len());
         for summary in page.items {
             let id = summary.envelope.id;
@@ -42,7 +43,7 @@ impl MessageReads for MessengerRepo {
                 .inner
                 .read_message(conversation, id)
                 .await
-                .map_err(refusal_of)?;
+                .map_err(|e| refusal_of(&e))?;
             items.push(MessageEntry {
                 message: id,
                 sender_kind: summary.sender_kind,
@@ -59,5 +60,24 @@ impl MessageReads for MessengerRepo {
         }
         let claim = self.inner.engine_claim.clone();
         Ok(Lease::new(move || claim.store(false, Ordering::SeqCst)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A failure of the module that is not "not found" goes to the guard by the code, never with the module's own error text
+    /// (a wrong version would put the store's or the JSON reader's words into the refusal).
+    #[test]
+    fn a_module_failure_is_told_by_the_code_and_never_by_its_own_text() {
+        let own_text = serde_json::from_str::<u8>("not json").unwrap_err();
+        let words = own_text.to_string();
+        let refusal = refusal_of(&Error::Json(own_text));
+        assert_eq!(refusal.detail(), UNAVAILABLE_CODE);
+        assert!(
+            !refusal.detail().contains(&words),
+            "the module's error text must not reach the guard"
+        );
     }
 }
