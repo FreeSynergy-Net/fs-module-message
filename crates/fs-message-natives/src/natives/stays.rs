@@ -53,6 +53,15 @@ pub(super) async fn open_stays(unit: &HostUnit, conversation: &str) -> Result<Ve
         .collect())
 }
 
+/// The values of a stay that a RACE closes (a duplicate that lost, or the own stay of an add that stepped back): it ends now and it
+/// never shows history, so the sight rule (`sent >= joinedAt OR sharedHistory`, `sent < leftAt`) cannot leak what came before.
+pub(super) fn race_close(now: &str) -> Fields {
+    let mut closed = Fields::new();
+    closed.insert("leftAt".into(), vec![now.to_owned()]);
+    closed.insert("sharedHistory".into(), vec!["false".into()]);
+    closed
+}
+
 /// The person who may remove others: the one who started the conversation while they are in it, else the open participant who
 /// joined first (ties: the smaller record id), so a conversation never ends up with nobody who can remove.
 pub(super) fn starter<'a>(stays: &'a [Stay], created_by: &str) -> Option<&'a str> {
@@ -95,9 +104,7 @@ pub(super) async fn settle(
         (keep.id.clone(), keep.revision.clone(), keep.shared);
     let any_narrower = mine.iter().any(|s| !s.shared);
     for stay in mine.iter().skip(1) {
-        let mut closed = Fields::new();
-        closed.insert("leftAt".into(), vec![now.to_owned()]);
-        let write = Write::on(&stay.id, &stay.revision, WriteKind::Update(closed));
+        let write = Write::on(&stay.id, &stay.revision, WriteKind::Update(race_close(now)));
         match unit.scoped(&kinds.memberships).write(vec![write]).await {
             Ok(_) => {}
             // the other racer closed the same stay first: the same end
@@ -106,21 +113,51 @@ pub(super) async fn settle(
         }
     }
     if keep_shared && any_narrower {
-        let mut narrower = Fields::new();
-        narrower.insert("sharedHistory".into(), vec!["false".into()]);
-        let write = Write::on(&keep_id, &keep_revision, WriteKind::Update(narrower));
-        match unit.scoped(&kinds.memberships).write(vec![write]).await {
-            Ok(_) => {}
-            Err(why) if why.clash().is_some() => {}
-            Err(why) => return Err(why),
-        }
+        narrow(unit, kinds, conversation, &keep_id, keep_revision).await?;
     }
     Ok(keep_id)
 }
 
+/// Write `sharedHistory = false` on the surviving stay. A clash means another writer touched the stay: it is read again and narrowed
+/// again while it is still shared (twice at most), never taken as done without looking.
+async fn narrow(
+    unit: &HostUnit,
+    kinds: &Kinds,
+    conversation: &str,
+    id: &str,
+    mut revision: String,
+) -> Result<(), Refusal> {
+    for _ in 0..2 {
+        let mut narrower = Fields::new();
+        narrower.insert("sharedHistory".into(), vec!["false".into()]);
+        let write = Write::on(id, &revision, WriteKind::Update(narrower));
+        match unit.scoped(&kinds.memberships).write(vec![write]).await {
+            Ok(_) => return Ok(()),
+            Err(why) if why.clash().is_some() => {
+                let again = open_stays(unit, conversation)
+                    .await?
+                    .into_iter()
+                    .find(|s| s.id == id);
+                match again {
+                    // closed meanwhile, or already narrow: nothing is left to narrow
+                    None => return Ok(()),
+                    Some(stay) if !stay.shared => return Ok(()),
+                    Some(stay) => revision = stay.revision,
+                }
+            }
+            Err(why) => return Err(why),
+        }
+    }
+    Err(refuse(
+        "conflict",
+        409,
+        "the stay kept changing while its history was narrowed; ask again",
+    ))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Stay, starter};
+    use super::{Stay, race_close, starter};
 
     fn stay(id: &str, person: &str, joined: &str) -> Stay {
         Stay {
@@ -148,6 +185,19 @@ mod tests {
             stay("b", "bob", "2026-12-25T09:00:00Z"),
         ];
         assert_eq!(starter(&stays, "ann"), Some("bob"));
+    }
+
+    #[test]
+    fn a_stay_closed_by_a_race_ends_and_shows_no_history() {
+        let closed = race_close("2026-12-25T10:00:00Z");
+        assert_eq!(
+            closed.get("leftAt").unwrap(),
+            &vec!["2026-12-25T10:00:00Z".to_owned()]
+        );
+        assert_eq!(
+            closed.get("sharedHistory").unwrap(),
+            &vec!["false".to_owned()]
+        );
     }
 
     #[test]

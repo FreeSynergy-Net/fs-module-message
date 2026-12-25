@@ -12,7 +12,7 @@ use fs_record_words::{Fields, RecordUnit as _, Write, WriteKind};
 
 use super::conversation_create::{MAX_PARTICIPANTS, person_reference};
 use super::member::{caller_person, is_member};
-use super::stays::{open_stays, settle, starter};
+use super::stays::{open_stays, race_close, settle, starter};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, refuse, time_text, unknown};
@@ -114,13 +114,11 @@ impl Handler<HostUnit> for AddParticipant {
             let after = open_stays(unit, conversation).await?;
             if after.len() > MAX_PARTICIPANTS {
                 if let Some(mine) = after.iter().find(|s| s.id == survivor) {
-                    let mut closed = Fields::new();
-                    closed.insert("leftAt".into(), vec![joined.clone()]);
                     unit.scoped(&self.kinds.memberships)
                         .write(vec![Write::on(
                             &mine.id,
                             &mine.revision,
-                            WriteKind::Update(closed),
+                            WriteKind::Update(race_close(&joined)),
                         )])
                         .await?;
                 }
