@@ -21,7 +21,7 @@ mod pages;
 pub use kinds::{COMMANDS, Kinds};
 pub use limits::{Budget, Limits, SHIPPED as SHIPPED_LIMITS};
 pub use natives::{
-    AddParticipant, ConversationCreate, MarkRead, MessageSend, RemoveParticipant, SendMany, WORDS,
-    handlers,
+    AddParticipant, ConversationCreate, ConversationStore, HostStore, MarkRead, MessageSend,
+    RemoveParticipant, SendMany, WORDS, handlers, make_conversation, make_through,
 };
 pub use pages::{ConversationList, FORM_CONVERSATIONS, FORM_THREAD, Thread};

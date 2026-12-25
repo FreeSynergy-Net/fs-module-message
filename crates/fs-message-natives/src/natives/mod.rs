@@ -2,6 +2,7 @@
 //! never through a store handle of its own.
 
 mod conversation_create;
+mod made;
 mod mark_read;
 mod member;
 mod message_send;
@@ -11,6 +12,7 @@ mod stays;
 mod words;
 
 pub use conversation_create::ConversationCreate;
+pub use made::{ConversationStore, HostStore, make_conversation, make_through};
 pub use mark_read::MarkRead;
 pub use message_send::MessageSend;
 pub use participant::{AddParticipant, RemoveParticipant};

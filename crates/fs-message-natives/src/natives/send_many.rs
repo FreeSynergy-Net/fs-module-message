@@ -23,7 +23,8 @@ use fs_message_rules::{
 use fs_object_host::{HostUnit, Trashed};
 use fs_record_words::RecordUnit as _;
 
-use super::conversation_create::{make_conversation, person_reference};
+use super::conversation_create::person_reference;
+use super::made::make_conversation;
 use super::member::caller_person;
 use super::message_send::{MAX_BODY, write_message};
 use super::stays::open_stays;
