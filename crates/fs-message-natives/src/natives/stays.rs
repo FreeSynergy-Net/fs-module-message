@@ -77,6 +77,12 @@ pub(super) fn starter<'a>(stays: &'a [Stay], created_by: &str) -> Option<&'a str
         .map(|s| s.person.as_str())
 }
 
+/// Whether any of these open stays of one person is narrower than the rest, so the survivor must not stay wider ("false wins"):
+/// one rule for the settle after an add and for a remove that comes first.
+pub(super) fn any_narrower(stays: &[Stay]) -> bool {
+    stays.iter().any(|s| !s.shared)
+}
+
 /// After an add: close every open stay of `person` but the one with the smallest id; the survivor is never wider than the stricter
 /// of the racing adds (`shareHistory` false wins). Answers the id of the stay that stays open; a stay that a concurrent remove closed
 /// is a clash, never an empty answer.
@@ -102,7 +108,7 @@ pub(super) async fn settle(
     };
     let (keep_id, keep_revision, keep_shared) =
         (keep.id.clone(), keep.revision.clone(), keep.shared);
-    let any_narrower = mine.iter().any(|s| !s.shared);
+    let any_narrower = any_narrower(&mine);
     for stay in mine.iter().skip(1) {
         let write = Write::on(&stay.id, &stay.revision, WriteKind::Update(race_close(now)));
         match unit.scoped(&kinds.memberships).write(vec![write]).await {

@@ -12,7 +12,7 @@ use fs_record_words::{Fields, RecordUnit as _, Write, WriteKind};
 
 use super::conversation_create::{MAX_PARTICIPANTS, person_reference};
 use super::member::{caller_person, is_member};
-use super::stays::{open_stays, race_close, settle, starter};
+use super::stays::{any_narrower, open_stays, race_close, settle, starter};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, refuse, time_text, unknown};
@@ -181,11 +181,13 @@ impl Handler<HostUnit> for RemoveParticipant {
             let now = time_text(sent.at())?;
             let mut stays = stays;
             stays.sort_by(|a, b| a.id.cmp(&b.id));
+            // a survivor that is shared while a duplicate is narrower ends narrow too (as `settle` would have made it)
+            let narrow = any_narrower(&stays);
             let closes: Vec<Write> = stays
                 .iter()
                 .enumerate()
                 .map(|(index, stay)| {
-                    let closed = if index == 0 {
+                    let closed = if index == 0 && !narrow {
                         let mut plain = Fields::new();
                         plain.insert("leftAt".into(), vec![now.clone()]);
                         plain

@@ -160,49 +160,68 @@ fn removing_a_person_closes_every_open_stay_of_theirs() {
     );
 }
 
-#[test]
-fn removing_a_person_with_a_shared_duplicate_leaves_no_history_on_the_duplicate() {
-    let w = world();
-    let friend = other();
-    let c = w
-        .run("conversation.create", "Conversation", &[("with", &friend)])
-        .unwrap()
-        .record;
-    seed_open_stay(&w, &c, &friend, Some("true"));
+/// The `sharedHistory` flags of every stay of `person` after a remove, smallest record id first.
+fn flags_after_remove(w: &World, c: &str, person: &str) -> Vec<Option<String>> {
     w.run(
         "conversation.remove-participant",
         "Conversation",
-        &[("id", &c), ("person", &friend)],
+        &[("id", c), ("person", person)],
     )
     .unwrap();
     let all = common::rt()
         .block_on(w.unit.referencing(
             &fs_kernel_interfaces::object::KindName::parse("Membership").unwrap(),
             "conversation",
-            &c,
+            c,
             fs_object_host::Trashed::Without,
         ))
         .unwrap();
     let mut mine: Vec<_> = all
         .iter()
-        .filter(|s| s.stored.fields.get("person").unwrap()[0] == friend)
+        .filter(|s| s.stored.fields.get("person").unwrap()[0] == person)
         .collect();
     mine.sort_by(|a, b| a.stored.id.cmp(&b.stored.id));
-    assert_eq!(mine.len(), 2);
-    for (index, stay) in mine.iter().enumerate() {
-        let shared = stay
-            .stored
-            .fields
-            .get("sharedHistory")
-            .and_then(|v| v.first());
-        if index > 0 {
-            assert_eq!(
-                shared.map(String::as_str),
-                Some("false"),
-                "a duplicate closed by a remove shows no history"
-            );
+    mine.iter()
+        .map(|s| {
+            s.stored
+                .fields
+                .get("sharedHistory")
+                .and_then(|v| v.first().cloned())
+        })
+        .collect()
+}
+
+/// Several rounds, because the record ids are random: the shared stay is the smallest id in some rounds and a larger one in others,
+/// and after the remove NO stay of the person may show history, in either order.
+fn assert_no_history_after_remove(seeds: &[&str]) {
+    for _ in 0..8 {
+        let w = world();
+        let friend = other();
+        let c = w
+            .run("conversation.create", "Conversation", &[("with", &friend)])
+            .unwrap()
+            .record;
+        for flag in seeds {
+            seed_open_stay(&w, &c, &friend, Some(flag));
         }
+        let flags = flags_after_remove(&w, &c, &friend);
+        assert!(flags.len() > seeds.len());
+        assert!(
+            flags.iter().all(|f| f.as_deref() == Some("false")),
+            "false wins: no stay of the person shows history after the remove, whatever the id order: {flags:?}"
+        );
     }
+}
+
+#[test]
+fn removing_a_person_with_a_shared_duplicate_leaves_no_history_on_any_stay() {
+    // the first stay (made by the conversation itself) is narrow; the seeded one is shared
+    assert_no_history_after_remove(&["true"]);
+}
+
+#[test]
+fn removing_a_person_narrows_a_shared_survivor_beside_a_narrower_duplicate() {
+    assert_no_history_after_remove(&["false", "true", "true"]);
 }
 
 #[test]
