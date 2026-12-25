@@ -932,6 +932,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-message-service"
+version = "0.2.0"
+dependencies = [
+ "fs-kernel-service-shell",
+ "fs-message-natives",
+ "fs-object-host",
+ "fs-rpc",
+]
+
+[[package]]
 name = "fs-module-message-contract"
 version = "0.2.0"
 dependencies = [
@@ -946,9 +956,7 @@ dependencies = [
 
 [[package]]
 name = "fs-object-host"
-version = "0.5.1"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "0aa3b086973abc5a3eedef209efbc9d9bdb64d14a49336ae669f9dbd94100292"
+version = "0.6.0"
 dependencies = [
  "async-trait",
  "fs-kernel-interfaces 0.9.0",

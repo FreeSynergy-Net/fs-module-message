@@ -8,6 +8,8 @@
 # AI and bot seats: message.send, conversation.create and the participant words are barred in slice 1 (ai_access = barred; kit row).
 # M1: participants are persons (and profiles for remote addresses) only; groups and AI participants are a card.
 module = "message"
+# The rights rule of the module by name (the host refuses a sheet that names none): one person per process until the any-person rule exists.
+rights = "owner-only"
 contract = "message"
 contract_version = "0.1.0"
 scope = "own-contract"

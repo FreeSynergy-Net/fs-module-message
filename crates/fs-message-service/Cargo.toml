@@ -1,0 +1,25 @@
+[package]
+name = "fs-message-service"
+description = "The message module as a service of FreeSynergy: the generic object host with the natives of the module"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lib]
+name = "fs_message_service"
+
+[[bin]]
+name = "fs-message-service"
+path = "src/main.rs"
+
+[dependencies]
+fs-message-natives = { path = "../fs-message-natives", version = "0.2.0", registry = "freesynergy" }
+fs-object-host = { version = "0.6.0", registry = "freesynergy", default-features = false }
+fs-kernel-service-shell = { version = "0.16.2", registry = "freesynergy" }
+
+[dev-dependencies]
+fs-rpc = { version = "0.17.0", registry = "freesynergy" }
