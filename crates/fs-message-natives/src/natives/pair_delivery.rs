@@ -39,65 +39,71 @@ pub(super) struct HostDelivery<'a> {
     pub(super) answers: HashMap<String, Answer>,
 }
 
-impl HostDelivery<'_> {
-    /// The open untitled 1:1 conversations of the caller, by the other person (read only, ONCE per command): every conversation of the
-    /// caller's open stays is read once, and the rule `ReusePair` decides whether it is the pair of the caller and that person. A
-    /// conversation counts only when BOTH open stays exist (the rule reads the persons who are in now), so a half-written pair is never
-    /// reused. When two conversations of one pair exist, the smaller id is the one that is used, so every command picks the same.
-    async fn load_pairs(&self) -> Result<HashMap<String, String>, Refusal> {
-        let kind = KindName::parse(MEMBERSHIP)
-            .map_err(|_| refuse("internal", 500, "Membership is no kind name"))?;
-        let mine = self
-            .unit
-            .referencing(&kind, "person", self.me, Trashed::Without)
-            .await?;
-        let mut pairs: HashMap<String, String> = HashMap::new();
-        for stay in mine.iter().filter(|s| {
-            s.stored
-                .fields
-                .get("leftAt")
-                .is_none_or(|v| v.iter().all(String::is_empty))
-        }) {
-            let Some(conversation) = stay
-                .stored
-                .fields
-                .get("conversation")
-                .and_then(|v| v.first())
-            else {
-                continue;
-            };
-            let Some(record) = self
-                .unit
-                .scoped(&self.kinds.conversations)
-                .get(conversation)
-                .await?
-                .filter(|c| !c.trashed)
-            else {
-                continue;
-            };
-            let title = record
-                .fields
-                .get("title")
-                .and_then(|v| v.first())
-                .filter(|t| !t.is_empty())
-                .cloned();
-            let now_in: Vec<String> = open_stays(self.unit, conversation)
-                .await?
-                .into_iter()
-                .map(|s| s.person)
-                .collect();
-            let Some(other) = now_in.iter().find(|p| p.as_str() != self.me).cloned() else {
-                continue;
-            };
-            let rule = ReusePair::of(self.me.to_owned(), other.clone());
-            if matches!(rule.decide(&Existing { title, now_in }), Ruling::Yes(_)) {
-                let slot = pairs.entry(other).or_insert_with(|| conversation.clone());
-                if conversation < slot {
-                    slot.clone_from(conversation);
-                }
+/// The open untitled 1:1 conversations of the caller, by the other person (read only, ONCE per command): every conversation of the
+/// caller's open stays is read once, and the rule `ReusePair` decides whether it is the pair of the caller and that person. A
+/// conversation counts only when BOTH open stays exist (the rule reads the persons who are in now), so a half-written pair is never
+/// reused. When two conversations of one pair exist, the smaller id is the one that is used, so every command picks the same.
+pub(super) async fn pairs_of(
+    unit: &HostUnit,
+    kinds: &Kinds,
+    me: &str,
+) -> Result<HashMap<String, String>, Refusal> {
+    let kind = KindName::parse(MEMBERSHIP)
+        .map_err(|_| refuse("internal", 500, "Membership is no kind name"))?;
+    let mine = unit
+        .referencing(&kind, "person", me, Trashed::Without)
+        .await?;
+    let mut pairs: HashMap<String, String> = HashMap::new();
+    for stay in mine.iter().filter(|s| {
+        s.stored
+            .fields
+            .get("leftAt")
+            .is_none_or(|v| v.iter().all(String::is_empty))
+    }) {
+        let Some(conversation) = stay
+            .stored
+            .fields
+            .get("conversation")
+            .and_then(|v| v.first())
+        else {
+            continue;
+        };
+        let Some(record) = unit
+            .scoped(&kinds.conversations)
+            .get(conversation)
+            .await?
+            .filter(|c| !c.trashed)
+        else {
+            continue;
+        };
+        let title = record
+            .fields
+            .get("title")
+            .and_then(|v| v.first())
+            .filter(|t| !t.is_empty())
+            .cloned();
+        let now_in: Vec<String> = open_stays(unit, conversation)
+            .await?
+            .into_iter()
+            .map(|s| s.person)
+            .collect();
+        let Some(other) = now_in.iter().find(|p| p.as_str() != me).cloned() else {
+            continue;
+        };
+        let rule = ReusePair::of(me.to_owned(), other.clone());
+        if matches!(rule.decide(&Existing { title, now_in }), Ruling::Yes(_)) {
+            let slot = pairs.entry(other).or_insert_with(|| conversation.clone());
+            if conversation < slot {
+                slot.clone_from(conversation);
             }
         }
-        Ok(pairs)
+    }
+    Ok(pairs)
+}
+
+impl HostDelivery<'_> {
+    async fn load_pairs(&self) -> Result<HashMap<String, String>, Refusal> {
+        pairs_of(self.unit, self.kinds, self.me).await
     }
 
     /// One delivery with its real cause; the caller of this turns any refusal into the one reason of the answer.

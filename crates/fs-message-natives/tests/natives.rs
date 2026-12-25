@@ -185,3 +185,39 @@ fn a_message_of_a_conversation_the_caller_is_not_in_cannot_be_marked_read() {
         "{refused:?}"
     );
 }
+
+#[test]
+fn an_untitled_talk_with_the_same_person_is_reused_and_a_titled_one_is_new() {
+    let w: World = world();
+    let friend = other();
+    let first = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .expect("the talk is made");
+    assert_eq!(first.text, "conversation-created");
+    let again = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .expect("the talk is found");
+    assert_eq!(again.text, "conversation-reused");
+    assert_eq!(again.record, first.record);
+    // the same pair the sending words find: send-many into this person lands in the same conversation
+    let titled = w
+        .run(
+            "conversation.create",
+            "Conversation",
+            &[("with", &friend), ("title", "plans")],
+        )
+        .expect("a titled talk is always new");
+    assert_eq!(titled.text, "conversation-created");
+    assert_ne!(titled.record, first.record);
+    // another person: a new talk
+    let other_friend = other();
+    let second = w
+        .run(
+            "conversation.create",
+            "Conversation",
+            &[("with", &other_friend)],
+        )
+        .expect("a second talk");
+    assert_eq!(second.text, "conversation-created");
+    assert_ne!(second.record, first.record);
+}
