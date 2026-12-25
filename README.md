@@ -1,6 +1,6 @@
 # fs-module-message
 
-The message module: a message is a note in a conversation, with attachments as references to media objects, never copies. The message core of the old program fs-messages lives here as crate `fs-message`; the AI guard is its own module (fs-module-guard); mail, Matrix and other providers are connection packages.
+The message module: a message is a note in a conversation, with attachments as references to media objects, never copies. The message core of the old program fs-messages lives here as crate `fs-message`; the AI guard is its own module (fs-operators-guard-actors); mail, Matrix and other providers are connection packages.
 
 ## Status
 
