@@ -41,3 +41,24 @@ pub(crate) async fn is_member(
                 .is_none_or(|v| v.iter().all(String::is_empty))
     }))
 }
+
+/// The conversation of a message, when `person` has an open stay in it; otherwise the message is as good as not there for them (the same
+/// refusal as an unknown id, so no word answers "already ..." about a message the caller may not see).
+pub(crate) async fn conversation_of_seen_message(
+    unit: &HostUnit,
+    kinds: &crate::Kinds,
+    message: &fs_record_words::Stored,
+    id: &str,
+    person: &str,
+) -> Result<(), Refusal> {
+    let conversation = message
+        .fields
+        .get("context")
+        .and_then(|v| v.first())
+        .ok_or_else(|| crate::errors::unknown("message", id))?;
+    if is_member(unit, &kinds.memberships, conversation, person).await? {
+        Ok(())
+    } else {
+        Err(crate::errors::unknown("message", id))
+    }
+}

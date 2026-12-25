@@ -152,3 +152,36 @@ fn the_list_shows_the_last_message_and_the_unread_count_and_the_thread_the_read_
     assert_eq!(value(&thread.records[1], "read"), "false");
     assert_eq!(thread.records[1].id, second);
 }
+
+#[test]
+fn a_message_of_a_conversation_the_caller_is_not_in_cannot_be_marked_read() {
+    let w: World = world();
+    let made = w
+        .run(
+            "conversation.create",
+            "Conversation",
+            &[("with", &other()), ("title", "plans")],
+        )
+        .expect("the conversation is made");
+    let sent = w
+        .run(
+            "message.send",
+            "Message",
+            &[("conversation", &made.record), ("body", "hello")],
+        )
+        .expect("the message goes out");
+    let stranger = person(ObjectId::new());
+    let refused = w
+        .run_as(
+            &stranger,
+            Actor::Person,
+            "message.mark-read",
+            "Message",
+            &[("id", &sent.record)],
+        )
+        .unwrap_err();
+    assert!(
+        format!("{refused:?}").contains("unknown-record"),
+        "{refused:?}"
+    );
+}

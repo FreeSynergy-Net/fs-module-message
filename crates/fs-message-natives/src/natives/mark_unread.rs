@@ -11,7 +11,7 @@ use fs_kernel_types::CheckedName as _;
 use fs_object_host::{HostUnit, Trashed};
 use fs_record_words::{RecordUnit as _, Write, WriteKind};
 
-use super::member::caller_person;
+use super::member::{caller_person, conversation_of_seen_message};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, refuse, unknown};
@@ -56,6 +56,7 @@ impl Handler<HostUnit> for MarkUnread {
             if message.trashed {
                 return Err(unknown("message", id));
             }
+            conversation_of_seen_message(unit, &self.kinds, &message, id, &reader).await?;
             let mark = KindName::parse(READ_MARK)
                 .map_err(|_| refuse("internal", 500, "ReadMark is no kind name"))?;
             let marks = unit
