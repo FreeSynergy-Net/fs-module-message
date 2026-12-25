@@ -64,8 +64,6 @@ struct HostDelivery<'a> {
     kinds: &'a Kinds,
     me: &'a str,
     now: &'a str,
-    now_millis: i64,
-    budget: &'a Budget,
     /// The real cause of every refused recipient, in memory only (the answer of the command stays uniform).
     causes: Vec<(String, Refusal)>,
 }
@@ -134,9 +132,6 @@ impl HostDelivery<'_> {
                 "a message to oneself is no 1:1 (a conversation with oneself is made by conversation.create)",
             ));
         }
-        if self.budget.room(self.me, self.now_millis) == 0 {
-            return Err(rate_exceeded());
-        }
         let conversation = match self.find_pair(other).await? {
             Some(found) => found,
             None => {
@@ -161,7 +156,6 @@ impl HostDelivery<'_> {
             self.now,
         )
         .await?;
-        self.budget.count(self.me, self.now_millis);
         Ok(())
     }
 }
@@ -193,6 +187,7 @@ impl Handler<HostUnit> for SendMany {
         Box::pin(async move {
             let c = &sent.command().what;
             set_level(c)?;
+            let me = caller_person(sent)?;
             let given = Given::of(c, &["recipients", "body"], &[])?;
             let list = given
                 .one("recipients")
@@ -210,7 +205,6 @@ impl Handler<HostUnit> for SendMany {
                     self.limits.max_body_bytes
                 )));
             }
-            let me = caller_person(sent)?;
             let recipients =
                 Recipients::parse(list, self.limits.max_recipients).map_err(|r| from_rule(&r))?;
             let links = recipients
@@ -219,8 +213,9 @@ impl Handler<HostUnit> for SendMany {
                 .filter(|i| matches!(i, Item::Link(_)))
                 .count();
             let now_millis = sent.at().millis();
-            // the whole list or nothing: a budget that cannot carry every delivery refuses the command before the first write
-            if self.budget.room(&me, now_millis) < links {
+            // the whole list or nothing: ONE step takes a delivery for every line out of the budget, so commands in flight at the same time
+            // cannot spend it twice; a recipient that is refused later keeps its unit (the budget is a bound, not a bill)
+            if !self.budget.take(&me, now_millis, links) {
                 return Err(rate_exceeded());
             }
             let now = time_text(sent.at())?;
@@ -229,8 +224,6 @@ impl Handler<HostUnit> for SendMany {
                 kinds: &self.kinds,
                 me: &me,
                 now: &now,
-                now_millis,
-                budget: &self.budget,
                 causes: Vec::new(),
             };
             let rows = send_many(&mut delivery, &recipients, body)

@@ -88,9 +88,11 @@ impl Budget {
         }
     }
 
-    /// How many more messages `person` may deliver at `now_millis`.
+    /// Takes `count` deliveries of `person` at `now_millis` out of the budget in ONE step under the lock (old entries leave the window,
+    /// the room is checked, the deliveries are counted together): `true` when the budget carried them, `false` when it did not (then
+    /// nothing is counted). A check and a count in two steps would let commands in flight at the same time each pass the check.
     #[must_use]
-    pub fn room(&self, person: &str, now_millis: i64) -> usize {
+    pub fn take(&self, person: &str, now_millis: i64, count: usize) -> bool {
         let mut sent = self.sent.lock().unwrap_or_else(PoisonError::into_inner);
         let times = sent.entry(person.to_owned()).or_default();
         while times
@@ -99,17 +101,11 @@ impl Budget {
         {
             times.pop_front();
         }
-        self.most.saturating_sub(times.len())
-    }
-
-    /// One delivered message of `person` at `now_millis`.
-    pub fn count(&self, person: &str, now_millis: i64) {
-        self.sent
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .entry(person.to_owned())
-            .or_default()
-            .push_back(now_millis);
+        if self.most.saturating_sub(times.len()) < count {
+            return false;
+        }
+        times.extend(std::iter::repeat_n(now_millis, count));
+        true
     }
 }
 
@@ -146,12 +142,35 @@ mod tests {
         l.window_seconds = 10;
         l.max_messages_per_window = 2;
         let b = Budget::of(&l);
-        assert_eq!(b.room("ann", 0), 2);
-        b.count("ann", 0);
-        b.count("ann", 1_000);
-        assert_eq!(b.room("ann", 2_000), 0);
-        assert_eq!(b.room("bob", 2_000), 2, "the budget is of one person");
-        assert_eq!(b.room("ann", 10_000), 1, "the first one left the window");
-        assert_eq!(b.room("ann", 11_000), 2);
+        assert!(b.take("ann", 0, 1));
+        assert!(b.take("ann", 1_000, 1));
+        assert!(!b.take("ann", 2_000, 1), "spent");
+        assert!(b.take("bob", 2_000, 2), "the budget is of one person");
+        assert!(b.take("ann", 10_000, 1), "the first one left the window");
+        assert!(
+            !b.take("ann", 10_500, 2),
+            "a take that does not fit counts nothing"
+        );
+        assert!(b.take("ann", 11_000, 1));
+    }
+
+    #[test]
+    fn takes_in_flight_at_once_never_spend_more_than_the_budget() {
+        let mut l = Limits::shipped();
+        l.max_messages_per_window = 50;
+        let b = Budget::of(&l);
+        let won: usize = (0..8)
+            .map(|_| {
+                let b = b.clone();
+                std::thread::spawn(move || usize::from(b.take("ann", 0, 10)))
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|t| t.join().unwrap())
+            .sum();
+        assert_eq!(
+            won, 5,
+            "five takes of ten fit in fifty, the other three are refused"
+        );
     }
 }

@@ -85,3 +85,39 @@ fn an_empty_list_and_an_empty_body_are_refused() {
     assert!(send_many(&w, &other(), "   ").is_err());
     assert_eq!(conversations(&w).len(), 0);
 }
+
+#[test]
+fn two_commands_in_flight_at_once_cannot_spend_the_budget_twice() {
+    let mut limits = Limits::shipped();
+    limits.max_messages_per_window = 3;
+    let w = world_with(&limits);
+    let first = format!("{}\n{}", other(), other());
+    let second = format!("{}\n{}", other(), other());
+    let key = "message.send-many";
+    let ask = |list: &str| {
+        common::stamped(
+            &w.owner,
+            key,
+            "Message",
+            &[("recipients", list), ("body", "hello")],
+            fs_kernel_interfaces::module::Actor::Person,
+        )
+    };
+    let (a, b) = (ask(&first), ask(&second));
+    let handler = fs_rpc::handled::Parts::handlers(&w.host)
+        .get(key)
+        .expect("a handler");
+    // both commands are in flight on the one thread and meet at every await of the host
+    let (ra, rb) = common::rt()
+        .block_on(async { tokio::join!(handler.run(&w.unit, &a), handler.run(&w.unit, &b)) });
+    assert_eq!(
+        usize::from(ra.is_ok()) + usize::from(rb.is_ok()),
+        1,
+        "two commands of two lines each do not fit a budget of three: exactly one is carried"
+    );
+    assert_eq!(
+        conversations(&w).len(),
+        2,
+        "only the carried command made conversations"
+    );
+}

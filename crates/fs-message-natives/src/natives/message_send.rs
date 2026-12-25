@@ -101,8 +101,7 @@ impl Handler<HostUnit> for MessageSend {
                     return Err(bad("`inReplyTo` is a message of another conversation"));
                 }
             }
-            let room = self.budget.room(&me, sent.at().millis());
-            if room == 0 {
+            if !self.budget.take(&me, sent.at().millis(), 1) {
                 return Err(rate_exceeded());
             }
             let id = write_message(
@@ -115,7 +114,6 @@ impl Handler<HostUnit> for MessageSend {
                 &time_text(sent.at())?,
             )
             .await?;
-            self.budget.count(&me, sent.at().millis());
             let mut done = Applied::default();
             done.record = id;
             "message-sent".clone_into(&mut done.text);
