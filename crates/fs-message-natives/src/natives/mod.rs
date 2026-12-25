@@ -6,6 +6,7 @@ mod mark_read;
 mod member;
 mod message_send;
 mod participant;
+mod stays;
 mod words;
 
 pub use conversation_create::ConversationCreate;

@@ -6,17 +6,16 @@
 //! conversation removes somebody else. A removed person's stay is closed (`leftAt`), never deleted: what they could see before stays theirs.
 
 use fs_kernel_interfaces::module::Applied;
-use fs_kernel_interfaces::object::{Handler, Keyed, KindName, Reply, Stamped};
-use fs_kernel_types::CheckedName as _;
-use fs_object_host::{HostUnit, Trashed};
+use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
+use fs_object_host::HostUnit;
 use fs_record_words::{Fields, RecordUnit as _, Write, WriteKind};
 
 use super::conversation_create::{MAX_PARTICIPANTS, person_reference};
 use super::member::{caller_person, is_member};
+use super::stays::{open_stays, settle};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, refuse, time_text, unknown};
-use crate::kinds::MEMBERSHIP;
 
 const ADD: &str = "conversation.add-participant";
 const REMOVE: &str = "conversation.remove-participant";
@@ -59,33 +58,15 @@ impl Keyed for RemoveParticipant {
     }
 }
 
-fn truthy(text: &str) -> bool {
-    matches!(text, "true" | "yes" | "on" | "1")
-}
-
-/// The open stays of the conversation: their record, revision and person.
-async fn open_stays(
-    unit: &HostUnit,
-    conversation: &str,
-) -> Result<Vec<(String, String, String)>, fs_kernel_interfaces::module::Refusal> {
-    let kind = KindName::parse(MEMBERSHIP)
-        .map_err(|_| refuse("internal", 500, "Membership is no kind name"))?;
-    let stays = unit
-        .referencing(&kind, "conversation", conversation, Trashed::Without)
-        .await?;
-    Ok(stays
-        .iter()
-        .filter(|stay| {
-            stay.stored
-                .fields
-                .get("leftAt")
-                .is_none_or(|v| v.iter().all(String::is_empty))
-        })
-        .filter_map(|stay| {
-            let person = stay.stored.fields.get("person")?.first()?.clone();
-            Some((stay.stored.id.clone(), stay.stored.revision.clone(), person))
-        })
-        .collect())
+/// `shareHistory` is a strict flag: `true` or `false`, nothing else.
+fn flag(text: &str) -> Result<bool, fs_kernel_interfaces::module::Refusal> {
+    match text {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        other => Err(bad(format!(
+            "`shareHistory` is `true` or `false`, not {other:?}"
+        ))),
+    }
 }
 
 impl Handler<HostUnit> for AddParticipant {
@@ -117,16 +98,19 @@ impl Handler<HostUnit> for AddParticipant {
             let mut stay = Fields::new();
             stay.insert("conversation".into(), vec![conversation.to_owned()]);
             stay.insert("person".into(), vec![person.to_owned()]);
-            stay.insert("joinedAt".into(), vec![time_text(sent.at())?]);
-            if given.one("shareHistory").is_some_and(truthy) {
+            let joined = time_text(sent.at())?;
+            stay.insert("joinedAt".into(), vec![joined.clone()]);
+            if given.one("shareHistory").map(flag).transpose()? == Some(true) {
                 stay.insert("sharedHistory".into(), vec!["true".into()]);
             }
-            let made = unit
-                .scoped(&self.kinds.memberships)
+            unit.scoped(&self.kinds.memberships)
                 .write(vec![Write::create(stay)])
                 .await?;
+            // two adds at once may both have passed the check above: every extra open stay of this person is closed, the one with the
+            // smallest record id stays, so both racers agree on the survivor
+            let survivor = settle(unit, &self.kinds, conversation, person, &joined).await?;
             let mut done = Applied::default();
-            done.record = made.object;
+            done.record = survivor;
             "participant-added".clone_into(&mut done.text);
             Ok(done)
         })
@@ -168,16 +152,26 @@ impl Handler<HostUnit> for RemoveParticipant {
                     ));
                 }
             }
-            let stays = open_stays(unit, conversation).await?;
-            let (id, revision, _) = stays
+            let stays: Vec<(String, String, String)> = open_stays(unit, conversation)
+                .await?
                 .into_iter()
-                .find(|(_, _, p)| p == person)
-                .ok_or_else(|| bad("that person is not in the conversation"))?;
-            let mut closed = Fields::new();
-            closed.insert("leftAt".into(), vec![time_text(sent.at())?]);
-            unit.scoped(&self.kinds.memberships)
-                .write(vec![Write::on(&id, &revision, WriteKind::Update(closed))])
-                .await?;
+                .filter(|(_, _, p)| p == person)
+                .collect();
+            if stays.is_empty() {
+                return Err(bad("that person is not in the conversation"));
+            }
+            // EVERY open stay of the person is closed, so no stay is left that still shows them what is written next
+            let now = time_text(sent.at())?;
+            let closes: Vec<Write> = stays
+                .iter()
+                .map(|(id, revision, _)| {
+                    let mut closed = Fields::new();
+                    closed.insert("leftAt".into(), vec![now.clone()]);
+                    Write::on(id, revision, WriteKind::Update(closed))
+                })
+                .collect();
+            unit.scoped(&self.kinds.memberships).write(closes).await?;
+            let id = stays[0].0.clone();
             let mut done = Applied::default();
             done.record = id;
             "participant-removed".clone_into(&mut done.text);

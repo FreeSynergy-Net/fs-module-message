@@ -105,3 +105,75 @@ fn leaving_ends_what_the_person_may_do_in_the_conversation() {
 fn owner_text(w: &World) -> String {
     w.owner.id.canonical()
 }
+
+/// Two stays of one person that are both open (what two adds at once could leave): seeded straight into the store.
+fn seed_second_open_stay(w: &World, conversation: &str, person: &str) {
+    use fs_record_words::{Fields, RecordUnit as _, Write};
+    let mut stay = Fields::new();
+    stay.insert("conversation".into(), vec![conversation.to_owned()]);
+    stay.insert("person".into(), vec![person.to_owned()]);
+    stay.insert("joinedAt".into(), vec!["2026-12-25T10:00:00Z".to_owned()]);
+    common::rt()
+        .block_on(
+            w.unit
+                .scoped(&w.kind("memberships"))
+                .write(vec![Write::create(stay)]),
+        )
+        .unwrap();
+}
+
+#[test]
+fn removing_a_person_closes_every_open_stay_of_theirs() {
+    let w = world();
+    let friend = other();
+    let c = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .unwrap()
+        .record;
+    seed_second_open_stay(&w, &c, &friend);
+    assert_eq!(
+        stays_of(&w, &c)
+            .iter()
+            .filter(|(p, open)| *p == friend && *open)
+            .count(),
+        2
+    );
+    w.run(
+        "conversation.remove-participant",
+        "Conversation",
+        &[("id", &c), ("person", &friend)],
+    )
+    .unwrap();
+    assert!(
+        stays_of(&w, &c)
+            .iter()
+            .all(|(p, open)| *p != friend || !open),
+        "no open stay of the removed person is left"
+    );
+}
+
+#[test]
+fn share_history_is_a_strict_flag() {
+    let w = world();
+    let c = w
+        .run("conversation.create", "Conversation", &[("with", &other())])
+        .unwrap()
+        .record;
+    for bad in ["yes", "1", "TRUE", ""] {
+        let refused = w.run(
+            "conversation.add-participant",
+            "Conversation",
+            &[("id", &c), ("person", &other()), ("shareHistory", bad)],
+        );
+        if bad.is_empty() {
+            continue; // an empty value is the same as not given
+        }
+        assert!(refused.is_err(), "{bad:?} is no flag");
+    }
+    w.run(
+        "conversation.add-participant",
+        "Conversation",
+        &[("id", &c), ("person", &other()), ("shareHistory", "false")],
+    )
+    .expect("false is a flag");
+}
