@@ -72,6 +72,44 @@ fn the_callers_own_block_is_said_plainly_and_a_block_by_the_other_is_the_uniform
 }
 
 #[test]
+fn a_block_in_either_direction_refuses_create_before_the_untitled_pair_is_reused() {
+    let (w, guard) = guarded();
+    let friend = other();
+    let made = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .unwrap()
+        .record;
+    // the caller blocked the other: the guard's plain answer, not a reuse
+    guard.you_blocked.lock().unwrap().push(friend.clone());
+    let own = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .unwrap_err();
+    let text = format!("{own:?}");
+    assert!(text.contains("message.you-blocked-this-person"), "{text}");
+    assert!(!text.contains("conversation-reused"), "{text}");
+    guard.you_blocked.lock().unwrap().clear();
+    // the other blocked the caller: the uniform refusal, no hint of the pair
+    guard.blocked_you.lock().unwrap().push(friend.clone());
+    let theirs = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .unwrap_err();
+    let text = format!("{theirs:?}");
+    assert!(text.contains("message.recipient-not-reachable"), "{text}");
+    assert!(!text.contains("conversation-reused"), "{text}");
+    assert!(
+        !text.contains("block"),
+        "the other's block never shows: {text}"
+    );
+    // lifted: the same untitled pair comes back
+    guard.blocked_you.lock().unwrap().clear();
+    let again = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .unwrap()
+        .record;
+    assert_eq!(again, made);
+}
+
+#[test]
 fn one_call_to_the_guard_asks_about_the_whole_list() {
     let (w, guard) = guarded();
     send_many(
