@@ -3,9 +3,7 @@
 
 #![allow(clippy::unused_async_trait_impl)]
 
-use fs_message_rules::{
-    Delivery, Item, MAX_RECIPIENTS, Recipient, Recipients, Refusal, Row, send_many,
-};
+use fs_message_rules::{Delivery, Item, Recipient, Recipients, Refusal, Row, send_many};
 
 /// Records what was delivered; refuses the recipients named in `refuse`.
 #[derive(Default)]
@@ -24,12 +22,19 @@ impl Delivery for Fake {
     }
 }
 
+/// The limit the shipped data of the module names (`data/limits.toml`); the rules crate holds no number of its own.
+const MAX_RECIPIENTS: usize = 100;
+
+fn parse_list(list: &str) -> Result<Recipients, Refusal> {
+    Recipients::parse(list, MAX_RECIPIENTS)
+}
+
 const A: &str = "person:urn:uuid:01927f00-0000-7000-8000-0000000000a1";
 const B: &str = "person:urn:uuid:01927f00-0000-7000-8000-0000000000b2";
 const C: &str = "person:urn:uuid:01927f00-0000-7000-8000-0000000000c3";
 
 fn list(lines: &[&str]) -> Recipients {
-    Recipients::parse(&lines.join("\n")).unwrap()
+    parse_list(&lines.join("\n")).unwrap()
 }
 
 #[tokio::test]
@@ -75,14 +80,14 @@ async fn the_same_person_twice_is_sent_once_even_with_another_case_of_the_kind()
 
 #[test]
 fn an_empty_list_is_refused_and_blank_lines_do_not_count() {
-    assert_eq!(Recipients::parse(""), Err(Refusal::NO_RECIPIENTS));
-    assert_eq!(Recipients::parse("\n  \n\t\n"), Err(Refusal::NO_RECIPIENTS));
+    assert_eq!(parse_list(""), Err(Refusal::NO_RECIPIENTS));
+    assert_eq!(parse_list("\n  \n\t\n"), Err(Refusal::NO_RECIPIENTS));
 }
 
 #[tokio::test]
 async fn a_line_that_is_no_link_becomes_a_row_and_the_good_ones_still_go_out() {
     let mut d = Fake::default();
-    let r = Recipients::parse(&format!("{A}\nnot a link\n{B}\nmissing-colon\nurn:\n:id")).unwrap();
+    let r = parse_list(&format!("{A}\nnot a link\n{B}\nmissing-colon\nurn:\n:id")).unwrap();
     let rows = send_many(&mut d, &r, "x").await.unwrap();
     let bad: Vec<&str> = rows.iter().map(|r| r.recipient.as_str()).collect();
     assert_eq!(bad, ["not a link", "missing-colon", "urn:", ":id"]);
@@ -127,12 +132,12 @@ fn more_lines_than_the_bound_are_refused_before_anything_is_sent() {
         .map(|n| format!("person:urn:uuid:01927f00-0000-7000-8000-{n:012x}"))
         .collect();
     assert_eq!(
-        Recipients::parse(&many.join("\n")),
+        parse_list(&many.join("\n")),
         Err(Refusal::TOO_MANY_RECIPIENTS)
     );
     let ok = &many[..MAX_RECIPIENTS];
     assert_eq!(
-        Recipients::parse(&ok.join("\n\n")).unwrap().items().len(),
+        parse_list(&ok.join("\n\n")).unwrap().items().len(),
         MAX_RECIPIENTS
     );
 }
@@ -143,7 +148,7 @@ async fn a_line_copied_from_event_get_is_accepted_with_its_roles_ignored_and_a_b
     let from_event = format!("{A} [organizer, guest]");
     let bare = A.trim_start_matches("person:");
     let mut d = Fake::default();
-    let r = Recipients::parse(&format!("{from_event}\n{bare}\n{B}")).unwrap();
+    let r = parse_list(&format!("{from_event}\n{bare}\n{B}")).unwrap();
     let rows = send_many(&mut d, &r, "x").await.unwrap();
     assert_eq!(
         rows,
@@ -156,14 +161,14 @@ async fn a_line_copied_from_event_get_is_accepted_with_its_roles_ignored_and_a_b
 
 #[test]
 fn a_bad_reference_is_not_a_link_and_an_unknown_art_word_is_no_art() {
-    let r = Recipients::parse("person:no reference here\nperson:").unwrap();
+    let r = parse_list("person:no reference here\nperson:").unwrap();
     assert!(
         r.items().iter().all(|i| matches!(i, Item::Bad(_))),
         "{:?}",
         r.items()
     );
     // `robot:` is no art word: the whole token is read as a reference (an IRI), so the person is the one the IRI names; the delivery decides
-    let r = Recipients::parse("robot:urn:uuid:01927f00-0000-7000-8000-0000000000a1").unwrap();
+    let r = parse_list("robot:urn:uuid:01927f00-0000-7000-8000-0000000000a1").unwrap();
     let Item::Link(l) = &r.items()[0] else {
         panic!("a link")
     };
@@ -179,7 +184,7 @@ fn a_bad_reference_is_not_a_link_and_an_unknown_art_word_is_no_art() {
 #[test]
 fn a_group_an_organization_or_a_profile_line_is_no_recipient() {
     let u = "urn:uuid:01927f00-0000-7000-8000-0000000000a1";
-    let r = Recipients::parse(&format!(
+    let r = parse_list(&format!(
         "group:{u}\norganization:{u}\nprofile:{u}\nGROUP:{u} [admin]"
     ))
     .unwrap();
@@ -194,7 +199,7 @@ fn a_group_an_organization_or_a_profile_line_is_no_recipient() {
 #[test]
 fn a_bad_line_is_echoed_at_a_bounded_length() {
     let long = "x".repeat(5000);
-    let r = Recipients::parse(&long).unwrap();
+    let r = parse_list(&long).unwrap();
     let Item::Bad(echo) = &r.items()[0] else {
         panic!("a bad line")
     };

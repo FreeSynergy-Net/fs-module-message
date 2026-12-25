@@ -3,18 +3,18 @@
 //!
 //! Pattern: Template Method over a port (`Delivery` is the one step that differs: the native finds or makes the conversation and sends
 //! with the SAME checks as `message.send`; this file holds only the order of work, the one-person-once rule and the answer). The caller of the
-//! command is the sender; there is no system sender. RIGHTS: the command asks no right of its own beyond `message.send` (the native checks the same
-//! rights, circle rules and AI/bot bar for every recipient, never wider); at most [`MAX_RECIPIENTS`] lines; a refused recipient gets one uniform
-//! reason, so the answer does not leak whether a person exists. Deviation: none.
+//! command is the sender; there is no system sender. RIGHTS: the command asks no right of its own beyond `message.send`. What the native checks
+//! for a recipient is only what `message.send` checks (the caller is a person, the write is allowed by the host) plus the shape of the link: it
+//! makes a NEW 1:1 with persons the caller may never have had contact with, WITHOUT a block or circle check (a card: that check is a guard
+//! on the creation of a pair, so `conversation.create` gets it too, and it is a condition of the first tag of the word). At most `max` lines
+//! (the limit is data of the module, never a constant of this crate); a refused recipient gets one uniform reason, so the answer does not leak
+//! whether a person exists. Deviation: none.
 
 use std::collections::HashSet;
 
 use fs_kernel_types::{BasicValue, PERSON_ART_WORDS, Reference};
 
 use crate::refusal::Refusal;
-
-/// The most lines one command takes (blank lines do not count): a bound on one person's reach per call; nothing is sent above it.
-pub const MAX_RECIPIENTS: usize = 100;
 
 /// The most characters of a bad line that the answer repeats.
 const MAX_ECHO: usize = 200;
@@ -88,14 +88,15 @@ impl Recipients {
     /// Reads the list: empty lines are skipped, a repeated link is dropped, a line that is no link stays as a bad item.
     ///
     /// # Errors
-    /// `message.no-recipients` when there is no line at all; `message.too-many-recipients` above [`MAX_RECIPIENTS`] lines.
-    pub fn parse(list: &str) -> Result<Self, Refusal> {
+    /// `message.no-recipients` when there is no line at all; `message.too-many-recipients` above `max` lines (blank lines do not count: `max`
+    /// is a bound on one person's reach per call, and nothing is sent above it).
+    pub fn parse(list: &str, max: usize) -> Result<Self, Refusal> {
         let lines = list
             .lines()
             .map(str::trim)
             .filter(|l| !l.is_empty())
             .count();
-        if lines > MAX_RECIPIENTS {
+        if lines > max {
             return Err(Refusal::TOO_MANY_RECIPIENTS);
         }
         let mut seen = HashSet::new();

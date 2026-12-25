@@ -1,0 +1,16 @@
+# The limits of the message module, as data (read at start; a change here moves the bound, no code changes).
+# `message.send-many` is one body to many people, so it is a multiplier of one person's reach: these bounds are what keeps a loop of calls
+# from becoming a spam path.
+
+# The most lines (recipients) one `message.send-many` takes; blank lines do not count. Above it nothing is sent.
+max_recipients = 100
+# The longest body of one `message.send-many`, in bytes (the body is sent once per recipient).
+max_body_bytes = 20000
+# The longest list of recipients of one `message.send-many`, in bytes.
+max_list_bytes = 20000
+# The send budget of one person: at most `max_messages_per_window` delivered messages (every message of `message.send` and every delivery
+# of `message.send-many` counts one) in `window_seconds`. When it is spent the WHOLE command is refused (`message.send-rate-exceeded`).
+# LIMIT, named: the count is kept in the memory of the running module, so it starts again at zero after a restart; a persistent budget
+# needs a bounded windowed query of the host (card).
+window_seconds = 3600
+max_messages_per_window = 1000

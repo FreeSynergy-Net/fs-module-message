@@ -65,6 +65,7 @@ fn the_words_are_the_natives_of_the_note() {
             "conversation.remove-participant",
             "message.mark-read",
             "message.send",
+            "message.send-many",
         ]
     );
 }

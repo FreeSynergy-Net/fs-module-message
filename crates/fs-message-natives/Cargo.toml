@@ -19,9 +19,11 @@ fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 fs-object-host = { version = "0.5.0", registry = "freesynergy", default-features = false }
 fs-record-words = { version = "0.16.0", registry = "freesynergy" }
 async-trait = "0.1"
+fs-kernel-decision = { version = "0.8", registry = "freesynergy" }
+fs-message-rules = { version = "0.2.0", path = "../fs-message-rules", registry = "freesynergy" }
+toml = "1"
 
 [dev-dependencies]
-toml = "1"
 fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["testing"] }
 fs-kernel-rights = { version = "0.16.0", registry = "freesynergy" }
 fs-kernel-way = { version = "0.15.1", registry = "freesynergy", features = ["fake"] }

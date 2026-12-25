@@ -8,6 +8,8 @@
     clippy::missing_errors_doc
 )]
 
+pub mod chat;
+
 use std::sync::Arc;
 
 use fs_kernel_interfaces::module::{
@@ -16,7 +18,7 @@ use fs_kernel_interfaces::module::{
 use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
 use fs_kernel_rights::RightsCatalog;
 use fs_kernel_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
-use fs_message_natives::{ConversationList, Kinds, Thread, handlers};
+use fs_message_natives::{ConversationList, Kinds, Limits, Thread, handlers};
 use fs_object_host::{
     HostRights, HostUnit, JsonSheet, Natives, ObjectHost, SheetSource as _, facts_of, shipped_words,
 };
@@ -53,6 +55,11 @@ pub struct World {
 
 /// A fresh store whose owner is the person that asks; the host serves the sheet and the three natives.
 pub fn world() -> World {
+    world_with(&Limits::shipped())
+}
+
+/// The same world with the limits of the module given (the data of `data/limits.toml` is the default).
+pub fn world_with(limits: &Limits) -> World {
     let store = Arc::new(rt().block_on(TursoStore::open_in_memory()).unwrap());
     let me_id = ObjectId::new();
     let owner = person(me_id);
@@ -81,7 +88,7 @@ pub fn world() -> World {
         ));
     }
     let declared = Declaration::of(facts).expect("a declaration");
-    let natives = Natives::of(handlers(&kinds), sheet.declared_params())
+    let natives = Natives::of(handlers(&kinds, limits), sheet.declared_params())
         .with_projections(sheet.projections(&hosted).expect("the projections"))
         .with_pages(vec![Box::new(ConversationList), Box::new(Thread)]);
     let host = ObjectHost::start_with(

@@ -6,6 +6,7 @@ mod mark_read;
 mod member;
 mod message_send;
 mod participant;
+mod send_many;
 mod stays;
 mod words;
 
@@ -13,4 +14,5 @@ pub use conversation_create::ConversationCreate;
 pub use mark_read::MarkRead;
 pub use message_send::MessageSend;
 pub use participant::{AddParticipant, RemoveParticipant};
+pub use send_many::SendMany;
 pub use words::{WORDS, handlers};

@@ -1,28 +1,35 @@
-//! The five words of the module: their declaration (key, object, activity) and the handlers that serve them.
+//! The six words of the module: their declaration (key, object, activity) and the handlers that serve them.
 //!
 //! Pattern: Registry (one list of the natives, so the host and the tests declare and serve the same words).
 
 use fs_kernel_interfaces::object::Handler;
 use fs_object_host::HostUnit;
 
-use super::{AddParticipant, ConversationCreate, MarkRead, MessageSend, RemoveParticipant};
+use super::{
+    AddParticipant, ConversationCreate, MarkRead, MessageSend, RemoveParticipant, SendMany,
+};
 use crate::Kinds;
+use crate::limits::{Budget, Limits};
 
-/// The five words as `commands.toml` says them: key, object, activity. The host declares each next to the words of its kinds.
-pub const WORDS: [(&str, &str, &str); 5] = [
+/// The six words as `commands.toml` says them: key, object, activity. The host declares each next to the words of its kinds.
+pub const WORDS: [(&str, &str, &str); 6] = [
     ("conversation.create", "Conversation", "Create"),
     ("conversation.add-participant", "Conversation", "Add"),
     ("conversation.remove-participant", "Conversation", "Remove"),
     ("message.send", "Message", "Create"),
+    ("message.send-many", "Message", "Create"),
     ("message.mark-read", "Message", "Read"),
 ];
 
-/// The handlers of the natives over `kinds`, to hand to `Natives::of`.
+/// The handlers of the natives over `kinds` and the `limits` of the module, to hand to `Natives::of`. The words that send share ONE
+/// send budget (counted in memory), so a loop of `message.send` and `message.send-many` spends the same allowance.
 #[must_use]
-pub fn handlers(kinds: &Kinds) -> Vec<Box<dyn Handler<HostUnit>>> {
+pub fn handlers(kinds: &Kinds, limits: &Limits) -> Vec<Box<dyn Handler<HostUnit>>> {
+    let budget = Budget::of(limits);
     vec![
         Box::new(ConversationCreate::over(kinds.clone())),
-        Box::new(MessageSend::over(kinds.clone())),
+        Box::new(MessageSend::over(kinds.clone(), budget.clone())),
+        Box::new(SendMany::over(kinds.clone(), *limits, budget)),
         Box::new(MarkRead::over(kinds.clone())),
         Box::new(AddParticipant::over(kinds.clone())),
         Box::new(RemoveParticipant::over(kinds.clone())),

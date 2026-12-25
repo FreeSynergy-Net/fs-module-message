@@ -136,6 +136,36 @@
     },
     {
       "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "message.send-many",
+      "help": {
+        "text": "message.help.send-many",
+        "topic": "message-send-many"
+      },
+      "label": "message.cmd.send-many",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.recipients",
+          "label": "message.param.recipients",
+          "order": 1,
+          "path": "recipients",
+          "required": true,
+          "type": "multilineText"
+        },
+        {
+          "hint": "message.hint.body",
+          "label": "message.param.body",
+          "order": 2,
+          "path": "body",
+          "required": true,
+          "type": "multilineText"
+        }
+      ]
+    },
+    {
+      "access": "write",
       "activity": "Read",
       "call": "FormSource.invoke",
       "capability": "message.mark-read",

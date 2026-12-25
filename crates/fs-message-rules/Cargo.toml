@@ -7,11 +7,11 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-publish = false
+publish = ["freesynergy"]
 
 [dependencies]
 fs-kernel-decision = { version = "0.8", registry = "freesynergy" }
-fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.9", registry = "freesynergy" }
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 

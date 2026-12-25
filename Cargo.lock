@@ -907,10 +907,12 @@ name = "fs-message-natives"
 version = "0.2.0"
 dependencies = [
  "async-trait",
+ "fs-kernel-decision",
  "fs-kernel-interfaces 0.9.0",
  "fs-kernel-rights",
  "fs-kernel-types",
  "fs-kernel-way",
+ "fs-message-rules",
  "fs-object-host",
  "fs-objects",
  "fs-record-words",
@@ -926,7 +928,7 @@ version = "0.2.0"
 dependencies = [
  "chrono",
  "fs-kernel-decision",
- "fs-kernel-interfaces 0.8.1",
+ "fs-kernel-interfaces 0.9.0",
  "fs-kernel-types",
  "tokio",
 ]

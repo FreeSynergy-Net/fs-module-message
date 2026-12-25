@@ -1,5 +1,5 @@
 //! `fs-message-natives`: the words of the message module that the sheet cannot say (`conversation.create`, the two participant words,
-//! `message.send`, `message.mark-read`), as handlers over the host of the sheet. The kinds, the fields, the texts and the declaration of every
+//! `message.send`, `message.send-many`, `message.mark-read`), as handlers over the host of the sheet. The kinds, the fields, the texts and the declaration of every
 //! command are data in `commands.toml`; what the host cannot do by itself is written here once: who belongs to a conversation, who may
 //! send into it, what counts as read.
 //!
@@ -14,11 +14,14 @@
 mod args;
 mod errors;
 mod kinds;
+mod limits;
 mod natives;
 mod pages;
 
 pub use kinds::{COMMANDS, Kinds};
+pub use limits::{Budget, Limits, SHIPPED as SHIPPED_LIMITS};
 pub use natives::{
-    AddParticipant, ConversationCreate, MarkRead, MessageSend, RemoveParticipant, WORDS, handlers,
+    AddParticipant, ConversationCreate, MarkRead, MessageSend, RemoveParticipant, SendMany, WORDS,
+    handlers,
 };
 pub use pages::{ConversationList, FORM_CONVERSATIONS, FORM_THREAD, Thread};

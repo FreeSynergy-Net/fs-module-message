@@ -4,7 +4,7 @@
 //! Pattern: Command over the host's unit (Template method: the caller is a person, the caller is a participant, the reply points at a
 //! message of the same conversation, then one write). The author is the caller, never an argument.
 
-use fs_kernel_interfaces::module::Applied;
+use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_object_host::HostUnit;
 use fs_record_words::{Fields, RecordUnit as _, Write};
@@ -13,6 +13,7 @@ use super::member::{caller_person, is_member};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, time_text, unknown};
+use crate::limits::{Budget, rate_exceeded};
 
 const KEY: &str = "message.send";
 /// The longest body of one message, in characters.
@@ -21,13 +22,14 @@ pub const MAX_BODY: usize = 20_000;
 /// `message.send {conversation, body, inReplyTo?}`.
 pub struct MessageSend {
     kinds: Kinds,
+    budget: Budget,
 }
 
 impl MessageSend {
-    /// The word over the kinds of the sheet.
+    /// The word over the kinds of the sheet, counting every message against `budget` (the budget `message.send-many` shares).
     #[must_use]
-    pub fn over(kinds: Kinds) -> Self {
-        Self { kinds }
+    pub fn over(kinds: Kinds, budget: Budget) -> Self {
+        Self { kinds, budget }
     }
 }
 
@@ -35,6 +37,35 @@ impl Keyed for MessageSend {
     fn key(&self) -> &str {
         KEY
     }
+}
+
+/// The ONE write of a message: the author is `author`, the delivery is the one record. The caller has checked the stay, the reply and the
+/// body. Shared by `message.send` and `message.send-many`, so both write a message the same way.
+pub(super) async fn write_message(
+    unit: &HostUnit,
+    kinds: &Kinds,
+    conversation: &str,
+    author: &str,
+    body: &str,
+    reply_to: Option<&str>,
+    now: &str,
+) -> Result<String, Refusal> {
+    let mut fields = Fields::new();
+    fields.insert("context".into(), vec![conversation.to_owned()]);
+    if let Some(reply_to) = reply_to {
+        fields.insert("inReplyTo".into(), vec![reply_to.to_owned()]);
+    }
+    fields.insert("author".into(), vec![author.to_owned()]);
+    fields.insert("body".into(), vec![body.to_owned()]);
+    fields.insert("bodyMediaType".into(), vec!["plain".into()]);
+    fields.insert("sent".into(), vec![now.to_owned()]);
+    fields.insert("delivery".into(), vec!["sent".into()]);
+    fields.insert("encryption".into(), vec!["none".into()]);
+    let made = unit
+        .scoped(&kinds.messages)
+        .write(vec![Write::create(fields)])
+        .await?;
+    Ok(made.object)
 }
 
 impl Handler<HostUnit> for MessageSend {
@@ -70,23 +101,23 @@ impl Handler<HostUnit> for MessageSend {
                     return Err(bad("`inReplyTo` is a message of another conversation"));
                 }
             }
-            let mut fields = Fields::new();
-            fields.insert("context".into(), vec![conversation.to_owned()]);
-            if let Some(reply_to) = given.one("inReplyTo") {
-                fields.insert("inReplyTo".into(), vec![reply_to.to_owned()]);
+            let room = self.budget.room(&me, sent.at().millis());
+            if room == 0 {
+                return Err(rate_exceeded());
             }
-            fields.insert("author".into(), vec![me]);
-            fields.insert("body".into(), vec![body.to_owned()]);
-            fields.insert("bodyMediaType".into(), vec!["plain".into()]);
-            fields.insert("sent".into(), vec![time_text(sent.at())?]);
-            fields.insert("delivery".into(), vec!["sent".into()]);
-            fields.insert("encryption".into(), vec!["none".into()]);
-            let made = unit
-                .scoped(&self.kinds.messages)
-                .write(vec![Write::create(fields)])
-                .await?;
+            let id = write_message(
+                unit,
+                &self.kinds,
+                conversation,
+                &me,
+                body,
+                given.one("inReplyTo"),
+                &time_text(sent.at())?,
+            )
+            .await?;
+            self.budget.count(&me, sent.at().millis());
             let mut done = Applied::default();
-            done.record = made.object;
+            done.record = id;
             "message-sent".clone_into(&mut done.text);
             Ok(done)
         })

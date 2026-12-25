@@ -45,7 +45,7 @@ impl Refusal {
     pub const NO_BODY: Self = Self {
         code: "message.no-body",
     };
-    /// More lines than `MAX_RECIPIENTS`: nothing is sent.
+    /// More lines than the limit of the module: nothing is sent.
     pub const TOO_MANY_RECIPIENTS: Self = Self {
         code: "message.too-many-recipients",
     };
