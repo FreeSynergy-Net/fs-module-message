@@ -165,3 +165,22 @@ fn each_person_is_written_to_once() {
     assert_eq!(all.len(), 1);
     assert_eq!(bodies(&w, &all[0].0), ["hello"]);
 }
+
+#[test]
+fn several_existing_pairs_are_all_found_from_one_read_and_a_new_one_is_made_beside_them() {
+    let w = world();
+    let (ann, bob, cy) = (other(), other(), other());
+    let with_ann = w
+        .run("conversation.create", "Conversation", &[("with", &ann)])
+        .unwrap()
+        .record;
+    let with_bob = w
+        .run("conversation.create", "Conversation", &[("with", &bob)])
+        .unwrap()
+        .record;
+    send_many(&w, &format!("{ann}\n{bob}\n{cy}"), "hello").unwrap();
+    let all = conversations(&w);
+    assert_eq!(all.len(), 3, "two reused, one made");
+    assert_eq!(bodies(&w, &with_ann), ["hello"]);
+    assert_eq!(bodies(&w, &with_bob), ["hello"]);
+}
