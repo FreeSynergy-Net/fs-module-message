@@ -55,7 +55,7 @@ impl Handler<HostUnit> for MarkRead {
             if message.trashed {
                 return Err(unknown("message", id));
             }
-            conversation_of_seen_message(unit, &self.kinds, &message, id, &reader).await?;
+            conversation_of_seen_message(unit, &message, id, &reader).await?;
             let mark = KindName::parse(READ_MARK)
                 .map_err(|_| refuse("internal", 500, "ReadMark is no kind name"))?;
             let marks = unit

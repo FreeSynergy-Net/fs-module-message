@@ -48,7 +48,6 @@ pub(crate) async fn is_member(
 /// an unknown id, so no word answers "already ..." about a message the caller may not see (an unreadable time is not seen: fail closed).
 pub(crate) async fn conversation_of_seen_message(
     unit: &HostUnit,
-    _kinds: &crate::Kinds,
     message: &fs_record_words::Stored,
     id: &str,
     person: &str,
