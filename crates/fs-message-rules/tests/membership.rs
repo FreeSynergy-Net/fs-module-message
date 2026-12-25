@@ -128,3 +128,19 @@ fn an_untitled_conversation_of_exactly_the_two_is_reused_and_nothing_else() {
     );
     assert_eq!(rule.decide(&pair(None, vec!["a", "c"])), Ruling::Nothing);
 }
+
+#[test]
+fn the_millisecond_form_decides_like_the_dated_form_and_an_odd_time_is_not_seen() {
+    let ms = |day: u32| t(day).timestamp_millis();
+    let late = Member::from_millis("p", ms(10), None, false).expect("a stay");
+    let rule = Visibility::of(vec![late]);
+    assert!(rule.sees_at_millis(ms(11)));
+    assert!(!rule.sees_at_millis(ms(9)));
+    let shared = Member::from_millis("p", ms(10), None, true).expect("a stay");
+    assert!(Visibility::of(vec![shared]).sees_at_millis(ms(9)));
+    let left = Member::from_millis("p", ms(10), Some(ms(12)), false).expect("a stay");
+    assert!(!Visibility::of(vec![left]).sees_at_millis(ms(13)));
+    // a time that is no time: no stay, and a message with no time is not seen
+    assert!(Member::from_millis("p", i64::MAX, None, false).is_none());
+    assert!(!rule.sees_at_millis(i64::MAX));
+}

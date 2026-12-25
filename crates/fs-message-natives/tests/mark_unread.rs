@@ -193,3 +193,79 @@ fn a_bot_seat_is_told_the_word_is_a_persons_own() {
     // an AI seat is attested as a bot by the transport: the same refusal is the AI row
     assert_eq!(marks(&w, &message), 0);
 }
+
+/// A talk of the owner with a friend, a message BEFORE a third person joins, one AFTER; the third person's ref and the two ids.
+fn before_and_after_a_join(
+    w: &World,
+    share_history: &str,
+) -> (fs_kernel_types::PersonRef, String, String) {
+    let (conversation, before, _) = talk_with(w);
+    let newcomer = person(ObjectId::new());
+    w.run(
+        "conversation.add-participant",
+        "Conversation",
+        &[
+            ("id", &conversation),
+            ("person", &newcomer.id.canonical()),
+            ("shareHistory", share_history),
+        ],
+    )
+    .expect("the newcomer is added");
+    let after = w
+        .run(
+            "message.send",
+            "Message",
+            &[("conversation", &conversation), ("body", "after")],
+        )
+        .expect("the message goes out")
+        .record;
+    (newcomer, before, after)
+}
+
+#[test]
+fn a_person_who_joined_without_history_cannot_touch_the_marks_of_older_messages() {
+    let w = world();
+    let (newcomer, before, after) = before_and_after_a_join(&w, "false");
+    let act = fs_kernel_interfaces::module::Actor::Person;
+    for word in ["message.mark-read", "message.mark-unread"] {
+        let refused = w
+            .run_as(&newcomer, act, word, "Message", &[("id", &before)])
+            .unwrap_err();
+        assert!(
+            format!("{refused:?}").contains("unknown-record"),
+            "{word}: {refused:?}"
+        );
+    }
+    // a message written after the join is theirs
+    assert_eq!(
+        w.run_as(
+            &newcomer,
+            act,
+            "message.mark-read",
+            "Message",
+            &[("id", &after)]
+        )
+        .unwrap()
+        .text,
+        "read"
+    );
+}
+
+#[test]
+fn a_person_who_joined_with_history_may_touch_the_marks_of_older_messages() {
+    let w = world();
+    let (newcomer, before, _) = before_and_after_a_join(&w, "true");
+    let act = fs_kernel_interfaces::module::Actor::Person;
+    assert_eq!(
+        w.run_as(
+            &newcomer,
+            act,
+            "message.mark-read",
+            "Message",
+            &[("id", &before)]
+        )
+        .unwrap()
+        .text,
+        "read"
+    );
+}

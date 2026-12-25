@@ -21,6 +21,30 @@ pub struct Member<P> {
     pub shared_history: bool,
 }
 
+impl<P> Member<P> {
+    /// A stay from the times the stores keep (milliseconds since the epoch); `None` when a time is no time. A `left` that is no time is
+    /// the caller's to decide (a stay that has ended but cannot say when is closed at its join time, so it shows nothing).
+    #[must_use]
+    pub fn from_millis(
+        person: P,
+        joined: i64,
+        left: Option<i64>,
+        shared_history: bool,
+    ) -> Option<Self> {
+        let joined_at = DateTime::<Utc>::from_timestamp_millis(joined)?;
+        let left_at = match left {
+            Some(ms) => Some(DateTime::<Utc>::from_timestamp_millis(ms)?),
+            None => None,
+        };
+        Some(Self {
+            person,
+            joined_at,
+            left_at,
+            shared_history,
+        })
+    }
+}
+
 /// What a yes of [`Visibility`] says: the message may be read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Seen;
@@ -37,6 +61,16 @@ impl<P> Visibility<P> {
     #[must_use]
     pub fn of(stays: Vec<Member<P>>) -> Self {
         Self { stays }
+    }
+}
+
+impl<P: Send + Sync> Visibility<P> {
+    /// The same decision for a message sent at `sent_millis` (milliseconds since the epoch, as the stores keep times); a time that is no
+    /// time is NOT seen (fail closed).
+    #[must_use]
+    pub fn sees_at_millis(&self, sent_millis: i64) -> bool {
+        DateTime::<Utc>::from_timestamp_millis(sent_millis)
+            .is_some_and(|sent| matches!(self.decide(&sent), Ruling::Yes(_)))
     }
 }
 
