@@ -53,6 +53,28 @@ pub(super) async fn open_stays(unit: &HostUnit, conversation: &str) -> Result<Ve
         .collect())
 }
 
+/// Whether `person` has EVER had a stay in the conversation, open or closed. The host's sight rule gives a stay with `sharedHistory`
+/// everything up to its end (`at >= joinedAt OR sharedHistory`), while the module's own rule (`Visibility`) gives history only before the
+/// FIRST join; so a shared stay is allowed only as the first one, never after a gap.
+pub(super) async fn has_stayed(
+    unit: &HostUnit,
+    conversation: &str,
+    person: &str,
+) -> Result<bool, Refusal> {
+    let kind = KindName::parse(MEMBERSHIP)
+        .map_err(|_| refuse("internal", 500, "Membership is no kind name"))?;
+    // the trash counts too (fail closed): a stay that was put in the trash is still a stay the person had
+    let stays = unit
+        .referencing(&kind, "conversation", conversation, Trashed::With)
+        .await?;
+    Ok(stays.iter().any(|stay| {
+        stay.stored
+            .fields
+            .get("person")
+            .is_some_and(|v| v.iter().any(|p| p == person))
+    }))
+}
+
 /// The values of a stay that a RACE closes (a duplicate that lost, or the own stay of an add that stepped back): it ends now and it
 /// never shows history, so the sight rule (`sent >= joinedAt OR sharedHistory`, `sent < leftAt`) cannot leak what came before.
 pub(super) fn race_close(now: &str) -> Fields {

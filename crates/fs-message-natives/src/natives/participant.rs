@@ -12,7 +12,7 @@ use fs_record_words::{Fields, RecordUnit as _, Write, WriteKind};
 
 use super::conversation_create::{MAX_PARTICIPANTS, person_reference};
 use super::member::{caller_person, is_member};
-use super::stays::{any_narrower, open_stays, race_close, settle, starter};
+use super::stays::{any_narrower, has_stayed, open_stays, race_close, settle, starter};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, refuse, time_text, unknown};
@@ -105,6 +105,13 @@ impl Handler<HostUnit> for AddParticipant {
             let joined = time_text(sent.at())?;
             stay.insert("joinedAt".into(), vec![joined.clone()]);
             if given.one("shareHistory").map(flag).transpose()? == Some(true) {
+                // shared history is the right of a FIRST stay only: after a gap the host's sight rule would show the gap and what the
+                // person never had a right to (the rule of `Visibility` gives history before the first join only)
+                if has_stayed(unit, conversation, person).await? {
+                    return Err(bad(
+                        "`shareHistory` is only for the first stay of a person in a conversation",
+                    ));
+                }
                 stay.insert("sharedHistory".into(), vec!["true".into()]);
             }
             unit.scoped(&self.kinds.memberships)

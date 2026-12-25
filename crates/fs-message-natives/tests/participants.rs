@@ -1,5 +1,7 @@
 //! Who is in a conversation: adding, removing and leaving, on a real host.
 
+#![allow(clippy::result_large_err)]
+
 mod common;
 
 use common::{World, person, world};
