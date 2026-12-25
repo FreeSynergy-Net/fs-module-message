@@ -175,13 +175,23 @@ impl Handler<HostUnit> for RemoveParticipant {
             if stays.is_empty() {
                 return Err(bad("that person is not in the conversation"));
             }
-            // EVERY open stay of the person is closed, so no stay is left that still shows them what is written next
+            // EVERY open stay of the person is closed, so no stay is left that still shows them what is written next. Unsettled race
+            // duplicates (all but the one with the smallest id, the survivor of `settle`) are closed as a RACE closes them, so a shared
+            // duplicate keeps no history up to its end.
             let now = time_text(sent.at())?;
+            let mut stays = stays;
+            stays.sort_by(|a, b| a.id.cmp(&b.id));
             let closes: Vec<Write> = stays
                 .iter()
-                .map(|stay| {
-                    let mut closed = Fields::new();
-                    closed.insert("leftAt".into(), vec![now.clone()]);
+                .enumerate()
+                .map(|(index, stay)| {
+                    let closed = if index == 0 {
+                        let mut plain = Fields::new();
+                        plain.insert("leftAt".into(), vec![now.clone()]);
+                        plain
+                    } else {
+                        race_close(&now)
+                    };
                     Write::on(&stay.id, &stay.revision, WriteKind::Update(closed))
                 })
                 .collect();

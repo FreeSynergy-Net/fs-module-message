@@ -3,7 +3,7 @@
 mod common;
 
 use common::{World, person, world};
-use fs_kernel_types::BasicValue as _;
+use fs_kernel_types::{BasicValue as _, CheckedName as _};
 use fs_objects::ObjectId;
 
 fn other() -> String {
@@ -108,11 +108,19 @@ fn owner_text(w: &World) -> String {
 
 /// Two stays of one person that are both open (what two adds at once could leave): seeded straight into the store.
 fn seed_second_open_stay(w: &World, conversation: &str, person: &str) {
+    seed_open_stay(w, conversation, person, None);
+}
+
+/// The same, with `sharedHistory` set, so a shared duplicate can be told from a plain one.
+fn seed_open_stay(w: &World, conversation: &str, person: &str, shared: Option<&str>) {
     use fs_record_words::{Fields, RecordUnit as _, Write};
     let mut stay = Fields::new();
     stay.insert("conversation".into(), vec![conversation.to_owned()]);
     stay.insert("person".into(), vec![person.to_owned()]);
     stay.insert("joinedAt".into(), vec!["2026-12-25T10:00:00Z".to_owned()]);
+    if let Some(flag) = shared {
+        stay.insert("sharedHistory".into(), vec![flag.to_owned()]);
+    }
     common::rt()
         .block_on(
             w.unit
@@ -150,6 +158,51 @@ fn removing_a_person_closes_every_open_stay_of_theirs() {
             .all(|(p, open)| *p != friend || !open),
         "no open stay of the removed person is left"
     );
+}
+
+#[test]
+fn removing_a_person_with_a_shared_duplicate_leaves_no_history_on_the_duplicate() {
+    let w = world();
+    let friend = other();
+    let c = w
+        .run("conversation.create", "Conversation", &[("with", &friend)])
+        .unwrap()
+        .record;
+    seed_open_stay(&w, &c, &friend, Some("true"));
+    w.run(
+        "conversation.remove-participant",
+        "Conversation",
+        &[("id", &c), ("person", &friend)],
+    )
+    .unwrap();
+    let all = common::rt()
+        .block_on(w.unit.referencing(
+            &fs_kernel_interfaces::object::KindName::parse("Membership").unwrap(),
+            "conversation",
+            &c,
+            fs_object_host::Trashed::Without,
+        ))
+        .unwrap();
+    let mut mine: Vec<_> = all
+        .iter()
+        .filter(|s| s.stored.fields.get("person").unwrap()[0] == friend)
+        .collect();
+    mine.sort_by(|a, b| a.stored.id.cmp(&b.stored.id));
+    assert_eq!(mine.len(), 2);
+    for (index, stay) in mine.iter().enumerate() {
+        let shared = stay
+            .stored
+            .fields
+            .get("sharedHistory")
+            .and_then(|v| v.first());
+        if index > 0 {
+            assert_eq!(
+                shared.map(String::as_str),
+                Some("false"),
+                "a duplicate closed by a remove shows no history"
+            );
+        }
+    }
 }
 
 #[test]
