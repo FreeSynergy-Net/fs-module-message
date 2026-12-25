@@ -12,7 +12,7 @@ use fs_record_words::{Fields, RecordUnit as _, Write, WriteKind};
 
 use super::conversation_create::{MAX_PARTICIPANTS, person_reference};
 use super::member::{caller_person, is_member};
-use super::stays::{open_stays, settle};
+use super::stays::{open_stays, settle, starter};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, refuse, time_text, unknown};
@@ -87,7 +87,7 @@ impl Handler<HostUnit> for AddParticipant {
                 return Err(not_a_participant(conversation));
             }
             let stays = open_stays(unit, conversation).await?;
-            if stays.iter().any(|(_, _, p)| p == person) {
+            if stays.iter().any(|s| s.person == person) {
                 return Err(bad("that person is already in the conversation"));
             }
             if stays.len() >= MAX_PARTICIPANTS {
@@ -109,6 +109,25 @@ impl Handler<HostUnit> for AddParticipant {
             // two adds at once may both have passed the check above: every extra open stay of this person is closed, the one with the
             // smallest record id stays, so both racers agree on the survivor
             let survivor = settle(unit, &self.kinds, conversation, person, &joined).await?;
+            // two adds of DIFFERENT persons at once may both have passed the cap: the count is checked again after the write, and an
+            // add that finds the conversation over the cap closes its own stay (both racers may step back: nobody is over the cap)
+            let after = open_stays(unit, conversation).await?;
+            if after.len() > MAX_PARTICIPANTS {
+                if let Some(mine) = after.iter().find(|s| s.id == survivor) {
+                    let mut closed = Fields::new();
+                    closed.insert("leftAt".into(), vec![joined.clone()]);
+                    unit.scoped(&self.kinds.memberships)
+                        .write(vec![Write::on(
+                            &mine.id,
+                            &mine.revision,
+                            WriteKind::Update(closed),
+                        )])
+                        .await?;
+                }
+                return Err(bad(format!(
+                    "at most {MAX_PARTICIPANTS} participants in one conversation"
+                )));
+            }
             let mut done = Applied::default();
             done.record = survivor;
             "participant-added".clone_into(&mut done.text);
@@ -131,8 +150,10 @@ impl Handler<HostUnit> for RemoveParticipant {
             if !is_member(unit, &self.kinds.memberships, conversation, &me).await? {
                 return Err(not_a_participant(conversation));
             }
+            let stays = open_stays(unit, conversation).await?;
             if person != me {
-                // only the person who started the conversation removes somebody else
+                // only the starter removes somebody else: the person who started the conversation while they are in it, else the
+                // participant who joined first
                 let started = unit
                     .scoped(&self.kinds.conversations)
                     .get(conversation)
@@ -144,19 +165,15 @@ impl Handler<HostUnit> for RemoveParticipant {
                     .get("createdBy")
                     .and_then(|v| v.first())
                     .map_or("", String::as_str);
-                if creator != me {
+                if starter(&stays, creator) != Some(me.as_str()) {
                     return Err(refuse(
                         "forbidden",
                         403,
-                        "only the person who started the conversation removes somebody else",
+                        "only the person who started the conversation (or, when they have left, the one who joined first) removes somebody else",
                     ));
                 }
             }
-            let stays: Vec<(String, String, String)> = open_stays(unit, conversation)
-                .await?
-                .into_iter()
-                .filter(|(_, _, p)| p == person)
-                .collect();
+            let stays: Vec<_> = stays.into_iter().filter(|s| s.person == person).collect();
             if stays.is_empty() {
                 return Err(bad("that person is not in the conversation"));
             }
@@ -164,14 +181,14 @@ impl Handler<HostUnit> for RemoveParticipant {
             let now = time_text(sent.at())?;
             let closes: Vec<Write> = stays
                 .iter()
-                .map(|(id, revision, _)| {
+                .map(|stay| {
                     let mut closed = Fields::new();
                     closed.insert("leftAt".into(), vec![now.clone()]);
-                    Write::on(id, revision, WriteKind::Update(closed))
+                    Write::on(&stay.id, &stay.revision, WriteKind::Update(closed))
                 })
                 .collect();
             unit.scoped(&self.kinds.memberships).write(closes).await?;
-            let id = stays[0].0.clone();
+            let id = stays[0].id.clone();
             let mut done = Applied::default();
             done.record = id;
             "participant-removed".clone_into(&mut done.text);
