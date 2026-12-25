@@ -241,3 +241,20 @@ required = true
 order = 1
 label = "message.param.id"
 hint = "message.hint.id"
+
+[[commands]]
+capability = "message.mark-unread"
+object = "Message"
+activity = "Read"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.mark-unread"
+help = { "topic" = "message-mark-unread", "text" = "message.help.mark-unread" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"

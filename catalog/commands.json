@@ -185,6 +185,28 @@
           "type": "reference"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Read",
+      "call": "FormSource.invoke",
+      "capability": "message.mark-unread",
+      "help": {
+        "text": "message.help.mark-unread",
+        "topic": "message-mark-unread"
+      },
+      "label": "message.cmd.mark-unread",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ]
     }
   ],
   "contract": "message",
