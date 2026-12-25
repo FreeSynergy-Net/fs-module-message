@@ -10,9 +10,11 @@ use fs_object_host::HostUnit;
 use fs_record_words::{Fields, RecordUnit as _, Write};
 
 use super::member::{caller_person, is_member};
+use super::stays::open_stays;
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, time_text, unknown};
+use crate::guard::Guard;
 use crate::limits::{Budget, rate_exceeded};
 
 const KEY: &str = "message.send";
@@ -23,13 +25,19 @@ pub const MAX_BODY: usize = 20_000;
 pub struct MessageSend {
     kinds: Kinds,
     budget: Budget,
+    guard: Guard,
 }
 
 impl MessageSend {
-    /// The word over the kinds of the sheet, counting every message against `budget` (the budget `message.send-many` shares).
+    /// The word over the kinds of the sheet, counting every message against `budget` (the budget `message.send-many` shares); a send into
+    /// a talk between two people asks `guard` first, so a block that came after the talk began still stops it.
     #[must_use]
-    pub fn over(kinds: Kinds, budget: Budget) -> Self {
-        Self { kinds, budget }
+    pub fn over(kinds: Kinds, budget: Budget, guard: Guard) -> Self {
+        Self {
+            kinds,
+            budget,
+            guard,
+        }
     }
 }
 
@@ -100,6 +108,16 @@ impl Handler<HostUnit> for MessageSend {
                 {
                     return Err(bad("`inReplyTo` is a message of another conversation"));
                 }
+            }
+            // a talk between two people: the other person may have blocked the caller (or the caller them) since it began
+            let stays = open_stays(unit, conversation).await?;
+            if stays.len() == 2 {
+                let others: Vec<String> = stays
+                    .into_iter()
+                    .map(|s| s.person)
+                    .filter(|p| *p != me)
+                    .collect();
+                self.guard.allow_all(&me, &others).await?;
             }
             if !self.budget.take(&me, sent.at().millis(), 1) {
                 return Err(rate_exceeded());

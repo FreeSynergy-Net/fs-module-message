@@ -49,6 +49,10 @@ impl Refusal {
     pub const TOO_MANY_RECIPIENTS: Self = Self {
         code: "message.too-many-recipients",
     };
+    /// The caller blocked this person: said plainly, because it is the caller's own data and leaks nothing.
+    pub const YOU_BLOCKED: Self = Self {
+        code: "message.you-blocked-this-person",
+    };
     /// This recipient cannot be reached safely or may not be written to by the caller (the reason of `message.send`).
     pub const NOT_REACHABLE: Self = Self {
         code: "message.recipient-not-reachable",

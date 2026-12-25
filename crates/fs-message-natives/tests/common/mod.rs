@@ -18,7 +18,9 @@ use fs_kernel_interfaces::module::{
 use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
 use fs_kernel_rights::RightsCatalog;
 use fs_kernel_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
-use fs_message_natives::{ConversationList, Kinds, Limits, Thread, handlers};
+use fs_message_natives::{
+    Answer, ConversationList, Guard, Kinds, Limits, PairGuard, Thread, handlers,
+};
 use fs_object_host::{
     HostRights, HostUnit, JsonSheet, Natives, ObjectHost, SheetSource as _, facts_of, shipped_words,
 };
@@ -45,7 +47,39 @@ pub fn rt() -> tokio::runtime::Runtime {
         .unwrap()
 }
 
+/// A guard of the pairs that allows everybody except the persons named: the ones who blocked the caller and the ones the caller blocked.
+#[derive(Default)]
+pub struct FakeGuard {
+    pub blocked_you: std::sync::Mutex<Vec<String>>,
+    pub you_blocked: std::sync::Mutex<Vec<String>>,
+    pub asked: std::sync::Mutex<Vec<usize>>,
+}
+
+#[async_trait::async_trait]
+impl PairGuard for FakeGuard {
+    async fn check(&self, _caller: &str, others: &[String]) -> Vec<Answer> {
+        self.asked.lock().unwrap().push(others.len());
+        let (theirs, mine) = (
+            self.blocked_you.lock().unwrap().clone(),
+            self.you_blocked.lock().unwrap().clone(),
+        );
+        others
+            .iter()
+            .map(|p| {
+                if mine.contains(p) {
+                    Answer::YouBlocked
+                } else if theirs.contains(p) {
+                    Answer::BlockedYou
+                } else {
+                    Answer::Allowed
+                }
+            })
+            .collect()
+    }
+}
+
 pub struct World {
+    pub guard: Arc<FakeGuard>,
     pub unit: HostUnit,
     pub host: ObjectHost,
     pub owner: PersonRef,
@@ -60,6 +94,14 @@ pub fn world() -> World {
 
 /// The same world with the limits of the module given (the data of `data/limits.toml` is the default).
 pub fn world_with(limits: &Limits) -> World {
+    world_guarded(limits, Some(Arc::new(FakeGuard::default())))
+}
+
+/// The same world with the guard of the pairs given (`None`: no guard attached, the words that need one refuse).
+pub fn world_guarded(limits: &Limits, fake: Option<Arc<FakeGuard>>) -> World {
+    let guard = fake
+        .clone()
+        .map_or_else(Guard::none, |g| Guard::attached(g));
     let store = Arc::new(rt().block_on(TursoStore::open_in_memory()).unwrap());
     let me_id = ObjectId::new();
     let owner = person(me_id);
@@ -88,7 +130,7 @@ pub fn world_with(limits: &Limits) -> World {
         ));
     }
     let declared = Declaration::of(facts).expect("a declaration");
-    let natives = Natives::of(handlers(&kinds, limits), sheet.declared_params())
+    let natives = Natives::of(handlers(&kinds, limits, &guard), sheet.declared_params())
         .with_projections(sheet.projections(&hosted).expect("the projections"))
         .with_pages(vec![Box::new(ConversationList), Box::new(Thread)]);
     let host = ObjectHost::start_with(
@@ -104,6 +146,7 @@ pub fn world_with(limits: &Limits) -> World {
     .expect("the host starts");
     let unit = Parts::unit(&host, &context(&owner, Actor::Person));
     World {
+        guard: fake.unwrap_or_default(),
         unit,
         host,
         owner,

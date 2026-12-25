@@ -13,6 +13,7 @@ use super::member::caller_person;
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, time_text};
+use crate::guard::Guard;
 
 const KEY: &str = "conversation.create";
 /// The most participants one conversation is made with in slice 1.
@@ -21,13 +22,14 @@ pub const MAX_PARTICIPANTS: usize = 50;
 /// `conversation.create {with..., title?}`.
 pub struct ConversationCreate {
     kinds: Kinds,
+    guard: Guard,
 }
 
 impl ConversationCreate {
-    /// The word over the kinds of the sheet.
+    /// The word over the kinds of the sheet; `guard` says whether the caller may start a talk with each person.
     #[must_use]
-    pub fn over(kinds: Kinds) -> Self {
-        Self { kinds }
+    pub fn over(kinds: Kinds, guard: Guard) -> Self {
+        Self { kinds, guard }
     }
 }
 
@@ -65,6 +67,8 @@ impl Handler<HostUnit> for ConversationCreate {
                     "at most {MAX_PARTICIPANTS} participants in one conversation"
                 )));
             }
+            // nobody who blocks the caller, nobody the caller blocked, is written into a new conversation (one call; fail closed)
+            self.guard.allow_all(&me, &people[1..]).await?;
             let id = make_conversation(
                 unit,
                 &self.kinds,
@@ -73,7 +77,8 @@ impl Handler<HostUnit> for ConversationCreate {
                 given.one("title"),
                 &time_text(sent.at())?,
             )
-            .await?;
+            .await
+            .map_err(|failed| failed.refusal)?;
             let mut done = Applied::default();
             done.record = id;
             "conversation-created".clone_into(&mut done.text);

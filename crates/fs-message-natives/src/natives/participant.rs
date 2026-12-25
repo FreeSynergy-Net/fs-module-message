@@ -16,6 +16,7 @@ use super::stays::{any_narrower, open_stays, race_close, settle, starter};
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, not_a_participant, refuse, time_text, unknown};
+use crate::guard::Guard;
 
 const ADD: &str = "conversation.add-participant";
 const REMOVE: &str = "conversation.remove-participant";
@@ -23,6 +24,7 @@ const REMOVE: &str = "conversation.remove-participant";
 /// `conversation.add-participant {id, person, shareHistory?}`.
 pub struct AddParticipant {
     kinds: Kinds,
+    guard: Guard,
 }
 
 /// `conversation.remove-participant {id, person}`.
@@ -31,10 +33,10 @@ pub struct RemoveParticipant {
 }
 
 impl AddParticipant {
-    /// The word over the kinds of the sheet.
+    /// The word over the kinds of the sheet; the added person is asked of `guard` (nobody who blocks the caller, nobody the caller blocked).
     #[must_use]
-    pub fn over(kinds: Kinds) -> Self {
-        Self { kinds }
+    pub fn over(kinds: Kinds, guard: Guard) -> Self {
+        Self { kinds, guard }
     }
 }
 
@@ -95,6 +97,8 @@ impl Handler<HostUnit> for AddParticipant {
                     "at most {MAX_PARTICIPANTS} participants in one conversation"
                 )));
             }
+            // a note to oneself plus an add is a new talk of two: the guard answers for every add, not only when two remain (fail closed)
+            self.guard.allow_all(&me, &[person.to_owned()]).await?;
             let mut stay = Fields::new();
             stay.insert("conversation".into(), vec![conversation.to_owned()]);
             stay.insert("person".into(), vec![person.to_owned()]);

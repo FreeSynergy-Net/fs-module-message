@@ -12,7 +12,7 @@ use fs_record_words::Fields;
 #[derive(Default)]
 struct Fake {
     refuse_stays: bool,
-    refuse_trash_is_silent: bool,
+    refuse_trash: bool,
     made: RefCell<Vec<String>>,
     trashed: RefCell<Vec<String>>,
 }
@@ -33,10 +33,12 @@ impl ConversationStore for Fake {
         }
     }
 
-    async fn trash_conversation(&self, id: &str) {
-        if !self.refuse_trash_is_silent {
-            self.trashed.borrow_mut().push(id.to_owned());
+    async fn trash_conversation(&self, id: &str) -> Result<(), Refusal> {
+        if self.refuse_trash {
+            return Err(Refusal::from_wire("forbidden", 403, "no trash", None));
         }
+        self.trashed.borrow_mut().push(id.to_owned());
+        Ok(())
     }
 }
 
@@ -58,8 +60,8 @@ fn a_refused_memberships_write_puts_the_made_conversation_into_the_trash_again()
     };
     let answer = rt().block_on(make_through(&store, "ann", people(), None, "now"));
     assert!(
-        answer.is_err(),
-        "the answer is the refusal of the memberships"
+        answer.as_ref().is_err_and(|f| f.leftover.is_none()),
+        "the answer is the refusal of the memberships and nothing is left over"
     );
     assert_eq!(*store.made.borrow(), ["c1"]);
     assert_eq!(*store.trashed.borrow(), ["c1"]);
@@ -69,12 +71,15 @@ fn a_refused_memberships_write_puts_the_made_conversation_into_the_trash_again()
 fn when_even_the_trash_is_refused_the_answer_is_still_the_refusal_of_the_memberships() {
     let store = Fake {
         refuse_stays: true,
-        refuse_trash_is_silent: true,
+        refuse_trash: true,
         ..Fake::default()
     };
-    let answer = rt().block_on(make_through(&store, "ann", people(), None, "now"));
-    assert!(answer.is_err());
+    let failed = rt()
+        .block_on(make_through(&store, "ann", people(), None, "now"))
+        .unwrap_err();
     assert_eq!(store.trashed.borrow().len(), 0, "nothing is retried");
+    let left = failed.leftover.expect("the leftover is named, never lost");
+    assert_eq!(left.conversation, "c1");
 }
 
 #[test]

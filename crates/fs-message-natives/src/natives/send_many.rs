@@ -7,31 +7,24 @@
 //! BEFORE the first write for that recipient (N1), so a refused recipient makes no conversation.
 //! Limits (data, `data/limits.toml`): the recipients, the bytes of the list and of the body, and the send budget of the caller; when the
 //! budget cannot carry the whole list nothing is sent and the whole command is refused.
-//! LIMIT, named: a new 1:1 is made WITHOUT a block or circle check (a card: that check is a guard on the creation of a pair, so
-//! `conversation.create` gets it too; a condition of the first tag of this word). The real cause of a refused recipient is kept in memory
+//! The guard of the pairs answers for the whole list before the first write (one call; no guard attached: the whole command is refused). LIMIT,
+//! named: the block check is in, only the circle check is missing (it comes through the same port). The real cause of a refused recipient is kept in memory
 //! in `HostDelivery::causes` and written nowhere (no stderr, no tracing) until the object host has an owner log port (a card).
 
-use std::collections::HashMap;
-
-use fs_kernel_decision::{Decide as _, Ruling, Why as _};
+use fs_kernel_decision::Why as _;
 use fs_kernel_interfaces::module::{Applied, Refusal};
-use fs_kernel_interfaces::object::{Handler, Keyed, KindName, Reply, Stamped};
-use fs_kernel_types::CheckedName as _;
-use fs_message_rules::{
-    Delivery, Existing, Item, Recipient, Recipients, Refusal as Rule, ReusePair, send_many,
-};
-use fs_object_host::{HostUnit, Trashed};
-use fs_record_words::RecordUnit as _;
+use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
+use fs_message_rules::{Item, Recipients, Refusal as Rule, send_many};
+use fs_object_host::HostUnit;
 
 use super::conversation_create::person_reference;
-use super::made::make_conversation;
 use super::member::caller_person;
-use super::message_send::{MAX_BODY, write_message};
-use super::stays::open_stays;
+use super::message_send::MAX_BODY;
+use super::pair_delivery::HostDelivery;
 use crate::Kinds;
 use crate::args::{Given, set_level};
 use crate::errors::{bad, refuse, time_text};
-use crate::kinds::MEMBERSHIP;
+use crate::guard::Guard;
 use crate::limits::{Budget, Limits, rate_exceeded};
 
 const KEY: &str = "message.send-many";
@@ -41,16 +34,19 @@ pub struct SendMany {
     kinds: Kinds,
     limits: Limits,
     budget: Budget,
+    guard: Guard,
 }
 
 impl SendMany {
-    /// The word over the kinds of the sheet, with the limits of the module and the send budget it shares with `message.send`.
+    /// The word over the kinds of the sheet, with the limits of the module, the send budget it shares with `message.send` and the guard
+    /// of the pairs (none attached: the whole command is refused, nothing is written).
     #[must_use]
-    pub fn over(kinds: Kinds, limits: Limits, budget: Budget) -> Self {
+    pub fn over(kinds: Kinds, limits: Limits, budget: Budget, guard: Guard) -> Self {
         Self {
             kinds,
             limits,
             budget,
+            guard,
         }
     }
 }
@@ -58,139 +54,6 @@ impl SendMany {
 impl Keyed for SendMany {
     fn key(&self) -> &str {
         KEY
-    }
-}
-
-/// The step that differs: bring `body` to one recipient through the unit, as the caller.
-struct HostDelivery<'a> {
-    unit: &'a HostUnit,
-    kinds: &'a Kinds,
-    me: &'a str,
-    now: &'a str,
-    /// The real cause of every refused recipient, in memory only (the answer of the command stays uniform).
-    causes: Vec<(String, Refusal)>,
-    /// The caller's open 1:1 conversations by the other person, read once at the first recipient that needs it.
-    pairs: Option<HashMap<String, String>>,
-}
-
-impl HostDelivery<'_> {
-    /// The open untitled 1:1 conversations of the caller, by the other person (read only, ONCE per command): every conversation of the
-    /// caller's open stays is read once, and the rule `ReusePair` decides whether it is the pair of the caller and that person. A
-    /// conversation counts only when BOTH open stays exist (the rule reads the persons who are in now), so a half-written pair is never
-    /// reused. When two conversations of one pair exist, the smaller id is the one that is used, so every command picks the same.
-    async fn load_pairs(&self) -> Result<HashMap<String, String>, Refusal> {
-        let kind = KindName::parse(MEMBERSHIP)
-            .map_err(|_| refuse("internal", 500, "Membership is no kind name"))?;
-        let mine = self
-            .unit
-            .referencing(&kind, "person", self.me, Trashed::Without)
-            .await?;
-        let mut pairs: HashMap<String, String> = HashMap::new();
-        for stay in mine.iter().filter(|s| {
-            s.stored
-                .fields
-                .get("leftAt")
-                .is_none_or(|v| v.iter().all(String::is_empty))
-        }) {
-            let Some(conversation) = stay
-                .stored
-                .fields
-                .get("conversation")
-                .and_then(|v| v.first())
-            else {
-                continue;
-            };
-            let Some(record) = self
-                .unit
-                .scoped(&self.kinds.conversations)
-                .get(conversation)
-                .await?
-                .filter(|c| !c.trashed)
-            else {
-                continue;
-            };
-            let title = record
-                .fields
-                .get("title")
-                .and_then(|v| v.first())
-                .filter(|t| !t.is_empty())
-                .cloned();
-            let now_in: Vec<String> = open_stays(self.unit, conversation)
-                .await?
-                .into_iter()
-                .map(|s| s.person)
-                .collect();
-            let Some(other) = now_in.iter().find(|p| p.as_str() != self.me).cloned() else {
-                continue;
-            };
-            let rule = ReusePair::of(self.me.to_owned(), other.clone());
-            if matches!(rule.decide(&Existing { title, now_in }), Ruling::Yes(_)) {
-                let slot = pairs.entry(other).or_insert_with(|| conversation.clone());
-                if conversation < slot {
-                    slot.clone_from(conversation);
-                }
-            }
-        }
-        Ok(pairs)
-    }
-
-    /// One delivery with its real cause; the caller of this turns any refusal into the one reason of the answer.
-    async fn deliver_to(&mut self, to: &Recipient, body: &str) -> Result<(), Refusal> {
-        // every check that can refuse comes before the first write (N1)
-        let other = to.reference();
-        if !person_reference(other) {
-            return Err(bad(format!("{other:?} is no person reference")));
-        }
-        if other == self.me {
-            return Err(bad(
-                "a message to oneself is no 1:1 (a conversation with oneself is made by conversation.create)",
-            ));
-        }
-        if self.pairs.is_none() {
-            self.pairs = Some(self.load_pairs().await?);
-        }
-        let known = self.pairs.as_ref().and_then(|p| p.get(other)).cloned();
-        let conversation = if let Some(found) = known {
-            found
-        } else {
-            let made = make_conversation(
-                self.unit,
-                self.kinds,
-                self.me,
-                vec![self.me.to_owned(), other.to_owned()],
-                None,
-                self.now,
-            )
-            .await?;
-            // the pair is known from now on: a second line of the same person is never written twice
-            if let Some(pairs) = self.pairs.as_mut() {
-                pairs.insert(other.to_owned(), made.clone());
-            }
-            made
-        };
-        write_message(
-            self.unit,
-            self.kinds,
-            &conversation,
-            self.me,
-            body,
-            None,
-            self.now,
-        )
-        .await?;
-        Ok(())
-    }
-}
-
-impl Delivery for HostDelivery<'_> {
-    async fn deliver(&mut self, to: &Recipient, body: &str) -> Result<(), Rule> {
-        match self.deliver_to(to, body).await {
-            Ok(()) => Ok(()),
-            Err(cause) => {
-                self.causes.push((to.as_link(), cause));
-                Err(Rule::NOT_REACHABLE)
-            }
-        }
     }
 }
 
@@ -240,6 +103,21 @@ impl Handler<HostUnit> for SendMany {
             if !self.budget.take(&me, now_millis, links) {
                 return Err(rate_exceeded());
             }
+            // ONE call to the guard for every person of the list (fail closed: no guard, no command); a person who is no person reference
+            // or is the caller is refused by the delivery itself and is not asked about
+            let mut asked: Vec<String> = recipients
+                .items()
+                .iter()
+                .filter_map(|i| match i {
+                    Item::Link(r) if person_reference(r.reference()) && r.reference() != me => {
+                        Some(r.reference().to_owned())
+                    }
+                    _ => None,
+                })
+                .collect();
+            asked.sort();
+            asked.dedup();
+            let answers = self.guard.answers(&me, &asked).await?;
             let now = time_text(sent.at())?;
             let mut delivery = HostDelivery {
                 unit,
@@ -248,6 +126,8 @@ impl Handler<HostUnit> for SendMany {
                 now: &now,
                 causes: Vec::new(),
                 pairs: None,
+                answers,
+                leftovers: Vec::new(),
             };
             let rows = send_many(&mut delivery, &recipients, body)
                 .await

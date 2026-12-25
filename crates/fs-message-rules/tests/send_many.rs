@@ -205,3 +205,19 @@ fn a_bad_line_is_echoed_at_a_bounded_length() {
     };
     assert_eq!(echo.chars().count(), 200);
 }
+
+#[tokio::test]
+async fn the_callers_own_block_is_said_plainly_and_any_other_reason_stays_the_uniform_one() {
+    let mut d = Fake {
+        refuse: vec![(A, Refusal::YOU_BLOCKED), (B, Refusal::NOT_SEEN)],
+        ..Fake::default()
+    };
+    let rows = send_many(&mut d, &list(&[A, B, C]), "x").await.unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].reason, Refusal::YOU_BLOCKED);
+    assert_eq!(
+        rows[1].reason,
+        Refusal::NOT_REACHABLE,
+        "a reason that is not safe to show is the uniform one"
+    );
+}

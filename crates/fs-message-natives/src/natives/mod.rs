@@ -6,13 +6,15 @@ mod made;
 mod mark_read;
 mod member;
 mod message_send;
+mod pair_delivery;
 mod participant;
 mod send_many;
 mod stays;
 mod words;
 
 pub use conversation_create::ConversationCreate;
-pub use made::{ConversationStore, HostStore, make_conversation, make_through};
+#[cfg(feature = "test-kit")]
+pub use made::{ConversationStore, Failed, Leftover, make_through};
 pub use mark_read::MarkRead;
 pub use message_send::MessageSend;
 pub use participant::{AddParticipant, RemoveParticipant};

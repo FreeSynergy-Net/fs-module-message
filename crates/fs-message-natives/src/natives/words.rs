@@ -9,6 +9,7 @@ use super::{
     AddParticipant, ConversationCreate, MarkRead, MessageSend, RemoveParticipant, SendMany,
 };
 use crate::Kinds;
+use crate::guard::Guard;
 use crate::limits::{Budget, Limits};
 
 /// The six words as `commands.toml` says them: key, object, activity. The host declares each next to the words of its kinds.
@@ -22,16 +23,25 @@ pub const WORDS: [(&str, &str, &str); 6] = [
 ];
 
 /// The handlers of the natives over `kinds` and the `limits` of the module, to hand to `Natives::of`. The words that send share ONE
-/// send budget (counted in memory), so a loop of `message.send` and `message.send-many` spends the same allowance.
+/// send budget (counted in memory) and ask the same `guard` of the pairs (none attached: every new pair and every send into a talk of two is refused), so a loop of `message.send` and `message.send-many` spends the same allowance.
 #[must_use]
-pub fn handlers(kinds: &Kinds, limits: &Limits) -> Vec<Box<dyn Handler<HostUnit>>> {
+pub fn handlers(kinds: &Kinds, limits: &Limits, guard: &Guard) -> Vec<Box<dyn Handler<HostUnit>>> {
     let budget = Budget::of(limits);
     vec![
-        Box::new(ConversationCreate::over(kinds.clone())),
-        Box::new(MessageSend::over(kinds.clone(), budget.clone())),
-        Box::new(SendMany::over(kinds.clone(), *limits, budget)),
+        Box::new(ConversationCreate::over(kinds.clone(), guard.clone())),
+        Box::new(MessageSend::over(
+            kinds.clone(),
+            budget.clone(),
+            guard.clone(),
+        )),
+        Box::new(SendMany::over(
+            kinds.clone(),
+            *limits,
+            budget,
+            guard.clone(),
+        )),
         Box::new(MarkRead::over(kinds.clone())),
-        Box::new(AddParticipant::over(kinds.clone())),
+        Box::new(AddParticipant::over(kinds.clone(), guard.clone())),
         Box::new(RemoveParticipant::over(kinds.clone())),
     ]
 }

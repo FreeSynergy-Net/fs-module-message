@@ -5,9 +5,9 @@
 //! with the SAME checks as `message.send`; this file holds only the order of work, the one-person-once rule and the answer). The caller of the
 //! command is the sender; there is no system sender. RIGHTS: the command asks no right of its own beyond `message.send`. What the native checks
 //! for a recipient is only what `message.send` checks (the caller is a person, the write is allowed by the host) plus the shape of the link: it
-//! makes a NEW 1:1 with persons the caller may never have had contact with, WITHOUT a block or circle check (a card: that check is a guard
-//! on the creation of a pair, so `conversation.create` gets it too, and it is a condition of the first tag of the word). At most `max` lines
-//! (the limit is data of the module, never a constant of this crate); a refused recipient gets one uniform reason, so the answer does not leak
+//! makes a NEW 1:1 with persons the caller may never have had contact with, so the native asks the guard of the pairs for every person of the
+//! list first (the block check is in; only the circle check is missing, it comes through the same port). At most `max` lines
+//! (the limit is data of the module, never a constant of this crate); a refused recipient gets one uniform reason (except the caller's own block), so the answer does not leak
 //! whether a person exists. Deviation: none.
 
 use std::collections::HashSet;
@@ -165,12 +165,17 @@ pub async fn send_many<D: Delivery>(
                 reason: Refusal::BAD_LINK,
             }),
             Item::Link(r) => {
-                // One reason for every refusal of a recipient (unknown person, blocked, not in the circle, no way to reach): the answer must not
-                // tell the caller whether a person exists or why they are out of reach.
-                if delivery.deliver(r, body).await.is_err() {
+                // One reason for every refusal of a recipient (unknown person, blocked by them, not in the circle, no way to reach): the answer
+                // must not tell the caller whether a person exists or why they are out of reach. The one exception is the caller's OWN block
+                // (`YOU_BLOCKED`): it is the caller's own data and leaks nothing. Any other reason the delivery names becomes the uniform one.
+                if let Err(why) = delivery.deliver(r, body).await {
                     refused.push(Row {
                         recipient: r.as_link(),
-                        reason: Refusal::NOT_REACHABLE,
+                        reason: if why == Refusal::YOU_BLOCKED {
+                            Refusal::YOU_BLOCKED
+                        } else {
+                            Refusal::NOT_REACHABLE
+                        },
                     });
                 }
             }

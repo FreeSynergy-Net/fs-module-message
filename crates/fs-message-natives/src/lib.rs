@@ -13,15 +13,21 @@
 
 mod args;
 mod errors;
+mod guard;
 mod kinds;
 mod limits;
 mod natives;
 mod pages;
 
+pub use guard::{Answer, Guard, PairGuard};
 pub use kinds::{COMMANDS, Kinds};
 pub use limits::{Budget, Limits, SHIPPED as SHIPPED_LIMITS};
 pub use natives::{
-    AddParticipant, ConversationCreate, ConversationStore, HostStore, MarkRead, MessageSend,
-    RemoveParticipant, SendMany, WORDS, handlers, make_conversation, make_through,
+    AddParticipant, ConversationCreate, MarkRead, MessageSend, RemoveParticipant, SendMany, WORDS,
+    handlers,
 };
 pub use pages::{ConversationList, FORM_CONVERSATIONS, FORM_THREAD, Thread};
+
+/// The port under the making of a conversation and its fake-friendly entry, for the rows of the tests only (a consumer never needs them).
+#[cfg(feature = "test-kit")]
+pub use natives::{ConversationStore, Failed, Leftover, make_through};
