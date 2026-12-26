@@ -62,7 +62,7 @@ field = [
   { name = "context", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.message.context" },
   { name = "inReplyTo", basic = "reference", target = "Message", read_only = true, label = "message.message.in-reply-to" },
   { name = "author", basic = "reference", target = "Actor", read_only = true, label = "message.message.author" },
-  { name = "body", basic = "multilineText", required = true, label = "message.message.body" },
+  { name = "body", basic = "multilineText", required = true, read_only = true, label = "message.message.body" },
   { name = "bodyMediaType", basic = "choice", choices = ["plain", "markdown", "html"], label = "message.message.media-type" },
   { name = "sent", basic = "dateTime", read_only = true, label = "message.message.sent" },
   { name = "editedAt", basic = "dateTime", read_only = true, label = "message.message.edited-at" },

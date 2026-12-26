@@ -379,6 +379,7 @@
           "basic": "multilineText",
           "label": "message.message.body",
           "name": "body",
+          "read_only": true,
           "required": true
         },
         {

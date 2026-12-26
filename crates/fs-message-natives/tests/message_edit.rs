@@ -33,6 +33,11 @@ fn talk(w: &World) -> (String, String, fs_kernel_types::PersonRef) {
     (conversation, message, person(friend_id))
 }
 
+/// The whole refusal as text, with the id the caller put in taken out.
+fn shape(refusal: &fs_kernel_interfaces::module::Refusal, id: &str) -> String {
+    format!("{refusal:?}").replace(id, "<id>")
+}
+
 fn field(w: &World, message: &str, name: &str) -> Option<String> {
     let got = common::rt()
         .block_on(w.unit.scoped(&w.kind("messages")).get(message))
@@ -83,6 +88,12 @@ fn another_participant_gets_the_answer_of_an_unknown_id_and_nothing_changes() {
         .unwrap_err();
     assert_eq!(refused.status(), unknown.status());
     assert_eq!(refused.kind(), unknown.kind());
+    // the text is the same too, with the id the caller put in (nothing of the message, the author or the talk is in it)
+    assert_eq!(
+        shape(&refused, &message),
+        shape(&unknown, "no-such-message")
+    );
+
     assert_eq!(field(&w, &message, "body").as_deref(), Some("hello"));
     assert_eq!(field(&w, &message, "editedAt"), None);
 }
@@ -155,5 +166,10 @@ fn a_person_who_is_not_in_the_talk_gets_the_answer_of_an_unknown_id() {
         .unwrap_err();
     assert_eq!(refused.status(), unknown.status());
     assert_eq!(refused.kind(), unknown.kind());
+    // the text is the same too, with the id the caller put in (nothing of the message, the author or the talk is in it)
+    assert_eq!(
+        shape(&refused, &message),
+        shape(&unknown, "no-such-message")
+    );
     assert_eq!(field(&w, &message, "body").as_deref(), Some("hello"));
 }

@@ -72,6 +72,32 @@ fn the_words_are_the_natives_of_the_note() {
     );
 }
 
+/// The body of a message is written only by `message.send` and `message.edit` (the author rule lives in the native): the field is
+/// read-only for the generic words, and the kind serves no generic update, so the author rule cannot be bypassed.
+#[test]
+fn the_body_of_a_message_is_read_only_and_the_kind_serves_no_generic_update() {
+    let sheet = sheet();
+    let kinds = sheet["kinds"].as_array().expect("kinds");
+    let messages = kinds
+        .iter()
+        .find(|k| k["kind"].as_str() == Some("messages"))
+        .expect("the messages kind");
+    let body = messages["field"]
+        .as_array()
+        .expect("fields")
+        .iter()
+        .find(|f| f["name"].as_str() == Some("body"))
+        .expect("the body field");
+    assert_eq!(body["read_only"].as_bool(), Some(true));
+    let sets: Vec<&str> = messages["sets"]
+        .as_array()
+        .expect("sets")
+        .iter()
+        .map(|s| s["set"].as_str().expect("set"))
+        .collect();
+    assert_eq!(sets, ["records.trash"], "no generic update or create");
+}
+
 // ---- the forms and the sample set of the sheet ----
 
 fn sheet_file(name: &str) -> String {

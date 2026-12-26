@@ -47,6 +47,8 @@ impl Handler<HostUnit> for MessageEdit {
             let id = given
                 .one("id")
                 .ok_or_else(|| bad("`id`, the message, is needed"))?;
+            // ORDER: these checks look at the ARGUMENTS only. Anything that depends on the message (its author, its conversation, its
+            // trash state) comes AFTER the sight check below, so a refusal can never tell a caller about a message they may not see.
             let body = given.one("body").ok_or_else(|| bad("`body` is needed"))?;
             if body.trim().is_empty() {
                 return Err(bad("`body` is empty"));
