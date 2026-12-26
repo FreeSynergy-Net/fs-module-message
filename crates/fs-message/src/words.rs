@@ -1,54 +1,44 @@
-//! Words a person reads, apart from the code that decides (ADR 0057). Code never decides by comparing these.
+//! Ids of the sentences a person reads about encryption (ADR 0057). The sentences are not in the code: they are
+//! text objects in `texts/en.mf2` (the default) and `texts/de.mf2` (the German translation), keyed by these ids.
 //!
-//! Pattern: none, allowed by section 2 (constants). Code never decides by comparing these.
+//! Pattern: none, allowed by section 2 (constants). Code never decides by comparing text, only by these values.
 
 use crate::why_plain::{Remedy, WhyNot};
 
-/// Why a message is not encrypted, in a sentence.
+/// The id of the sentence that says why a message is not encrypted.
 #[must_use]
-pub fn why_not_text(why: WhyNot) -> &'static str {
+pub fn why_not_id(why: WhyNot) -> &'static str {
     match why {
-        WhyNot::NoKeyOfTheOtherSide => "Der Schlüssel der anderen Seite ist noch nicht bekannt.",
-        WhyNot::AccountCannot => "Dieses Konto kann nicht Ende-zu-Ende verschlüsseln.",
-        WhyNot::OnTheWireOnly => "Nur der Weg ist geschützt; die Server können mitlesen.",
-        WhyNot::NotKnown => "Es ist nicht bekannt, ob die Nachricht geschützt ist.",
+        WhyNot::NoKeyOfTheOtherSide => "message.why-not.no-key-of-the-other-side",
+        WhyNot::AccountCannot => "message.why-not.account-cannot",
+        WhyNot::OnTheWireOnly => "message.why-not.on-the-wire-only",
+        WhyNot::NotKnown => "message.why-not.not-known",
     }
 }
 
-/// What the person can do about it.
+/// The id of the sentence that says what the person can do about it.
 #[must_use]
-pub fn remedy_text(remedy: Remedy) -> &'static str {
+pub fn remedy_id(remedy: Remedy) -> &'static str {
     match remedy {
-        Remedy::ExchangeKeys => {
-            "Schlüssel austauschen: eine signierte Nachricht senden oder um den Schlüssel bitten."
-        }
-        Remedy::ChooseOtherChannel => "Einen Kanal oder ein Konto wählen, das verschlüsseln kann.",
-        Remedy::TurnOn => "Die Verschlüsselung in dieser Unterhaltung einschalten.",
-        Remedy::Wait => "Nichts zu tun; das Programm wartet noch auf Auskunft.",
+        Remedy::ExchangeKeys => "message.remedy.exchange-keys",
+        Remedy::ChooseOtherChannel => "message.remedy.choose-other-channel",
+        Remedy::TurnOn => "message.remedy.turn-on",
+        Remedy::Wait => "message.remedy.wait",
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+/// Every reason, for the rows that check every id has its texts.
+pub const ALL_WHY_NOT: [WhyNot; 4] = [
+    WhyNot::NoKeyOfTheOtherSide,
+    WhyNot::AccountCannot,
+    WhyNot::OnTheWireOnly,
+    WhyNot::NotKnown,
+];
 
-    #[test]
-    fn every_reason_and_remedy_has_a_text() {
-        for w in [
-            WhyNot::NoKeyOfTheOtherSide,
-            WhyNot::AccountCannot,
-            WhyNot::OnTheWireOnly,
-            WhyNot::NotKnown,
-        ] {
-            assert_ne!(why_not_text(w), "");
-        }
-        for r in [
-            Remedy::ExchangeKeys,
-            Remedy::ChooseOtherChannel,
-            Remedy::TurnOn,
-            Remedy::Wait,
-        ] {
-            assert_ne!(remedy_text(r), "");
-        }
-    }
-}
+/// Every remedy, for the same rows.
+pub const ALL_REMEDIES: [Remedy; 4] = [
+    Remedy::ExchangeKeys,
+    Remedy::ChooseOtherChannel,
+    Remedy::TurnOn,
+    Remedy::Wait,
+];

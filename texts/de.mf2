@@ -1,0 +1,9 @@
+# German translation of texts/en.mf2 (data of the text objects, not source text). Only the sentences of the encryption explanation so far; the rest is a card (helper translation, proofread day by day).
+message.remedy.choose-other-channel = Einen Kanal oder ein Konto wählen, das verschlüsseln kann.
+message.remedy.exchange-keys = Schlüssel austauschen: eine signierte Nachricht senden oder um den Schlüssel bitten.
+message.remedy.turn-on = Die Verschlüsselung in dieser Unterhaltung einschalten.
+message.remedy.wait = Nichts zu tun; das Programm wartet noch auf Auskunft.
+message.why-not.account-cannot = Dieses Konto kann nicht Ende-zu-Ende verschlüsseln.
+message.why-not.no-key-of-the-other-side = Der Schlüssel der anderen Seite ist noch nicht bekannt.
+message.why-not.not-known = Es ist nicht bekannt, ob die Nachricht geschützt ist.
+message.why-not.on-the-wire-only = Nur der Weg ist geschützt; die Server können mitlesen.
