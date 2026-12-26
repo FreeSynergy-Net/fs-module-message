@@ -63,6 +63,7 @@ fn the_words_are_the_natives_of_the_note() {
             "conversation.add-participant",
             "conversation.create",
             "conversation.remove-participant",
+            "message.edit",
             "message.mark-read",
             "message.mark-unread",
             "message.send",

@@ -207,6 +207,36 @@
           "type": "reference"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Update",
+      "call": "FormSource.invoke",
+      "capability": "message.edit",
+      "help": {
+        "text": "message.help.edit",
+        "topic": "message-edit"
+      },
+      "label": "message.cmd.edit",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.body",
+          "label": "message.param.body",
+          "order": 2,
+          "path": "body",
+          "required": true,
+          "type": "multilineText"
+        }
+      ]
     }
   ],
   "contract": "message",
@@ -365,6 +395,12 @@
           "basic": "dateTime",
           "label": "message.message.sent",
           "name": "sent",
+          "read_only": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "message.message.edited-at",
+          "name": "editedAt",
           "read_only": true
         },
         {

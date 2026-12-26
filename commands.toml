@@ -57,7 +57,7 @@ label = "message.message"
 ai_access = "no"
 sees = [{ by = "memberships", of = "conversation", who = "person", on = "context", at = "sent", from = "joinedAt", until = "leftAt", unless = "sharedHistory" }]
 sets = [{ "set" = "records.trash", "version" = 1 }]
-# `bodyMediaType` words are plain, markdown, html (mapped to the media type at the edge). Created ONLY by message.send (the judge, the AI bar and the author cannot be skipped); `update` is refused once a remote recipient got it (M3); delete is the author's act.
+# `bodyMediaType` words are plain, markdown, html (mapped to the media type at the edge). Created ONLY by message.send (the judge, the AI bar and the author cannot be skipped); the body changes only through `message.edit` (the author's own message; once remote recipients exist it is refused after one of them got the message, M3); delete is the author's act.
 field = [
   { name = "context", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.message.context" },
   { name = "inReplyTo", basic = "reference", target = "Message", read_only = true, label = "message.message.in-reply-to" },
@@ -65,6 +65,7 @@ field = [
   { name = "body", basic = "multilineText", required = true, label = "message.message.body" },
   { name = "bodyMediaType", basic = "choice", choices = ["plain", "markdown", "html"], label = "message.message.media-type" },
   { name = "sent", basic = "dateTime", read_only = true, label = "message.message.sent" },
+  { name = "editedAt", basic = "dateTime", read_only = true, label = "message.message.edited-at" },
   { name = "delivery", basic = "choice", choices = ["draft", "sending", "sent", "failed"], read_only = true, label = "message.message.delivery" },
   { name = "encryption", basic = "choice", choices = ["mls", "openpgp", "megolm", "transport-only", "none", "unknown"], read_only = true, label = "message.message.encryption" },
   { name = "aiMarked", basic = "flag", read_only = true, label = "message.message.ai-marked" },
@@ -258,3 +259,28 @@ required = true
 order = 1
 label = "message.param.id"
 hint = "message.hint.id"
+
+[[commands]]
+capability = "message.edit"
+object = "Message"
+activity = "Update"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.edit"
+help = { "topic" = "message-edit", "text" = "message.help.edit" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"
+
+[[commands.params]]
+path = "body"
+type = "multilineText"
+required = true
+order = 2
+label = "message.param.body"
+hint = "message.hint.body"
