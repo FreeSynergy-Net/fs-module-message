@@ -49,7 +49,7 @@ impl Handler<HostUnit> for MarkUnread {
                 .ok_or_else(|| bad("`id`, the message, is needed"))?;
             let reader = caller_person(sent)?;
             let message = unit
-                .scoped(&self.kinds.messages)
+                .scoped(&self.kinds.message)
                 .get(id)
                 .await?
                 .ok_or_else(|| unknown("message", id))?;
@@ -78,7 +78,7 @@ impl Handler<HostUnit> for MarkUnread {
                 "already-unread".clone_into(&mut done.text);
                 return Ok(done);
             }
-            unit.scoped(&self.kinds.read_marks).write(mine).await?;
+            unit.scoped(&self.kinds.read_mark).write(mine).await?;
             "unread".clone_into(&mut done.text);
             Ok(done)
         })

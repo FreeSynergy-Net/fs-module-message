@@ -13,7 +13,7 @@ pub mod chat;
 use std::sync::Arc;
 
 use fs_kernel_interfaces::module::{
-    Actor, Applied, Caller, CommandFacts, Context, Declaration, Refusal,
+    Actor, AiAccess, Applied, Caller, CommandFacts, Context, Declaration, Refusal,
 };
 use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
 use fs_kernel_rights::RightsCatalog;
@@ -123,11 +123,15 @@ pub fn world_guarded(limits: &Limits, fake: Option<Arc<FakeGuard>>) -> World {
     let mut facts: Vec<CommandFacts> = hosted.iter().flat_map(|k| facts_of(k).unwrap()).collect();
     // the words the module answers itself: key, object, activity as `commands.toml` says them
     for (key, object, activity) in fs_message_natives::WORDS {
-        facts.push(CommandFacts::new(
+        // the key `<kind>.<word>` now names a word of a kind (singular kind keys), so the host reads each native as the replacement of the
+        // generic word and asks it to be as strict: the sheet bars an AI seat on every kind (ai_access = "no"), so the natives say so too
+        let mut fact = CommandFacts::new(
             CommandKey::parse(key).unwrap(),
             KindName::parse(object).unwrap(),
             activity,
-        ));
+        );
+        fact.ai = AiAccess::Barred;
+        facts.push(fact);
     }
     let declared = Declaration::of(facts).expect("a declaration");
     let natives = Natives::of(handlers(&kinds, limits, &guard), sheet.declared_params())

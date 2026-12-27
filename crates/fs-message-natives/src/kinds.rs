@@ -19,10 +19,10 @@ pub(crate) const READ_MARK: &str = "ReadMark";
 /// The resolved kinds of the module, by what they are.
 #[derive(Clone)]
 pub struct Kinds {
-    pub(crate) conversations: ResolvedKind,
-    pub(crate) memberships: ResolvedKind,
-    pub(crate) messages: ResolvedKind,
-    pub(crate) read_marks: ResolvedKind,
+    pub(crate) conversation: ResolvedKind,
+    pub(crate) membership: ResolvedKind,
+    pub(crate) message: ResolvedKind,
+    pub(crate) read_mark: ResolvedKind,
 }
 
 impl Kinds {
@@ -39,10 +39,10 @@ impl Kinds {
                 .ok_or_else(|| refuse("internal", 500, format!("the sheet has no kind {key}")))
         };
         Ok(Self {
-            conversations: find("conversations")?,
-            memberships: find("memberships")?,
-            messages: find("messages")?,
-            read_marks: find("read-marks")?,
+            conversation: find("conversation")?,
+            membership: find("membership")?,
+            message: find("message")?,
+            read_mark: find("read-mark")?,
         })
     }
 }

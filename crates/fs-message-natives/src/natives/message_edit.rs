@@ -58,7 +58,7 @@ impl Handler<HostUnit> for MessageEdit {
             }
             let me = caller_person(sent)?;
             let message = unit
-                .scoped(&self.kinds.messages)
+                .scoped(&self.kinds.message)
                 .get(id)
                 .await?
                 .ok_or_else(|| unknown("message", id))?;
@@ -77,7 +77,7 @@ impl Handler<HostUnit> for MessageEdit {
             let mut edit = Fields::new();
             edit.insert("body".into(), vec![body.to_owned()]);
             edit.insert("editedAt".into(), vec![time_text(sent.at())?]);
-            unit.scoped(&self.kinds.messages)
+            unit.scoped(&self.kinds.message)
                 .write(vec![Write::on(
                     &message.id,
                     &message.revision,

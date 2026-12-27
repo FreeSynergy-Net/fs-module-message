@@ -84,7 +84,7 @@ impl ConversationStore for HostStore<'_> {
     async fn create_conversation(&self, fields: Fields) -> Result<String, Refusal> {
         let made = self
             .unit
-            .scoped(&self.kinds.conversations)
+            .scoped(&self.kinds.conversation)
             .write(vec![Write::create(fields)])
             .await?;
         Ok(made.object)
@@ -92,14 +92,14 @@ impl ConversationStore for HostStore<'_> {
 
     async fn create_stays(&self, stays: Vec<Fields>) -> Result<(), Refusal> {
         self.unit
-            .scoped(&self.kinds.memberships)
+            .scoped(&self.kinds.membership)
             .write(stays.into_iter().map(Write::create).collect())
             .await?;
         Ok(())
     }
 
     async fn trash_conversation(&self, id: &str) -> Result<(), Refusal> {
-        let scoped = self.unit.scoped(&self.kinds.conversations);
+        let scoped = self.unit.scoped(&self.kinds.conversation);
         let stored = scoped
             .get(id)
             .await?

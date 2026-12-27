@@ -133,7 +133,7 @@ pub(super) async fn settle(
     let any_narrower = any_narrower(&mine);
     for stay in mine.iter().skip(1) {
         let write = Write::on(&stay.id, &stay.revision, WriteKind::Update(race_close(now)));
-        match unit.scoped(&kinds.memberships).write(vec![write]).await {
+        match unit.scoped(&kinds.membership).write(vec![write]).await {
             Ok(_) => {}
             // the other racer closed the same stay first: the same end
             Err(why) if why.clash().is_some() => {}
@@ -159,7 +159,7 @@ async fn narrow(
         let mut narrower = Fields::new();
         narrower.insert("sharedHistory".into(), vec!["false".into()]);
         let write = Write::on(id, &revision, WriteKind::Update(narrower));
-        match unit.scoped(&kinds.memberships).write(vec![write]).await {
+        match unit.scoped(&kinds.membership).write(vec![write]).await {
             Ok(_) => return Ok(()),
             Err(why) if why.clash().is_some() => {
                 let again = open_stays(unit, conversation)

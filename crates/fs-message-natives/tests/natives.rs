@@ -25,7 +25,7 @@ fn a_conversation_and_a_message_in_it_and_a_read_mark() {
     let conversation = made.record.clone();
     assert_ne!(conversation, String::new());
     let record = w
-        .get(&w.kind("conversations"), &conversation)
+        .get(&w.kind("conversation"), &conversation)
         .expect("it is there");
     assert_eq!(
         record.fields.get("title").unwrap(),
@@ -40,7 +40,7 @@ fn a_conversation_and_a_message_in_it_and_a_read_mark() {
         )
         .expect("the message goes out");
     let message = w
-        .get(&w.kind("messages"), &sent.record)
+        .get(&w.kind("message"), &sent.record)
         .expect("the message");
     assert_eq!(
         message.fields.get("body").unwrap(),

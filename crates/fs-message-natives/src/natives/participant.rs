@@ -85,7 +85,7 @@ impl Handler<HostUnit> for AddParticipant {
                 return Err(bad(format!("`person`: {person:?} is no person reference")));
             }
             let me = caller_person(sent)?;
-            if !is_member(unit, &self.kinds.memberships, conversation, &me).await? {
+            if !is_member(unit, &self.kinds.membership, conversation, &me).await? {
                 return Err(not_a_participant(conversation));
             }
             let stays = open_stays(unit, conversation).await?;
@@ -114,7 +114,7 @@ impl Handler<HostUnit> for AddParticipant {
                 }
                 stay.insert("sharedHistory".into(), vec!["true".into()]);
             }
-            unit.scoped(&self.kinds.memberships)
+            unit.scoped(&self.kinds.membership)
                 .write(vec![Write::create(stay)])
                 .await?;
             // two adds at once may both have passed the check above: every extra open stay of this person is closed, the one with the
@@ -125,7 +125,7 @@ impl Handler<HostUnit> for AddParticipant {
             let after = open_stays(unit, conversation).await?;
             if after.len() > MAX_PARTICIPANTS {
                 if let Some(mine) = after.iter().find(|s| s.id == survivor) {
-                    unit.scoped(&self.kinds.memberships)
+                    unit.scoped(&self.kinds.membership)
                         .write(vec![Write::on(
                             &mine.id,
                             &mine.revision,
@@ -156,7 +156,7 @@ impl Handler<HostUnit> for RemoveParticipant {
                 .one("person")
                 .ok_or_else(|| bad("`person` is needed"))?;
             let me = caller_person(sent)?;
-            if !is_member(unit, &self.kinds.memberships, conversation, &me).await? {
+            if !is_member(unit, &self.kinds.membership, conversation, &me).await? {
                 return Err(not_a_participant(conversation));
             }
             let stays = open_stays(unit, conversation).await?;
@@ -164,7 +164,7 @@ impl Handler<HostUnit> for RemoveParticipant {
                 // only the starter removes somebody else: the person who started the conversation while they are in it, else the
                 // participant who joined first
                 let started = unit
-                    .scoped(&self.kinds.conversations)
+                    .scoped(&self.kinds.conversation)
                     .get(conversation)
                     .await?
                     .filter(|r| !r.trashed)
@@ -208,7 +208,7 @@ impl Handler<HostUnit> for RemoveParticipant {
                     Write::on(&stay.id, &stay.revision, WriteKind::Update(closed))
                 })
                 .collect();
-            unit.scoped(&self.kinds.memberships).write(closes).await?;
+            unit.scoped(&self.kinds.membership).write(closes).await?;
             let id = stays[0].id.clone();
             let mut done = Applied::default();
             done.record = id;

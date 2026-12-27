@@ -126,7 +126,7 @@ fn seed_open_stay(w: &World, conversation: &str, person: &str, shared: Option<&s
     common::rt()
         .block_on(
             w.unit
-                .scoped(&w.kind("memberships"))
+                .scoped(&w.kind("membership"))
                 .write(vec![Write::create(stay)]),
         )
         .unwrap();

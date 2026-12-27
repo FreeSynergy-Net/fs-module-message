@@ -272,13 +272,13 @@
           "target": "Person"
         }
       ],
-      "kind": "conversations",
+      "kind": "conversation",
       "label": "message.conversation",
       "names": "title",
       "object": "Conversation",
       "sees": [
         {
-          "by": "memberships",
+          "by": "membership",
           "of": "conversation",
           "who": "person"
         }
@@ -334,13 +334,13 @@
           "read_only": true
         }
       ],
-      "kind": "memberships",
+      "kind": "membership",
       "label": "message.membership",
       "names": "person",
       "object": "Membership",
       "sees": [
         {
-          "by": "memberships",
+          "by": "membership",
           "of": "conversation",
           "on": "conversation",
           "who": "person"
@@ -437,14 +437,14 @@
           "read_only": true
         }
       ],
-      "kind": "messages",
+      "kind": "message",
       "label": "message.message",
       "names": "body",
       "object": "Message",
       "sees": [
         {
           "at": "sent",
-          "by": "memberships",
+          "by": "membership",
           "from": "joinedAt",
           "of": "conversation",
           "on": "context",
@@ -490,7 +490,7 @@
           "target": "Person"
         }
       ],
-      "kind": "read-marks",
+      "kind": "read-mark",
       "label": "message.read-mark",
       "names": "message",
       "object": "ReadMark",
@@ -506,8 +506,8 @@
   ],
   "module": "message",
   "provides": [
-    "conversations",
-    "messages"
+    "conversation",
+    "message"
   ],
   "requires": [
     {

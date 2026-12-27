@@ -70,7 +70,7 @@ pub(super) async fn write_message(
     fields.insert("delivery".into(), vec!["sent".into()]);
     fields.insert("encryption".into(), vec!["none".into()]);
     let made = unit
-        .scoped(&kinds.messages)
+        .scoped(&kinds.message)
         .write(vec![Write::create(fields)])
         .await?;
     Ok(made.object)
@@ -91,12 +91,12 @@ impl Handler<HostUnit> for MessageSend {
             }
             let me = caller_person(sent)?;
             // a conversation the caller is not in answers like one that is not there
-            if !is_member(unit, &self.kinds.memberships, conversation, &me).await? {
+            if !is_member(unit, &self.kinds.membership, conversation, &me).await? {
                 return Err(not_a_participant(conversation));
             }
             if let Some(reply_to) = given.one("inReplyTo") {
                 let original = unit
-                    .scoped(&self.kinds.messages)
+                    .scoped(&self.kinds.message)
                     .get(reply_to)
                     .await?
                     .filter(|m| !m.trashed)

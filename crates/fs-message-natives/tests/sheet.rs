@@ -28,7 +28,7 @@ fn the_sheet_has_the_four_kinds() {
     names.sort_unstable();
     assert_eq!(
         names,
-        ["conversations", "memberships", "messages", "read-marks"]
+        ["conversation", "membership", "message", "read-mark"]
     );
 }
 
@@ -37,7 +37,7 @@ fn the_owned_and_derived_kinds_have_no_write_words_of_their_own() {
     let sheet = sheet();
     for k in sheet["kinds"].as_array().expect("kinds") {
         let key = k["kind"].as_str().expect("key");
-        if key == "memberships" || key == "read-marks" {
+        if key == "membership" || key == "read-mark" {
             let sets = k.get("sets").and_then(toml::Value::as_array);
             assert!(
                 sets.is_none_or(Vec::is_empty),
@@ -80,7 +80,7 @@ fn the_body_of_a_message_is_read_only_and_the_kind_serves_no_generic_update() {
     let kinds = sheet["kinds"].as_array().expect("kinds");
     let messages = kinds
         .iter()
-        .find(|k| k["kind"].as_str() == Some("messages"))
+        .find(|k| k["kind"].as_str() == Some("message"))
         .expect("the messages kind");
     let body = messages["field"]
         .as_array()
@@ -193,9 +193,9 @@ fn the_sample_set_is_invented_labelled_and_consistent() {
         text.lines().take(6).any(|l| l.contains("fictional")),
         "the file says at its top that every person and text is invented"
     );
-    let conversations = sample["conversations"].as_array().expect("conversations");
-    let messages = sample["messages"].as_array().expect("messages");
-    let memberships = sample["memberships"].as_array().expect("memberships");
+    let conversations = sample["conversation"].as_array().expect("conversation");
+    let messages = sample["message"].as_array().expect("message");
+    let memberships = sample["membership"].as_array().expect("membership");
     assert!(conversations.len() >= 2 && messages.len() >= 4);
     for m in messages {
         let context = m["context"].as_str().expect("context");

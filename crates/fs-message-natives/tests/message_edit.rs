@@ -40,7 +40,7 @@ fn shape(refusal: &fs_kernel_interfaces::module::Refusal, id: &str) -> String {
 
 fn field(w: &World, message: &str, name: &str) -> Option<String> {
     let got = common::rt()
-        .block_on(w.unit.scoped(&w.kind("messages")).get(message))
+        .block_on(w.unit.scoped(&w.kind("message")).get(message))
         .expect("the message")
         .expect("it is there");
     got.fields.get(name).and_then(|v| v.first().cloned())

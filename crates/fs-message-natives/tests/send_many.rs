@@ -68,7 +68,7 @@ fn a_conversation_with_only_one_open_stay_is_never_reused() {
     let made = rt()
         .block_on(
             w.unit
-                .scoped(&w.kind("conversations"))
+                .scoped(&w.kind("conversation"))
                 .write(vec![Write::create(Fields::from([
                     ("form".to_owned(), vec!["chat".to_owned()]),
                     ("createdBy".to_owned(), vec![w.owner.id.canonical()]),
@@ -78,7 +78,7 @@ fn a_conversation_with_only_one_open_stay_is_never_reused() {
         .object;
     rt().block_on(
         w.unit
-            .scoped(&w.kind("memberships"))
+            .scoped(&w.kind("membership"))
             .write(vec![Write::create(Fields::from([
                 ("conversation".to_owned(), vec![made.clone()]),
                 ("person".to_owned(), vec![w.owner.id.canonical()]),

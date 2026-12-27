@@ -48,7 +48,7 @@ impl Handler<HostUnit> for MarkRead {
             let reader = caller_person(sent)?;
             // the host reads under the sight rule: a message of a conversation the caller is not in is not there
             let message = unit
-                .scoped(&self.kinds.messages)
+                .scoped(&self.kinds.message)
                 .get(id)
                 .await?
                 .ok_or_else(|| unknown("message", id))?;
@@ -75,7 +75,7 @@ impl Handler<HostUnit> for MarkRead {
             let mut fields = Fields::new();
             fields.insert("message".into(), vec![id.to_owned()]);
             fields.insert("reader".into(), vec![reader]);
-            unit.scoped(&self.kinds.read_marks)
+            unit.scoped(&self.kinds.read_mark)
                 .write(vec![Write::create(fields)])
                 .await?;
             "read".clone_into(&mut done.text);

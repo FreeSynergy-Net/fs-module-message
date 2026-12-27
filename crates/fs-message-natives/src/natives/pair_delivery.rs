@@ -69,7 +69,7 @@ pub(super) async fn pairs_of(
             continue;
         };
         let Some(record) = unit
-            .scoped(&kinds.conversations)
+            .scoped(&kinds.conversation)
             .get(conversation)
             .await?
             .filter(|c| !c.trashed)

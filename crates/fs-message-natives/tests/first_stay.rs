@@ -115,7 +115,7 @@ fn a_stay_in_the_trash_still_counts_as_a_first_stay_that_was_had() {
         .find(|s| s.stored.fields.get("person").unwrap()[0] == newcomer)
         .expect("the closed stay");
     common::rt()
-        .block_on(w.unit.scoped(&w.kind("memberships")).write(vec![Write::on(
+        .block_on(w.unit.scoped(&w.kind("membership")).write(vec![Write::on(
             &old.stored.id,
             &old.stored.revision,
             WriteKind::Trash(true),
