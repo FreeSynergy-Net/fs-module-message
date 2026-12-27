@@ -23,4 +23,4 @@ pub use message_edit::MessageEdit;
 pub use message_send::MessageSend;
 pub use participant::{AddParticipant, RemoveParticipant};
 pub use send_many::SendMany;
-pub use words::{WORDS, handlers};
+pub use words::{facts, handlers};

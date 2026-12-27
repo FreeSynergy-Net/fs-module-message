@@ -13,7 +13,7 @@ pub mod chat;
 use std::sync::Arc;
 
 use fs_kernel_interfaces::module::{
-    Actor, AiAccess, Applied, Caller, CommandFacts, Context, Declaration, Refusal,
+    Actor, Applied, Caller, CommandFacts, Context, Declaration, Refusal,
 };
 use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
 use fs_kernel_rights::RightsCatalog;
@@ -99,6 +99,23 @@ pub fn world_with(limits: &Limits) -> World {
 
 /// The same world with the guard of the pairs given (`None`: no guard attached, the words that need one refuse).
 pub fn world_guarded(limits: &Limits, fake: Option<Arc<FakeGuard>>) -> World {
+    built(limits, fake, false).expect("the host starts")
+}
+
+/// The world whose natives declare themselves OPEN to an AI (weaker than the `ai_access` of their kind): the host must refuse to start.
+pub fn start_with_open_natives() -> Result<World, fs_object_host::StartProblem> {
+    built(
+        &Limits::shipped(),
+        Some(Arc::new(FakeGuard::default())),
+        true,
+    )
+}
+
+fn built(
+    limits: &Limits,
+    fake: Option<Arc<FakeGuard>>,
+    open_natives: bool,
+) -> Result<World, fs_object_host::StartProblem> {
     let guard = fake
         .clone()
         .map_or_else(Guard::none, |g| Guard::attached(g));
@@ -121,18 +138,14 @@ pub fn world_guarded(limits: &Limits, fake: Option<Arc<FakeGuard>>) -> World {
     let rights =
         HostRights::named("owner-only", &RightsCatalog::standard(), &owner).expect("a rule");
     let mut facts: Vec<CommandFacts> = hosted.iter().flat_map(|k| facts_of(k).unwrap()).collect();
-    // the words the module answers itself: key, object, activity as `commands.toml` says them
-    for (key, object, activity) in fs_message_natives::WORDS {
-        // the key `<kind>.<word>` now names a word of a kind (singular kind keys), so the host reads each native as the replacement of the
-        // generic word and asks it to be as strict: the sheet bars an AI seat on every kind (ai_access = "no"), so the natives say so too
-        let mut fact = CommandFacts::new(
-            CommandKey::parse(key).unwrap(),
-            KindName::parse(object).unwrap(),
-            activity,
-        );
-        fact.ai = AiAccess::Barred;
-        facts.push(fact);
+    // the words the module answers itself: the facts the crate exports (object and AI bar from the sheet)
+    let mut own = fs_message_natives::facts(&hosted, None).expect("the facts");
+    if open_natives {
+        for fact in &mut own {
+            fact.ai = fs_kernel_interfaces::module::AiAccess::Open;
+        }
     }
+    facts.extend(own);
     let declared = Declaration::of(facts).expect("a declaration");
     let natives = Natives::of(handlers(&kinds, limits, &guard), sheet.declared_params())
         .with_projections(sheet.projections(&hosted).expect("the projections"))
@@ -146,17 +159,16 @@ pub fn world_guarded(limits: &Limits, fake: Option<Arc<FakeGuard>>) -> World {
         hosted,
         &shipped_words(),
         natives,
-    )
-    .expect("the host starts");
+    )?;
     let unit = Parts::unit(&host, &context(&owner, Actor::Person));
-    World {
+    Ok(World {
         guard: fake.unwrap_or_default(),
         unit,
         host,
         owner,
         kinds,
         hosted: served,
-    }
+    })
 }
 
 pub fn context(who: &PersonRef, actor: Actor) -> Context {

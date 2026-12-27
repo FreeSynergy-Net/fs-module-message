@@ -24,7 +24,7 @@ pub use kinds::{COMMANDS, Kinds};
 pub use limits::{Budget, Limits, SHIPPED as SHIPPED_LIMITS};
 pub use natives::{
     AddParticipant, ConversationCreate, MarkRead, MarkUnread, MessageEdit, MessageSend,
-    RemoveParticipant, SendMany, WORDS, handlers,
+    RemoveParticipant, SendMany, facts, handlers,
 };
 pub use pages::{ConversationList, FORM_CONVERSATIONS, FORM_THREAD, Thread};
 
