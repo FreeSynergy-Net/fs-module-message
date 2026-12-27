@@ -7,8 +7,8 @@
 # Conversation FROM THEIR JOIN TIME on (M4; unless the adder chose "share history"); a non-participant gets NotFound. Delivery is the ONE Message record, never a copy.
 # AI and bot seats: message.send, conversation.create and the participant words are barred in slice 1 (ai_access = barred; kit row).
 # M1: participants are persons (and profiles for remote addresses) only; groups and AI participants are a card.
-module = "message"
-contract = "message"
+module = "messages"
+contract = "messages"
 contract_version = "0.1.0"
 scope = "own-contract"
 form_source_level = 2

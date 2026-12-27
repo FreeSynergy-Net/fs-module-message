@@ -1,11 +1,11 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-message-natives", "crates/fs-message", "crates/fs-module-message-contract", "crates/fs-message-rules"]
+members = ["crates/fs-messages-natives", "crates/fs-messages", "crates/fs-module-messages-contract", "crates/fs-messages-rules"]
 
 [workspace.package]
 version = "0.2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
-repository = "https://github.com/FreeSynergy-Net/fs-module-message"
+repository = "https://github.com/FreeSynergy-Net/fs-module-messages"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"

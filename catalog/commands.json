@@ -239,7 +239,7 @@
       ]
     }
   ],
-  "contract": "message",
+  "contract": "messages",
   "contract_version": "0.1.0",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
@@ -504,7 +504,7 @@
       "standard": "message"
     }
   ],
-  "module": "message",
+  "module": "messages",
   "provides": [
     "conversation",
     "message"

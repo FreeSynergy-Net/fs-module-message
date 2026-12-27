@@ -885,15 +885,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-message"
+name = "fs-messages"
 version = "0.2.0"
 dependencies = [
  "async-trait",
  "chrono",
  "fs-kernel-interfaces 0.8.1",
  "fs-kernel-types",
- "fs-message",
- "fs-module-message-contract",
+ "fs-messages",
+ "fs-module-messages-contract",
  "fs-objects",
  "serde",
  "serde_json",
@@ -903,7 +903,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-message-natives"
+name = "fs-messages-natives"
 version = "0.2.0"
 dependencies = [
  "async-trait",
@@ -912,7 +912,7 @@ dependencies = [
  "fs-kernel-rights",
  "fs-kernel-types",
  "fs-kernel-way",
- "fs-message-rules",
+ "fs-messages-rules",
  "fs-object-host",
  "fs-objects",
  "fs-record-words",
@@ -923,7 +923,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-message-rules"
+name = "fs-messages-rules"
 version = "0.2.0"
 dependencies = [
  "chrono",
@@ -934,13 +934,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-module-message-contract"
+name = "fs-module-messages-contract"
 version = "0.2.0"
 dependencies = [
  "async-trait",
  "fs-kernel-interfaces 0.8.1",
  "fs-kernel-risk",
- "fs-module-message-contract",
+ "fs-module-messages-contract",
  "fs-objects",
  "serde",
  "tokio",
