@@ -38,3 +38,36 @@ fn the_object_of_every_word_is_the_kind_of_its_key_prefix() {
         );
     }
 }
+
+#[test]
+fn the_ceilings_of_the_sheet_decide_which_native_is_open_to_an_ai() {
+    use fs_kernel_interfaces::module::AiAccess as Bar;
+    use fs_object_host::{AiAccess, AiCeilings};
+    use std::collections::BTreeMap;
+
+    let world = common::world();
+    // the sheet as shipped: every kind says no, so every native is barred
+    let shipped =
+        fs_message_natives::facts(&world.hosted, Some(&common::sheet_ceilings(&world.hosted)))
+            .expect("facts");
+    assert!(shipped.iter().all(|fact| fact.ai == Bar::Barred));
+    // a sheet whose Message kind opens writes to an AI: the words of that kind that an AI may send are open, the Conversation words stay barred
+    let by_type = BTreeMap::from([
+        ("Message".to_owned(), AiAccess::Write),
+        ("Conversation".to_owned(), AiAccess::No),
+    ]);
+    let opened =
+        fs_message_natives::facts(&world.hosted, Some(&AiCeilings::of(by_type))).expect("facts");
+    for fact in &opened {
+        let key = fact.key.to_string();
+        if key.starts_with("conversation.") {
+            assert_eq!(fact.ai, Bar::Barred, "{key} stays barred");
+        }
+    }
+    assert!(
+        opened
+            .iter()
+            .any(|fact| fact.key.to_string().starts_with("message.") && fact.ai == Bar::Open),
+        "a word of the opened kind is open to an AI"
+    );
+}

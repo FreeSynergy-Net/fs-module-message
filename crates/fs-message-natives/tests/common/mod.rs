@@ -139,7 +139,9 @@ fn built(
         HostRights::named("owner-only", &RightsCatalog::standard(), &owner).expect("a rule");
     let mut facts: Vec<CommandFacts> = hosted.iter().flat_map(|k| facts_of(k).unwrap()).collect();
     // the words the module answers itself: the facts the crate exports (object and AI bar from the sheet)
-    let mut own = fs_message_natives::facts(&hosted, None).expect("the facts");
+    // the ceilings are the sheet's own (ai_access of each kind): the path from the sheet to the fact runs in every test world
+    let ceilings = sheet.ai_ceilings(&hosted).expect("the ceilings");
+    let mut own = fs_message_natives::facts(&hosted, Some(&ceilings)).expect("the facts");
     if open_natives {
         for fact in &mut own {
             fact.ai = fs_kernel_interfaces::module::AiAccess::Open;
@@ -169,6 +171,14 @@ fn built(
         kinds,
         hosted: served,
     })
+}
+
+/// The `ai_access` ceilings the sheet of the module says for `hosted`.
+pub fn sheet_ceilings(hosted: &[fs_object_host::HostedKind]) -> fs_object_host::AiCeilings {
+    JsonSheet::parse("message", COMMANDS, FORMS)
+        .expect("the sheet")
+        .ai_ceilings(hosted)
+        .expect("the ceilings")
 }
 
 pub fn context(who: &PersonRef, actor: Actor) -> Context {
