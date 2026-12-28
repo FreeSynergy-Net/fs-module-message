@@ -48,15 +48,14 @@ fn the_ceilings_of_the_sheet_decide_which_native_is_open_to_an_ai() {
     use std::collections::BTreeMap;
 
     let world = common::world();
-    // the sheet as shipped: every kind says no, so every native is barred
+    // the sheet as shipped: the kinds say read or no, so every native is barred, except the draft the sheet opens to an AI (writing a
+    // draft is an AI's job; sending it is the person's, and `draft.send` is human-only)
     let shipped =
         fs_messages_natives::facts(&world.hosted, Some(&common::sheet_ceilings(&world.hosted)))
             .expect("facts");
-    assert!(
-        shipped
-            .iter()
-            .all(|fact| fact.human_only || fact.ai == Bar::Barred)
-    );
+    assert!(shipped.iter().all(|fact| {
+        fact.human_only || fact.ai == Bar::Barred || fact.key.to_string() == "draft.create"
+    }));
     // a sheet whose Message kind opens writes to an AI: the words of that kind that an AI may send are open, the Conversation words stay barred
     let by_type = BTreeMap::from([
         ("Message".to_owned(), AiAccess::Write),
