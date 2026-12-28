@@ -13,7 +13,9 @@ fn a_native_open_to_an_ai_is_refused_when_the_host_starts() {
         fs_messages_natives::facts(&common::world().hosted, None)
             .expect("facts")
             .iter()
-            .all(|fact| fact.ai == fs_kernel_interfaces::module::AiAccess::Barred),
+            .all(
+                |fact| fact.human_only || fact.ai == fs_kernel_interfaces::module::AiAccess::Barred
+            ),
         "every native the crate declares is barred for an AI like its kind"
     );
 }
@@ -50,7 +52,11 @@ fn the_ceilings_of_the_sheet_decide_which_native_is_open_to_an_ai() {
     let shipped =
         fs_messages_natives::facts(&world.hosted, Some(&common::sheet_ceilings(&world.hosted)))
             .expect("facts");
-    assert!(shipped.iter().all(|fact| fact.ai == Bar::Barred));
+    assert!(
+        shipped
+            .iter()
+            .all(|fact| fact.human_only || fact.ai == Bar::Barred)
+    );
     // a sheet whose Message kind opens writes to an AI: the words of that kind that an AI may send are open, the Conversation words stay barred
     let by_type = BTreeMap::from([
         ("Message".to_owned(), AiAccess::Write),

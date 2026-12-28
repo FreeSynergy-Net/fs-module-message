@@ -103,10 +103,10 @@ pub fn facts(
             if ceilings.is_none_or(|c| !c.opens_word(&object, name)) {
                 fact.ai = AiAccess::Barred;
             }
-            // sending a draft is the person's own act: no ceiling opens it to an AI
+            // sending a draft is the person's own act: human-only bars an AI by itself (declaring both is refused as redundant)
             if word.key == "draft.send" {
                 fact.human_only = true;
-                fact.ai = AiAccess::Barred;
+                fact.ai = AiAccess::Open;
             }
             Ok(fact)
         })
