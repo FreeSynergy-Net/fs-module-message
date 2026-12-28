@@ -8,9 +8,12 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use fs_messages_natives::{AiCheck, AiGate, AiVerdict};
 
+/// One ask the guard saw: the profile, the capability and the arguments.
+type Asked = (String, String, Vec<(String, String)>);
+
 struct Says {
     verdict: AiVerdict,
-    asked: Mutex<Vec<(String, String, Vec<(String, String)>)>>,
+    asked: Mutex<Vec<Asked>>,
 }
 
 impl Says {
