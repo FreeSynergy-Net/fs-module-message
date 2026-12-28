@@ -56,7 +56,7 @@ fn a_text_nobody_wrote_finds_nothing() {
     let page = rt()
         .block_on(Search.page(&w.unit, &query(FORM_SEARCH, "zebra")))
         .expect("the page");
-    assert!(page.records.is_empty());
+    assert_eq!(page.records.len(), 0);
 }
 
 #[test]
