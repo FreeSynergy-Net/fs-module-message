@@ -1,4 +1,4 @@
-//! The sheet of the module (`commands.toml`) names the module, its four kinds and the natives of the note.
+//! The sheet of the module (`commands.toml`) names the module, its five kinds and the natives of the note.
 //!
 //! Pattern: Test Kit over data: the sheet is read as TOML, nothing generated is committed.
 
@@ -18,7 +18,7 @@ fn the_sheet_names_the_module() {
 }
 
 #[test]
-fn the_sheet_has_the_four_kinds() {
+fn the_sheet_has_the_five_kinds() {
     let sheet = sheet();
     let kinds = sheet["kinds"].as_array().expect("kinds");
     let mut names: Vec<&str> = kinds
@@ -28,7 +28,13 @@ fn the_sheet_has_the_four_kinds() {
     names.sort_unstable();
     assert_eq!(
         names,
-        ["conversation", "membership", "message", "read-mark"]
+        [
+            "conversation",
+            "draft",
+            "membership",
+            "message",
+            "read-mark"
+        ]
     );
 }
 
@@ -237,7 +243,11 @@ fn every_kind_says_who_sees_it_and_the_ai_reads_three_kinds_and_writes_none() {
     for kind in sheet["kinds"].as_array().expect("kinds") {
         let name = kind["kind"].as_str().expect("key");
         // an AI may read what the three kinds show it (the sees rule still judges membership); a read mark is the reader's own
-        let ceiling = if name == "read-mark" { "no" } else { "read" };
+        let ceiling = match name {
+            "read-mark" => "no",
+            "draft" => "write",
+            _ => "read",
+        };
         assert_eq!(
             kind["ai_access"].as_str(),
             Some(ceiling),

@@ -47,6 +47,13 @@ impl Keyed for MessageSend {
     }
 }
 
+/// What is said: the body, the message it answers and the read-only mark of a text an AI wrote.
+pub(super) struct Text<'a> {
+    pub(super) body: &'a str,
+    pub(super) reply_to: Option<&'a str>,
+    pub(super) ai_marked: bool,
+}
+
 /// The ONE write of a message: the author is `author`, the delivery is the one record. The caller has checked the stay, the reply and the
 /// body. Shared by `message.send` and `message.send-many`, so both write a message the same way.
 pub(super) async fn write_message(
@@ -54,10 +61,10 @@ pub(super) async fn write_message(
     kinds: &Kinds,
     conversation: &str,
     author: &str,
-    body: &str,
-    reply_to: Option<&str>,
+    text: &Text<'_>,
     now: &str,
 ) -> Result<String, Refusal> {
+    let (body, reply_to, ai_marked) = (text.body, text.reply_to, text.ai_marked);
     let mut fields = Fields::new();
     fields.insert("context".into(), vec![conversation.to_owned()]);
     if let Some(reply_to) = reply_to {
@@ -69,6 +76,10 @@ pub(super) async fn write_message(
     fields.insert("sent".into(), vec![now.to_owned()]);
     fields.insert("delivery".into(), vec!["sent".into()]);
     fields.insert("encryption".into(), vec!["none".into()]);
+    if ai_marked {
+        // an AI wrote the text (a draft the person sent): the mark is read-only and always shown
+        fields.insert("aiMarked".into(), vec!["true".into()]);
+    }
     let made = unit
         .scoped(&kinds.message)
         .write(vec![Write::create(fields)])
@@ -90,52 +101,73 @@ impl Handler<HostUnit> for MessageSend {
                 return Err(bad(format!("`body` is longer than {MAX_BODY} characters")));
             }
             let me = caller_person(sent)?;
-            // a conversation the caller is not in answers like one that is not there
-            if !is_member(unit, &self.kinds.membership, conversation, &me).await? {
-                return Err(not_a_participant(conversation));
-            }
-            if let Some(reply_to) = given.one("inReplyTo") {
-                let original = unit
-                    .scoped(&self.kinds.message)
-                    .get(reply_to)
-                    .await?
-                    .filter(|m| !m.trashed)
-                    .ok_or_else(|| unknown("message", reply_to))?;
-                if !original
-                    .fields
-                    .get("context")
-                    .is_some_and(|v| v.iter().any(|c| c == conversation))
-                {
-                    return Err(bad("`inReplyTo` is a message of another conversation"));
-                }
-            }
-            // a talk between two people: the other person may have blocked the caller (or the caller them) since it began
-            let stays = open_stays(unit, conversation).await?;
-            if stays.len() == 2 {
-                let others: Vec<String> = stays
-                    .into_iter()
-                    .map(|s| s.person)
-                    .filter(|p| *p != me)
-                    .collect();
-                self.guard.allow_all(&me, &others).await?;
-            }
-            if !self.budget.take(&me, sent.at().millis(), 1) {
-                return Err(rate_exceeded());
-            }
-            let id = write_message(
-                unit,
-                &self.kinds,
-                conversation,
-                &me,
+            let text = Text {
                 body,
-                given.one("inReplyTo"),
-                &time_text(sent.at())?,
-            )
-            .await?;
+                reply_to: given.one("inReplyTo"),
+                ai_marked: false,
+            };
+            let id = self.deliver(unit, sent, &me, conversation, &text).await?;
             let mut done = Applied::default();
             done.record = id;
             "message-sent".clone_into(&mut done.text);
             Ok(done)
         })
+    }
+}
+
+impl MessageSend {
+    /// Every check of a send and the ONE write: the caller is a participant, the reply is of the same conversation, a talk of two asks the
+    /// guard of the pairs, the budget is spent, then the message is written with `me` as author. Shared by `message.send` and
+    /// `draft.send`, so a refusal of one is the refusal of the other.
+    pub(super) async fn deliver(
+        &self,
+        unit: &HostUnit,
+        sent: &Stamped,
+        me: &str,
+        conversation: &str,
+        text: &Text<'_>,
+    ) -> Result<String, Refusal> {
+        // a conversation the caller is not in answers like one that is not there
+        if !is_member(unit, &self.kinds.membership, conversation, me).await? {
+            return Err(not_a_participant(conversation));
+        }
+        if let Some(reply_to) = text.reply_to {
+            let original = unit
+                .scoped(&self.kinds.message)
+                .get(reply_to)
+                .await?
+                .filter(|m| !m.trashed)
+                .ok_or_else(|| unknown("message", reply_to))?;
+            if !original
+                .fields
+                .get("context")
+                .is_some_and(|v| v.iter().any(|c| c == conversation))
+            {
+                return Err(bad("`inReplyTo` is a message of another conversation"));
+            }
+        }
+        // a talk between two people: the other person may have blocked the caller (or the caller them) since it began
+        let stays = open_stays(unit, conversation).await?;
+        if stays.len() == 2 {
+            let others: Vec<String> = stays
+                .into_iter()
+                .map(|s| s.person)
+                .filter(|p| p != me)
+                .collect();
+            self.guard.allow_all(me, &others).await?;
+        }
+        if !self.budget.take(me, sent.at().millis(), 1) {
+            return Err(rate_exceeded());
+        }
+        let id = write_message(
+            unit,
+            &self.kinds,
+            conversation,
+            me,
+            text,
+            &time_text(sent.at())?,
+        )
+        .await?;
+        Ok(id)
     }
 }

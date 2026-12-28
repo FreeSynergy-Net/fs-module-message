@@ -22,7 +22,7 @@ fn a_native_open_to_an_ai_is_refused_when_the_host_starts() {
 fn the_object_of_every_word_is_the_kind_of_its_key_prefix() {
     let world = common::world();
     let facts = fs_messages_natives::facts(&world.hosted, None).expect("facts");
-    assert_eq!(facts.len(), 8);
+    assert_eq!(facts.len(), 10);
     for fact in &facts {
         let key = fact.key.to_string();
         let prefix = key.split('.').next().expect("a prefix");

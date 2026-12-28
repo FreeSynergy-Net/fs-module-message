@@ -213,10 +213,39 @@ pub fn stamped(
     )
 }
 
+/// A command stamped as an AI seat of `who` sent it (the door's stamp `Ai`; the person is the one who started the seat).
+pub fn stamped_ai(who: &PersonRef, key: &str, object: &str, args: &[(&str, &str)]) -> Stamped {
+    let mut c = Command::new(
+        KindName::parse(object).unwrap(),
+        "Create",
+        &CommandKey::parse(key).unwrap(),
+    );
+    for (path, text) in args {
+        c = c.arg(path, text);
+    }
+    c.stamped_by_connection(
+        context(who, Actor::Bot).started_by(fs_kernel_interfaces::module::Initiator::Ai),
+        Utc::from_millis(
+            1_700_000_000_000 + TICK.fetch_add(1000, std::sync::atomic::Ordering::SeqCst),
+        ),
+    )
+}
+
 impl World {
     /// A word asked by the owner as a person.
     pub fn run(&self, key: &str, object: &str, args: &[(&str, &str)]) -> Result<Applied, Refusal> {
         self.run_as(&self.owner, Actor::Person, key, object, args)
+    }
+
+    /// The word as an AI seat started by the owner asks it.
+    pub fn run_ai(
+        &self,
+        key: &str,
+        object: &str,
+        args: &[(&str, &str)],
+    ) -> Result<Applied, Refusal> {
+        let handler = Parts::handlers(&self.host).get(key).expect("a handler");
+        rt().block_on(handler.run(&self.unit, &stamped_ai(&self.owner, key, object, args)))
     }
 
     pub fn run_as(

@@ -16,7 +16,7 @@ use fs_record_words::RecordUnit as _;
 
 use super::conversation_create::person_reference;
 use super::made::{Leftover, make_conversation};
-use super::message_send::write_message;
+use super::message_send::{Text, write_message};
 use super::stays::open_stays;
 use crate::Kinds;
 use crate::errors::{bad, refuse};
@@ -152,8 +152,11 @@ impl HostDelivery<'_> {
             self.kinds,
             &conversation,
             self.me,
-            body,
-            None,
+            &Text {
+                body,
+                reply_to: None,
+                ai_marked: false,
+            },
             self.now,
         )
         .await?;

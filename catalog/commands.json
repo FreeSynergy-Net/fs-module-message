@@ -237,6 +237,66 @@
           "type": "multilineText"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "draft.create",
+      "help": {
+        "text": "message.help.draft-create",
+        "topic": "message-draft-create"
+      },
+      "label": "message.cmd.draft-create",
+      "object": "Draft",
+      "params": [
+        {
+          "hint": "message.hint.conversation",
+          "label": "message.param.conversation",
+          "order": 1,
+          "path": "conversation",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.body",
+          "label": "message.param.body",
+          "order": 2,
+          "path": "body",
+          "required": true,
+          "type": "multilineText"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "draft.send",
+      "help": {
+        "text": "message.help.draft-send",
+        "topic": "message-draft-send"
+      },
+      "label": "message.cmd.draft-send",
+      "object": "Draft",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.seen",
+          "label": "message.param.seen",
+          "order": 2,
+          "path": "seen",
+          "required": true,
+          "type": "text"
+        }
+      ]
     }
   ],
   "contract": "messages",
@@ -293,7 +353,7 @@
           "version": 1
         }
       ],
-      "standard": "message"
+      "standard": "messages"
     },
     {
       "ai_access": "read",
@@ -347,7 +407,7 @@
         }
       ],
       "sets": [],
-      "standard": "message"
+      "standard": "messages"
     },
     {
       "ai_access": "read",
@@ -459,7 +519,7 @@
           "version": 1
         }
       ],
-      "standard": "message",
+      "standard": "messages",
       "words": [
         {
           "ask": "message.ask.delete",
@@ -501,7 +561,54 @@
         }
       ],
       "sets": [],
-      "standard": "message"
+      "standard": "messages"
+    },
+    {
+      "ai_access": "write",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.draft.conversation",
+          "name": "conversation",
+          "read_only": true,
+          "required": true,
+          "target": "Conversation"
+        },
+        {
+          "basic": "reference",
+          "label": "message.draft.for",
+          "name": "for",
+          "read_only": true,
+          "required": true,
+          "target": "Person"
+        },
+        {
+          "basic": "multilineText",
+          "label": "message.draft.body",
+          "name": "body",
+          "read_only": true,
+          "required": true
+        },
+        {
+          "basic": "flag",
+          "label": "message.draft.ai-written",
+          "name": "aiWritten",
+          "read_only": true
+        }
+      ],
+      "kind": "draft",
+      "label": "message.draft",
+      "names": "body",
+      "object": "Draft",
+      "sees": [
+        {
+          "by": "self",
+          "who": "for"
+        }
+      ],
+      "sets": [],
+      "standard": "messages"
     }
   ],
   "module": "messages",

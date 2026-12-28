@@ -1,4 +1,4 @@
-//! The eight words of the module: their declaration (key, object, activity) and the handlers that serve them.
+//! The ten words of the module: their declaration (key, object, activity) and the handlers that serve them.
 //!
 //! Pattern: Registry (one list of the natives, so the host and the tests declare and serve the same words).
 
@@ -8,8 +8,8 @@ use fs_kernel_types::CheckedName as _;
 use fs_object_host::{AiCeilings, HostUnit, HostedKind};
 
 use super::{
-    AddParticipant, ConversationCreate, MarkRead, MarkUnread, MessageEdit, MessageSend,
-    RemoveParticipant, SendMany,
+    AddParticipant, ConversationCreate, DraftCreate, DraftSend, MarkRead, MarkUnread, MessageEdit,
+    MessageSend, RemoveParticipant, SendMany,
 };
 use crate::Kinds;
 use crate::errors::refuse;
@@ -22,8 +22,8 @@ struct Word {
     activity: &'static str,
 }
 
-/// The eight words as `commands.toml` says them.
-const WORDS: [Word; 8] = [
+/// The ten words as `commands.toml` says them.
+const WORDS: [Word; 10] = [
     Word {
         key: "conversation.create",
         activity: "Create",
@@ -56,9 +56,17 @@ const WORDS: [Word; 8] = [
         key: "message.edit",
         activity: "Update",
     },
+    Word {
+        key: "draft.create",
+        activity: "Create",
+    },
+    Word {
+        key: "draft.send",
+        activity: "Create",
+    },
 ];
 
-/// The facts of the eight words the module answers itself, to declare next to the words of its kinds. The object of each word is the kind of the
+/// The facts of the ten words the module answers itself, to declare next to the words of its kinds. The object of each word is the kind of the
 /// key prefix (the sheet says it once); the AI bar is the one of that kind: a word an AI may not send under the `ai_access` of its kind is
 /// declared `Barred`, as the host asks of a native that replaces a generic word (`host.start.native-weaker`).
 ///
@@ -95,6 +103,11 @@ pub fn facts(
             if ceilings.is_none_or(|c| !c.opens_word(&object, name)) {
                 fact.ai = AiAccess::Barred;
             }
+            // sending a draft is the person's own act: no ceiling opens it to an AI
+            if word.key == "draft.send" {
+                fact.human_only = true;
+                fact.ai = AiAccess::Barred;
+            }
             Ok(fact)
         })
         .collect()
@@ -105,6 +118,7 @@ pub fn facts(
 #[must_use]
 pub fn handlers(kinds: &Kinds, limits: &Limits, guard: &Guard) -> Vec<Box<dyn Handler<HostUnit>>> {
     let budget = Budget::of(limits);
+    let send = MessageSend::over(kinds.clone(), budget.clone(), guard.clone());
     vec![
         Box::new(ConversationCreate::over(kinds.clone(), guard.clone())),
         Box::new(MessageSend::over(
@@ -123,5 +137,7 @@ pub fn handlers(kinds: &Kinds, limits: &Limits, guard: &Guard) -> Vec<Box<dyn Ha
         Box::new(MessageEdit::over(kinds.clone())),
         Box::new(AddParticipant::over(kinds.clone(), guard.clone())),
         Box::new(RemoveParticipant::over(kinds.clone())),
+        Box::new(DraftCreate::over(kinds.clone())),
+        Box::new(DraftSend::over(kinds.clone(), send)),
     ]
 }

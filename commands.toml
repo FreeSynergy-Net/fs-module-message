@@ -88,6 +88,22 @@ field = [
   { name = "reader", basic = "reference", target = "Person", required = true, read_only = true, label = "message.read-mark.reader" },
 ]
 
+[[kinds]]
+kind = "draft"
+object = "Draft"
+names = "body"
+label = "message.draft"
+ai_access = "write"
+sees = [{ by = "self", who = "for" }]
+sets = []
+# a text an AI seat (or the person) prepared for ONE person; it is no message and no recipient sees it; written only by `draft.create` (the `for` person is the connection's person, never an argument) and sent only by `draft.send` (the person's own act, which names the revision it saw); the host words are closed (sets = []).
+field = [
+  { name = "conversation", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.draft.conversation" },
+  { name = "for", basic = "reference", target = "Person", required = true, read_only = true, label = "message.draft.for" },
+  { name = "body", basic = "multilineText", required = true, read_only = true, label = "message.draft.body" },
+  { name = "aiWritten", basic = "flag", read_only = true, label = "message.draft.ai-written" },
+]
+
 [[commands]]
 capability = "conversation.create"
 object = "Conversation"
@@ -284,3 +300,53 @@ required = true
 order = 2
 label = "message.param.body"
 hint = "message.hint.body"
+
+[[commands]]
+capability = "draft.create"
+object = "Draft"
+activity = "Create"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.draft-create"
+help = { "topic" = "message-draft-create", "text" = "message.help.draft-create" }
+
+[[commands.params]]
+path = "conversation"
+type = "reference"
+required = true
+order = 1
+label = "message.param.conversation"
+hint = "message.hint.conversation"
+
+[[commands.params]]
+path = "body"
+type = "multilineText"
+required = true
+order = 2
+label = "message.param.body"
+hint = "message.hint.body"
+
+[[commands]]
+capability = "draft.send"
+object = "Draft"
+activity = "Create"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.draft-send"
+help = { "topic" = "message-draft-send", "text" = "message.help.draft-send" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"
+
+[[commands.params]]
+path = "seen"
+type = "text"
+required = true
+order = 2
+label = "message.param.seen"
+hint = "message.hint.seen"

@@ -1,4 +1,4 @@
-//! The four kinds of the sheet as the natives need them: found by their key once, at start.
+//! The five kinds of the sheet as the natives need them: found by their key once, at start.
 //!
 //! Pattern: Registry (the kinds are looked up by key once and handed to every word).
 
@@ -23,6 +23,7 @@ pub struct Kinds {
     pub(crate) membership: ResolvedKind,
     pub(crate) message: ResolvedKind,
     pub(crate) read_mark: ResolvedKind,
+    pub(crate) draft: ResolvedKind,
 }
 
 impl Kinds {
@@ -43,6 +44,7 @@ impl Kinds {
             membership: find("membership")?,
             message: find("message")?,
             read_mark: find("read-mark")?,
+            draft: find("draft")?,
         })
     }
 }
