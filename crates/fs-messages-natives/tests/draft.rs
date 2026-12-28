@@ -4,7 +4,7 @@
 mod common;
 
 use common::chat::{bodies, other};
-use common::{World, person, world};
+use common::{World, person, world, world_policed};
 use fs_kernel_types::BasicValue as _;
 use fs_objects::ObjectId;
 
@@ -26,7 +26,7 @@ fn revision_of(w: &World, draft: &str) -> String {
 
 #[test]
 fn an_ai_drafts_and_the_person_sends_it_as_their_own_marked_message() {
-    let w = world();
+    let w = world_policed();
     let c = talk(&w);
     let draft = w
         .run_ai(
@@ -62,7 +62,7 @@ fn an_ai_drafts_and_the_person_sends_it_as_their_own_marked_message() {
 
 #[test]
 fn an_ai_never_sends_a_draft() {
-    let w = world();
+    let w = world_policed();
     let c = talk(&w);
     let draft = w
         .run_ai(

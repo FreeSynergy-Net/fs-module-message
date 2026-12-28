@@ -100,7 +100,19 @@ pub fn world_with(limits: &Limits) -> World {
 
 /// The same world with the guard of the pairs given (`None`: no guard attached, the words that need one refuse).
 pub fn world_guarded(limits: &Limits, fake: Option<Arc<FakeGuard>>) -> World {
-    built(limits, fake, false).expect("the host starts")
+    built(limits, fake, false, false).expect("the host starts")
+}
+
+/// The same world, started under the policy of the sheet (its `sees` rules and `ai_access` ceilings) as the service starts the host:
+/// an AI seat is heard there, and only the owner is a known reader (another person is refused at the door of `sees`).
+pub fn world_policed() -> World {
+    built(
+        &Limits::shipped(),
+        Some(Arc::new(FakeGuard::default())),
+        false,
+        true,
+    )
+    .expect("the host starts")
 }
 
 /// The world whose natives declare themselves OPEN to an AI (weaker than the `ai_access` of their kind): the host must refuse to start.
@@ -109,6 +121,7 @@ pub fn start_with_open_natives() -> Result<World, fs_object_host::StartProblem> 
         &Limits::shipped(),
         Some(Arc::new(FakeGuard::default())),
         true,
+        false,
     )
 }
 
@@ -116,6 +129,7 @@ fn built(
     limits: &Limits,
     fake: Option<Arc<FakeGuard>>,
     open_natives: bool,
+    policed: bool,
 ) -> Result<World, fs_object_host::StartProblem> {
     let guard = fake
         .clone()
@@ -142,7 +156,9 @@ fn built(
     // the words the module answers itself: the facts the crate exports (object and AI bar from the sheet)
     // the ceilings are the sheet's own (ai_access of each kind): the path from the sheet to the fact runs in every test world
     let ceilings = sheet.ai_ceilings(&hosted).expect("the ceilings");
-    let mut own = fs_messages_natives::facts(&hosted, Some(&ceilings)).expect("the facts");
+    // a host started closed bars every AI word, so its natives are declared barred too; the policed host opens what the sheet opens
+    let mut own =
+        fs_messages_natives::facts(&hosted, policed.then_some(&ceilings)).expect("the facts");
     if open_natives {
         for fact in &mut own {
             fact.ai = fs_kernel_interfaces::module::AiAccess::Open;
@@ -157,29 +173,40 @@ fn built(
             Box::new(Thread),
             Box::new(Search),
         ]);
-    // the policy of the sheet (its `sees` rules and `ai_access` ceilings), as the service that reads the sheet starts the host: a host
-    // started closed would bar every AI word, and a native open to an AI (a draft) would be refused there as weaker than its kind
-    let limits = sheet.part_limits();
-    let policy = sheet
-        .policy(
-            &hosted,
-            &PartKinds::of(&hosted, &limits),
-            &owner.id.canonical(),
-            Arc::new(NoGroups),
-        )
-        .expect("the policy of the sheet");
-    let host = ObjectHost::start_policed(
-        "messages",
-        store,
-        owner.clone(),
-        rights,
-        declared,
-        hosted,
-        &shipped_words(),
-        natives,
-        &limits,
-        policy,
-    )?;
+    let host = if policed {
+        let limits = sheet.part_limits();
+        let policy = sheet
+            .policy(
+                &hosted,
+                &PartKinds::of(&hosted, &limits),
+                &owner.id.canonical(),
+                Arc::new(NoGroups),
+            )
+            .expect("the policy of the sheet");
+        ObjectHost::start_policed(
+            "messages",
+            store,
+            owner.clone(),
+            rights,
+            declared,
+            hosted,
+            &shipped_words(),
+            natives,
+            &limits,
+            policy,
+        )?
+    } else {
+        ObjectHost::start_with(
+            "messages",
+            store,
+            owner.clone(),
+            rights,
+            declared,
+            hosted,
+            &shipped_words(),
+            natives,
+        )?
+    };
     let unit = Parts::unit(&host, &context(&owner, Actor::Person));
     Ok(World {
         guard: fake.unwrap_or_default(),
