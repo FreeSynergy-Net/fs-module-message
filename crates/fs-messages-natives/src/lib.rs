@@ -11,6 +11,7 @@
 // `Refusal` is the one refusal type of the contract; the handlers are async by the trait.
 #![allow(clippy::result_large_err)]
 
+mod ai_gate;
 mod args;
 mod errors;
 mod guard;
@@ -20,6 +21,7 @@ mod natives;
 mod pages;
 mod search;
 
+pub use ai_gate::{AiCheck, AiGate, AiVerdict};
 pub use guard::{Answer, Guard, PairGuard};
 pub use kinds::{COMMANDS, Kinds};
 pub use limits::{Budget, Limits, SHIPPED as SHIPPED_LIMITS};
