@@ -71,3 +71,26 @@ fn the_ceilings_of_the_sheet_decide_which_native_is_open_to_an_ai() {
         "a word of the opened kind is open to an AI"
     );
 }
+
+#[test]
+fn the_shipped_sheet_lets_an_ai_read_the_three_kinds_and_write_none() {
+    use fs_kernel_interfaces::module::Initiator;
+    let world = common::world();
+    let ceilings = common::sheet_ceilings(&world.hosted);
+    for kind in ["Conversation", "Membership", "Message"] {
+        assert!(
+            ceilings.admits_read(kind, Initiator::Ai),
+            "{kind} is read for an AI"
+        );
+        for word in ["send", "create", "edit", "add-participant", "mark-read"] {
+            assert!(
+                !ceilings.admits_write(kind, word, Initiator::Ai),
+                "{kind}.{word} stays barred for an AI"
+            );
+        }
+    }
+    assert!(
+        !ceilings.admits_read("ReadMark", Initiator::Ai),
+        "a read mark is the reader's own: no AI reads it"
+    );
+}

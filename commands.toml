@@ -5,7 +5,7 @@
 #   Message:      extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"]
 # NOT Sensitive, NOT PersonsOnly, NOT Collection (joint Q1/Q3). `sees` per record on EVERY read path: a Message is seen by the participants of its
 # Conversation FROM THEIR JOIN TIME on (M4; unless the adder chose "share history"); a non-participant gets NotFound. Delivery is the ONE Message record, never a copy.
-# AI and bot seats: message.send, conversation.create and the participant words are barred in slice 1 (ai_access = barred; kit row).
+# AI and bot seats (user rules 17.11. and Q68, 28.12.): an AI seat MAY READ (kind ceiling `read` on conversation, membership, message; the `sees` rule still judges membership, and an AI is no participant until the guard's consent head exists, so it reads nothing before that), may draft (card: kind `draft`), and sends only with the person's act (card: `draft.send`). message.send, conversation.create and the participant words stay barred (ai_access = barred; kit rows). read-mark stays `no`.
 # M1: participants are persons (and profiles for remote addresses) only; groups and AI participants are a card.
 module = "messages"
 contract = "messages"
@@ -20,7 +20,7 @@ kind = "conversation"
 object = "Conversation"
 names = "title"
 label = "message.conversation"
-ai_access = "no"
+ai_access = "read"
 sees = [{ by = "membership", of = "conversation", who = "person" }]
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
 # create/delete only through the natives below (the participant rules cannot be skipped); the host words stay for rename (update of `title`) and trash.
@@ -35,7 +35,7 @@ kind = "membership"
 object = "Membership"
 names = "person"
 label = "message.membership"
-ai_access = "no"
+ai_access = "read"
 sees = [{ by = "membership", of = "conversation", who = "person", on = "conversation" }]
 sets = []
 # one STAY of one person in ONE conversation, its own kind in slice 1 (advisor 3, 23.12.: host 0.3.0 has no `owned` parts; moving it to an owned part later is a STORE change, acceptable only because no user data exists).
@@ -54,7 +54,7 @@ kind = "message"
 object = "Message"
 names = "body"
 label = "message.message"
-ai_access = "no"
+ai_access = "read"
 sees = [{ by = "membership", of = "conversation", who = "person", on = "context", at = "sent", from = "joinedAt", until = "leftAt", unless = "sharedHistory" }]
 sets = [{ "set" = "records.trash", "version" = 1 }]
 # `bodyMediaType` words are plain, markdown, html (mapped to the media type at the edge). Created ONLY by message.send (the judge, the AI bar and the author cannot be skipped); the body changes only through `message.edit` (the author's own message; once remote recipients exist it is refused after one of them got the message, M3); delete is the author's act.
