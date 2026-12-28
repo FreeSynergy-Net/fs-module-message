@@ -9,15 +9,14 @@
 )]
 
 pub mod chat;
+mod stamp;
+pub use stamp::{context, stamped, stamped_ai};
 
 use std::sync::Arc;
 
-use fs_kernel_interfaces::module::{
-    Actor, Applied, Caller, CommandFacts, Context, Declaration, Refusal,
-};
-use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
+use fs_kernel_interfaces::module::{Actor, Applied, CommandFacts, Declaration, Refusal};
 use fs_kernel_rights::RightsCatalog;
-use fs_kernel_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use fs_messages_natives::{
     Answer, ConversationList, Guard, Kinds, Limits, PairGuard, Search, Thread, handlers,
 };
@@ -28,8 +27,6 @@ use fs_object_host::{
 use fs_objects::{By, Envelope, ObjectId, Store as _, StoredObject, TursoStore};
 use fs_record_words::{RecordUnit as _, Stored};
 use fs_rpc::handled::Parts;
-
-static TICK: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
 
 pub const COMMANDS: &str = fs_messages_natives::COMMANDS;
 pub const FORMS: &str = include_str!("../../../../catalog/forms.json");
@@ -224,52 +221,6 @@ pub fn sheet_ceilings(hosted: &[fs_object_host::HostedKind]) -> fs_object_host::
         .expect("the sheet")
         .ai_ceilings(hosted)
         .expect("the ceilings")
-}
-
-pub fn context(who: &PersonRef, actor: Actor) -> Context {
-    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
-    Context::from_connection(caller, actor, who.clone())
-}
-
-pub fn stamped(
-    who: &PersonRef,
-    key: &str,
-    object: &str,
-    args: &[(&str, &str)],
-    actor: Actor,
-) -> Stamped {
-    let mut c = Command::new(
-        KindName::parse(object).unwrap(),
-        "Create",
-        &CommandKey::parse(key).unwrap(),
-    );
-    for (path, text) in args {
-        c = c.arg(path, text);
-    }
-    c.stamped_by_connection(
-        context(who, actor),
-        Utc::from_millis(
-            1_700_000_000_000 + TICK.fetch_add(1000, std::sync::atomic::Ordering::SeqCst),
-        ),
-    )
-}
-
-/// A command stamped as an AI seat of `who` sent it (the door's stamp `Ai`; the person is the one who started the seat).
-pub fn stamped_ai(who: &PersonRef, key: &str, object: &str, args: &[(&str, &str)]) -> Stamped {
-    let mut c = Command::new(
-        KindName::parse(object).unwrap(),
-        "Create",
-        &CommandKey::parse(key).unwrap(),
-    );
-    for (path, text) in args {
-        c = c.arg(path, text);
-    }
-    c.stamped_by_connection(
-        context(who, Actor::Bot).started_by(fs_kernel_interfaces::module::Initiator::Ai),
-        Utc::from_millis(
-            1_700_000_000_000 + TICK.fetch_add(1000, std::sync::atomic::Ordering::SeqCst),
-        ),
-    )
 }
 
 impl World {

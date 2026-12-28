@@ -36,7 +36,7 @@ fn an_ai_drafts_and_the_person_sends_it_as_their_own_marked_message() {
         )
         .expect("the AI drafts")
         .record;
-    assert!(bodies(&w, &c).is_empty(), "a draft is no message");
+    assert_eq!(bodies(&w, &c).len(), 0, "a draft is no message");
     let seen = revision_of(&w, &draft);
     let sent = w
         .run("draft.send", "Draft", &[("id", &draft), ("seen", &seen)])
@@ -75,7 +75,7 @@ fn an_ai_never_sends_a_draft() {
     let seen = revision_of(&w, &draft);
     let refused = w.run_ai("draft.send", "Draft", &[("id", &draft), ("seen", &seen)]);
     assert!(refused.is_err(), "an AI seat may not send");
-    assert!(bodies(&w, &c).is_empty());
+    assert_eq!(bodies(&w, &c).len(), 0);
 }
 
 #[test]
@@ -101,7 +101,7 @@ fn a_draft_that_changed_since_the_person_saw_it_is_not_sent() {
         format!("{:?}", refused.kind()).contains("changed"),
         "{refused:?}"
     );
-    assert!(bodies(&w, &c).is_empty());
+    assert_eq!(bodies(&w, &c).len(), 0);
 }
 
 #[test]
