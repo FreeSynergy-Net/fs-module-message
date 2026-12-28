@@ -245,7 +245,7 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [
     {
-      "ai_access": "no",
+      "ai_access": "read",
       "extends": [],
       "fields": [
         {
@@ -296,7 +296,7 @@
       "standard": "message"
     },
     {
-      "ai_access": "no",
+      "ai_access": "read",
       "extends": [],
       "fields": [
         {
@@ -350,7 +350,7 @@
       "standard": "message"
     },
     {
-      "ai_access": "no",
+      "ai_access": "read",
       "extends": [],
       "fields": [
         {
