@@ -22,7 +22,8 @@ use fs_messages_natives::{
     Answer, ConversationList, Guard, Kinds, Limits, PairGuard, Search, Thread, handlers,
 };
 use fs_object_host::{
-    HostRights, HostUnit, JsonSheet, Natives, ObjectHost, SheetSource as _, facts_of, shipped_words,
+    HostRights, HostUnit, JsonSheet, Natives, NoGroups, ObjectHost, PartKinds, SheetSource as _,
+    facts_of, shipped_words,
 };
 use fs_objects::{By, Envelope, ObjectId, Store as _, StoredObject, TursoStore};
 use fs_record_words::{RecordUnit as _, Stored};
@@ -156,7 +157,18 @@ fn built(
             Box::new(Thread),
             Box::new(Search),
         ]);
-    let host = ObjectHost::start_with(
+    // the policy of the sheet (its `sees` rules and `ai_access` ceilings), as the service that reads the sheet starts the host: a host
+    // started closed would bar every AI word, and a native open to an AI (a draft) would be refused there as weaker than its kind
+    let limits = sheet.part_limits();
+    let policy = sheet
+        .policy(
+            &hosted,
+            &PartKinds::of(&hosted, &limits),
+            &owner.id.canonical(),
+            Arc::new(NoGroups),
+        )
+        .expect("the policy of the sheet");
+    let host = ObjectHost::start_policed(
         "messages",
         store,
         owner.clone(),
@@ -165,6 +177,8 @@ fn built(
         hosted,
         &shipped_words(),
         natives,
+        &limits,
+        policy,
     )?;
     let unit = Parts::unit(&host, &context(&owner, Actor::Person));
     Ok(World {
