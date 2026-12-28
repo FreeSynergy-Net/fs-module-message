@@ -19,7 +19,7 @@ use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
 use fs_kernel_rights::RightsCatalog;
 use fs_kernel_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
 use fs_messages_natives::{
-    Answer, ConversationList, Guard, Kinds, Limits, PairGuard, Thread, handlers,
+    Answer, ConversationList, Guard, Kinds, Limits, PairGuard, Search, Thread, handlers,
 };
 use fs_object_host::{
     HostRights, HostUnit, JsonSheet, Natives, ObjectHost, SheetSource as _, facts_of, shipped_words,
@@ -151,7 +151,11 @@ fn built(
     let declared = Declaration::of(facts).expect("a declaration");
     let natives = Natives::of(handlers(&kinds, limits, &guard), sheet.declared_params())
         .with_projections(sheet.projections(&hosted).expect("the projections"))
-        .with_pages(vec![Box::new(ConversationList), Box::new(Thread)]);
+        .with_pages(vec![
+            Box::new(ConversationList),
+            Box::new(Thread),
+            Box::new(Search),
+        ]);
     let host = ObjectHost::start_with(
         "messages",
         store,

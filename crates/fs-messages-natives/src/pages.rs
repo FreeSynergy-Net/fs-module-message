@@ -29,11 +29,11 @@ pub struct ConversationList;
 /// The messages of one conversation, the oldest first.
 pub struct Thread;
 
-fn kind(object: &str) -> Result<KindName, Refusal> {
+pub(crate) fn kind(object: &str) -> Result<KindName, Refusal> {
     KindName::parse(object).map_err(|_| refuse("internal", 500, "no kind name"))
 }
 
-fn field<'a>(record: &'a HostRecord, name: &str) -> Option<&'a str> {
+pub(crate) fn field<'a>(record: &'a HostRecord, name: &str) -> Option<&'a str> {
     record
         .stored
         .fields
@@ -59,7 +59,7 @@ fn place_of(cursor: &str) -> Result<usize, Refusal> {
 }
 
 /// The ids of the messages the reader has marked read (the host shows a mark to its reader only).
-async fn read_by_reader(unit: &HostUnit) -> Result<BTreeSet<String>, Refusal> {
+pub(crate) async fn read_by_reader(unit: &HostUnit) -> Result<BTreeSet<String>, Refusal> {
     let marks = kind(READ_MARK)?;
     let mut ids = BTreeSet::new();
     let mut from = None;
@@ -77,7 +77,7 @@ async fn read_by_reader(unit: &HostUnit) -> Result<BTreeSet<String>, Refusal> {
     }
 }
 
-async fn every(unit: &HostUnit, object: &str) -> Result<Vec<HostRecord>, Refusal> {
+pub(crate) async fn every(unit: &HostUnit, object: &str) -> Result<Vec<HostRecord>, Refusal> {
     let kind = kind(object)?;
     let mut all = Vec::new();
     let mut from = None;
@@ -91,11 +91,11 @@ async fn every(unit: &HostUnit, object: &str) -> Result<Vec<HostRecord>, Refusal
     }
 }
 
-fn sent_of(message: &HostRecord) -> &str {
+pub(crate) fn sent_of(message: &HostRecord) -> &str {
     field(message, "sent").unwrap_or("")
 }
 
-fn paged(rows: Vec<RecordView>, q: &PageQuery) -> Result<Page, Refusal> {
+pub(crate) fn paged(rows: Vec<RecordView>, q: &PageQuery) -> Result<Page, Refusal> {
     let from = place_of(&q.cursor)?;
     let total = rows.len();
     let mut page = Page::default();
