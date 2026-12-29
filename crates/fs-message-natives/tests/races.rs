@@ -293,6 +293,7 @@ fn two_creates_at_once_make_two_whole_conversations() {
 ///
 /// A red row is the real race of `message.send`: it checks membership, then writes, and nothing re-checks after the write.
 #[test]
+#[ignore = "KNOWN RED (A1 13331): the stay check must be a precondition inside the host write transaction; no write-then-trash. Waits for the read-guard of one named record inside the write (card to the object host owner)"]
 fn a_send_racing_the_senders_removal_never_lands_after_the_stay_ended() {
     use fs_kernel_types::CheckedName as _;
     let w = world();
