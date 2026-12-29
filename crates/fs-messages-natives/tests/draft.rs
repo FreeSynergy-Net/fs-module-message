@@ -149,3 +149,93 @@ fn a_draft_for_a_conversation_the_voucher_is_not_in_is_refused() {
         "a person outside the conversation cannot draft into it"
     );
 }
+
+#[test]
+fn the_person_edits_an_ai_draft_before_sending_and_the_mark_stays() {
+    let w = world_policed();
+    let c = talk(&w);
+    let draft = w
+        .run_ai(
+            "draft.create",
+            "Draft",
+            &[("conversation", &c), ("body", "see you at nine")],
+        )
+        .expect("the AI drafts")
+        .record;
+    let seen = revision_of(&w, &draft);
+    w.run(
+        "draft.edit",
+        "Draft",
+        &[("id", &draft), ("body", "see you at ten"), ("seen", &seen)],
+    )
+    .expect("the person edits their draft");
+    // the edit moved the revision: the old one is no longer the one the person saw
+    let stale = w.run("draft.send", "Draft", &[("id", &draft), ("seen", &seen)]);
+    assert!(
+        stale.is_err(),
+        "a send on the revision before the edit is refused"
+    );
+    let seen = revision_of(&w, &draft);
+    let sent = w
+        .run("draft.send", "Draft", &[("id", &draft), ("seen", &seen)])
+        .expect("sent")
+        .record;
+    assert_eq!(bodies(&w, &c), ["see you at ten"]);
+    let message = w.get(&w.kind("message"), &sent).expect("the message");
+    assert_eq!(
+        message
+            .fields
+            .get("aiMarked")
+            .and_then(|v| v.first())
+            .map(String::as_str),
+        Some("true"),
+        "an edited AI text stays marked"
+    );
+}
+
+#[test]
+fn an_ai_never_edits_or_deletes_a_draft() {
+    let w = world_policed();
+    let c = talk(&w);
+    let draft = w
+        .run_ai(
+            "draft.create",
+            "Draft",
+            &[("conversation", &c), ("body", "hello")],
+        )
+        .expect("the AI drafts")
+        .record;
+    let seen = revision_of(&w, &draft);
+    assert!(
+        w.run_ai(
+            "draft.edit",
+            "Draft",
+            &[("id", &draft), ("body", "changed"), ("seen", &seen)]
+        )
+        .is_err()
+    );
+    assert!(
+        w.run_ai("draft.delete", "Draft", &[("id", &draft)])
+            .is_err()
+    );
+}
+
+#[test]
+fn a_deleted_draft_cannot_be_sent() {
+    let w = world();
+    let c = talk(&w);
+    let draft = w
+        .run(
+            "draft.create",
+            "Draft",
+            &[("conversation", &c), ("body", "never mind")],
+        )
+        .expect("the person drafts")
+        .record;
+    let seen = revision_of(&w, &draft);
+    w.run("draft.delete", "Draft", &[("id", &draft)])
+        .expect("the person throws it away");
+    let refused = w.run("draft.send", "Draft", &[("id", &draft), ("seen", &seen)]);
+    assert!(refused.is_err(), "a deleted draft is as good as not there");
+    assert_eq!(bodies(&w, &c).len(), 0);
+}

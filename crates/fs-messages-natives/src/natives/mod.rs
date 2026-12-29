@@ -3,6 +3,7 @@
 
 mod conversation_create;
 mod draft;
+mod draft_own;
 mod made;
 mod mark_read;
 mod mark_unread;
@@ -17,6 +18,7 @@ mod words;
 
 pub use conversation_create::ConversationCreate;
 pub use draft::{DraftCreate, DraftSend};
+pub use draft_own::{DraftDelete, DraftEdit};
 #[cfg(feature = "test-kit")]
 pub use made::{ConversationStore, Failed, Leftover, make_through};
 pub use mark_read::MarkRead;

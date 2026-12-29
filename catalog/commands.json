@@ -297,6 +297,66 @@
           "type": "text"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Update",
+      "call": "FormSource.invoke",
+      "capability": "draft.edit",
+      "help": {
+        "text": "message.help.draft-edit",
+        "topic": "message-draft-edit"
+      },
+      "label": "message.cmd.draft-edit",
+      "object": "Draft",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.body",
+          "label": "message.param.body",
+          "order": 2,
+          "path": "body",
+          "required": true,
+          "type": "multilineText"
+        },
+        {
+          "hint": "message.hint.seen",
+          "label": "message.param.seen",
+          "order": 3,
+          "path": "seen",
+          "required": true,
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Delete",
+      "call": "FormSource.invoke",
+      "capability": "draft.delete",
+      "help": {
+        "text": "message.help.draft-delete",
+        "topic": "message-draft-delete"
+      },
+      "label": "message.cmd.draft-delete",
+      "object": "Draft",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ]
     }
   ],
   "contract": "messages",

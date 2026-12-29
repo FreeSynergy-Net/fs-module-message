@@ -70,6 +70,8 @@ fn the_words_are_the_natives_of_the_note() {
             "conversation.create",
             "conversation.remove-participant",
             "draft.create",
+            "draft.delete",
+            "draft.edit",
             "draft.send",
             "message.edit",
             "message.mark-read",

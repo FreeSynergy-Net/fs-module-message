@@ -24,8 +24,8 @@ pub use guard::{Answer, Guard, PairGuard};
 pub use kinds::{COMMANDS, Kinds};
 pub use limits::{Budget, Limits, SHIPPED as SHIPPED_LIMITS};
 pub use natives::{
-    AddParticipant, ConversationCreate, DraftCreate, DraftSend, MarkRead, MarkUnread, MessageEdit,
-    MessageSend, RemoveParticipant, SendMany, facts, handlers,
+    AddParticipant, ConversationCreate, DraftCreate, DraftDelete, DraftEdit, DraftSend, MarkRead,
+    MarkUnread, MessageEdit, MessageSend, RemoveParticipant, SendMany, facts, handlers,
 };
 pub use pages::{ConversationList, FORM_CONVERSATIONS, FORM_THREAD, Thread};
 pub use search::{FORM_SEARCH, Search};
