@@ -23,7 +23,8 @@ object = "Conversation"
 names = "title"
 label = "message.conversation"
 ai_access = "no"
-# `sees`: NO key on purpose (fail closed: the owner only) until the sheet grammar can say "seen by the members of the group in `participants`" (card in CHECKLIST.md).
+# `sees`: the group form (a record is seen by the effective members of the group named in the required read-only reference `group`); needs the fsp reader with `Sees::Group` and the host clause on every read path.
+sees = [{ group = "group" }]
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
 # create/delete only through the natives below (the participant rules cannot be skipped); the host words stay for rename (update of `title`) and trash.
 field = [
@@ -31,7 +32,7 @@ field = [
   { name = "form", basic = "choice", choices = ["chat", "mail", "comment"], read_only = true, label = "message.conversation.form" },
   { name = "createdBy", basic = "reference", target = "Person", read_only = true, label = "message.conversation.created-by" },
   # The participants ARE a host group of the kind `participants` below: made by the composition root in the same unit as the conversation (the unit-internal group creation is a host card; GuardMember exists), never written by a caller.
-  { name = "participants", basic = "reference", target = "Participants", required = true, read_only = true, label = "message.conversation.participants" },
+  { name = "group", basic = "reference", target = "Participants", required = true, read_only = true, label = "message.conversation.group" },
 ]
 
 [[kinds]]
@@ -57,7 +58,8 @@ object = "Message"
 names = "body"
 label = "message.message"
 ai_access = "no"
-# `sees`: NO key on purpose (fail closed: the owner only); the sender check of message.send is the host precondition GuardMember on the conversation's group, and the read rule "members from their join time" needs the group form of `sees` (card in CHECKLIST.md).
+# `sees`: group form through the conversation (`context`), a member sees only what was sent inside their span (`at`: no shared history by default); the sender check of message.send is the host precondition GuardMember on the conversation group.
+sees = [{ group = "group", context = "context", at = "sent" }]
 sets = [{ "set" = "records.trash", "version" = 1 }]
 # `bodyMediaType` words are plain, markdown, html (mapped to the media type at the edge). Created ONLY by message.send (the judge, the AI bar and the author cannot be skipped); `update` is refused once a remote recipient got it (M3); delete is the author's act.
 field = [
