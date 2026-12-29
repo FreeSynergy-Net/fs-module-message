@@ -239,3 +239,35 @@ fn a_deleted_draft_cannot_be_sent() {
     assert!(refused.is_err(), "a deleted draft is as good as not there");
     assert_eq!(bodies(&w, &c).len(), 0);
 }
+
+#[test]
+fn the_drafts_page_lists_the_readers_drafts_with_the_revision_to_name() {
+    use common::chat::{query, value};
+    use fs_messages_natives::{Drafts, FORM_DRAFTS};
+    use fs_object_host::PageSource as _;
+    let w = world();
+    let c = talk(&w);
+    let draft = w
+        .run(
+            "draft.create",
+            "Draft",
+            &[("conversation", &c), ("body", "later")],
+        )
+        .expect("drafted")
+        .record;
+    let page = common::rt()
+        .block_on(Drafts.page(&w.unit, &query(FORM_DRAFTS, "")))
+        .expect("the page");
+    assert_eq!(page.records.len(), 1);
+    let row = &page.records[0];
+    assert_eq!(value(row, "body"), "later");
+    assert_eq!(value(row, "seen"), revision_of(&w, &draft));
+    // a conversation with no draft shows none
+    let none = common::rt()
+        .block_on(Drafts.page(
+            &w.unit,
+            &query(FORM_DRAFTS, "urn:uuid:00000000-0000-0000-0000-000000000000"),
+        ))
+        .expect("the page");
+    assert_eq!(none.records.len(), 0);
+}

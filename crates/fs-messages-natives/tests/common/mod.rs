@@ -18,7 +18,7 @@ use fs_kernel_interfaces::module::{Actor, Applied, CommandFacts, Declaration, Re
 use fs_kernel_rights::RightsCatalog;
 use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use fs_messages_natives::{
-    Answer, ConversationList, Guard, Kinds, Limits, PairGuard, Search, Thread, handlers,
+    Answer, ConversationList, Drafts, Guard, Kinds, Limits, PairGuard, Search, Thread, handlers,
 };
 use fs_object_host::{
     HostRights, HostUnit, JsonSheet, Natives, NoGroups, ObjectHost, PartKinds, SheetSource as _,
@@ -169,6 +169,7 @@ fn built(
             Box::new(ConversationList),
             Box::new(Thread),
             Box::new(Search),
+            Box::new(Drafts),
         ]);
     let host = if policed {
         let limits = sheet.part_limits();

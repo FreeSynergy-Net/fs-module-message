@@ -12,6 +12,7 @@
 #![allow(clippy::result_large_err)]
 
 mod args;
+mod drafts;
 mod errors;
 mod guard;
 mod kinds;
@@ -20,6 +21,7 @@ mod natives;
 mod pages;
 mod search;
 
+pub use drafts::{Drafts, FORM_DRAFTS};
 pub use guard::{Answer, Guard, PairGuard};
 pub use kinds::{COMMANDS, Kinds};
 pub use limits::{Budget, Limits, SHIPPED as SHIPPED_LIMITS};
