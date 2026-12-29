@@ -1,4 +1,4 @@
-# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership and ReadMark kinds as DATA on the object layer, plus the few natives.
+# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Participants (a group kind), Message and ReadMark kinds as DATA on the object layer, plus the few natives.
 # Design: ideas/NOTE-message-module-kinds.md (JOINT Advisor 3 + Advisor 1, 23.12.2026; musts M1-M4).
 # FACETS (CUT-object-facets): today the sheet keeps the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   Conversation: extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"] (Versioned = card)
@@ -23,32 +23,32 @@ object = "Conversation"
 names = "title"
 label = "message.conversation"
 ai_access = "no"
-sees = [{ by = "memberships", of = "conversation", who = "person" }]
+# `sees`: NO key on purpose (fail closed: the owner only) until the sheet grammar can say "seen by the members of the group in `participants`" (card in CHECKLIST.md).
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
 # create/delete only through the natives below (the participant rules cannot be skipped); the host words stay for rename (update of `title`) and trash.
 field = [
   { name = "title", basic = "text", label = "message.conversation.title" },
   { name = "form", basic = "choice", choices = ["chat", "mail", "comment"], read_only = true, label = "message.conversation.form" },
   { name = "createdBy", basic = "reference", target = "Person", read_only = true, label = "message.conversation.created-by" },
+  # The participants ARE a host group of the kind `participants` below: made by the composition root in the same unit as the conversation (the unit-internal group creation is a host card; GuardMember exists), never written by a caller.
+  { name = "participants", basic = "reference", target = "Participants", required = true, read_only = true, label = "message.conversation.participants" },
 ]
 
 [[kinds]]
-kind = "memberships"
-object = "Membership"
-names = "person"
-label = "message.membership"
+kind = "participants"
+object = "Participants"
+names = "title"
+label = "message.participants"
 ai_access = "no"
-sees = [{ by = "memberships", of = "conversation", who = "person", on = "conversation" }]
+# The group kind of the module (A group is host data: the members, the managers setting and the change log belong to the host, one home). Add, remove and leave are the host group words
+# (member add, member remove, leave) under the host's one manage rule, stated per conversation kind (every participant, or managers only); the module has no word of its own for them.
+# `origin` and `external` are written by the host only; a module unit creates `own` groups only; no nesting (max_depth 1).
 sets = []
-# one STAY of one person in ONE conversation, its own kind in slice 1 (advisor 3, 23.12.: host 0.3.0 has no `owned` parts; moving it to an owned part later is a STORE change, acceptable only because no user data exists).
-# M1 sets = []: every write goes through the natives (create with the conversation, add, remove, leave), so no generic create can forge a membership. M2: at most ONE open stay per (conversation, person); a re-add after leaving is a NEW record with a new joinedAt.
-# M3: `sees` of a membership = the participants of its conversation, no wider, on every read path.
+group = { origin = "origin", external = "external", max_depth = 1 }
 field = [
-  { name = "conversation", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.membership.conversation" },
-  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "message.membership.person" },
-  { name = "joinedAt", basic = "dateTime", read_only = true, label = "message.membership.joined-at" },
-  { name = "leftAt", basic = "dateTime", read_only = true, label = "message.membership.left-at" },
-  { name = "sharedHistory", basic = "flag", read_only = true, label = "message.membership.shared-history" },
+  { name = "title", basic = "text", read_only = true, label = "message.participants.title" },
+  { name = "origin", basic = "choice", choices = ["own", "mirrored"], read_only = true, label = "message.participants.origin" },
+  { name = "external", basic = "text", read_only = true, label = "message.participants.external" },
 ]
 
 [[kinds]]
@@ -57,7 +57,7 @@ object = "Message"
 names = "body"
 label = "message.message"
 ai_access = "no"
-sees = [{ by = "memberships", of = "conversation", who = "person", on = "context", at = "sent", from = "joinedAt", until = "leftAt", unless = "sharedHistory" }]
+# `sees`: NO key on purpose (fail closed: the owner only); the sender check of message.send is the host precondition GuardMember on the conversation's group, and the read rule "members from their join time" needs the group form of `sees` (card in CHECKLIST.md).
 sets = [{ "set" = "records.trash", "version" = 1 }]
 # `bodyMediaType` words are plain, markdown, html (mapped to the media type at the edge). Created ONLY by message.send (the judge, the AI bar and the author cannot be skipped); `update` is refused once a remote recipient got it (M3); delete is the author's act.
 field = [
@@ -112,63 +112,6 @@ type = "text"
 order = 2
 label = "message.param.title"
 hint = "message.hint.title"
-
-[[commands]]
-capability = "conversation.add-participant"
-object = "Conversation"
-activity = "Add"
-access = "write"
-call = "FormSource.invoke"
-label = "message.cmd.add-participant"
-help = { "topic" = "message-add-participant", "text" = "message.help.add-participant" }
-
-[[commands.params]]
-path = "id"
-type = "reference"
-required = true
-order = 1
-label = "message.param.id"
-hint = "message.hint.id"
-
-[[commands.params]]
-path = "person"
-type = "reference"
-required = true
-order = 2
-label = "message.param.person"
-hint = "message.hint.person"
-
-[[commands.params]]
-path = "shareHistory"
-type = "flag"
-order = 3
-label = "message.param.shareHistory"
-hint = "message.hint.shareHistory"
-
-[[commands]]
-capability = "conversation.remove-participant"
-object = "Conversation"
-activity = "Remove"
-access = "write"
-call = "FormSource.invoke"
-label = "message.cmd.remove-participant"
-help = { "topic" = "message-remove-participant", "text" = "message.help.remove-participant" }
-
-[[commands.params]]
-path = "id"
-type = "reference"
-required = true
-order = 1
-label = "message.param.id"
-hint = "message.hint.id"
-
-[[commands.params]]
-path = "person"
-type = "reference"
-required = true
-order = 2
-label = "message.param.person"
-hint = "message.hint.person"
 
 [[commands]]
 capability = "message.send"
