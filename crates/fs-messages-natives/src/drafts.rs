@@ -36,7 +36,7 @@ impl PageSource for Drafts {
                     Value::new("id", &d.stored.id),
                     Value::new("conversation", field(&d, "conversation").unwrap_or("")),
                     Value::new("body", field(&d, "body").unwrap_or("")),
-                    Value::new("aiWritten", field(&d, "aiWritten").unwrap_or("false")),
+                    Value::new("aiWritten", field(&d, "aiWritten").unwrap_or("")),
                     Value::new("seen", &d.stored.revision),
                 ];
                 view
