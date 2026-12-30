@@ -1,4 +1,4 @@
-//! The four kinds of the sheet as the natives need them: found by their key once, at start.
+//! The five kinds of the sheet as the natives need them: found by their key once, at start.
 //!
 //! Pattern: Registry (the kinds are looked up by key once and handed to every word).
 
@@ -15,6 +15,7 @@ pub(crate) const CONVERSATION: &str = "Conversation";
 pub(crate) const MEMBERSHIP: &str = "Membership";
 pub(crate) const MESSAGE: &str = "Message";
 pub(crate) const READ_MARK: &str = "ReadMark";
+pub(crate) const REACTION: &str = "Reaction";
 
 /// The resolved kinds of the module, by what they are.
 #[derive(Clone)]
@@ -23,6 +24,7 @@ pub struct Kinds {
     pub(crate) memberships: ResolvedKind,
     pub(crate) messages: ResolvedKind,
     pub(crate) read_marks: ResolvedKind,
+    pub(crate) reactions: ResolvedKind,
 }
 
 impl Kinds {
@@ -43,6 +45,7 @@ impl Kinds {
             memberships: find("memberships")?,
             messages: find("messages")?,
             read_marks: find("read-marks")?,
+            reactions: find("reactions")?,
         })
     }
 }

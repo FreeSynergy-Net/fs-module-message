@@ -28,7 +28,13 @@ fn the_sheet_has_the_four_kinds() {
     names.sort_unstable();
     assert_eq!(
         names,
-        ["conversations", "memberships", "messages", "read-marks"]
+        [
+            "conversations",
+            "memberships",
+            "messages",
+            "reactions",
+            "read-marks"
+        ]
     );
 }
 
@@ -37,7 +43,7 @@ fn the_owned_and_derived_kinds_have_no_write_words_of_their_own() {
     let sheet = sheet();
     for k in sheet["kinds"].as_array().expect("kinds") {
         let key = k["kind"].as_str().expect("key");
-        if key == "memberships" || key == "read-marks" {
+        if key == "memberships" || key == "read-marks" || key == "reactions" {
             let sets = k.get("sets").and_then(toml::Value::as_array);
             assert!(
                 sets.is_none_or(Vec::is_empty),
@@ -66,8 +72,10 @@ fn the_words_are_the_natives_of_the_note() {
             "message.edit",
             "message.mark-read",
             "message.mark-unread",
+            "message.react",
             "message.send",
             "message.send-many",
+            "message.unreact",
         ]
     );
 }

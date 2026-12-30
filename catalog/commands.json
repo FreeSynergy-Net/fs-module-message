@@ -237,6 +237,66 @@
           "type": "multilineText"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Add",
+      "call": "FormSource.invoke",
+      "capability": "message.react",
+      "help": {
+        "text": "message.help.react",
+        "topic": "message-react"
+      },
+      "label": "message.cmd.react",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.emoji",
+          "label": "message.param.emoji",
+          "order": 2,
+          "path": "emoji",
+          "required": true,
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Remove",
+      "call": "FormSource.invoke",
+      "capability": "message.unreact",
+      "help": {
+        "text": "message.help.unreact",
+        "topic": "message-unreact"
+      },
+      "label": "message.cmd.unreact",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.id",
+          "label": "message.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "message.hint.emoji",
+          "label": "message.param.emoji",
+          "order": 2,
+          "path": "emoji",
+          "required": true,
+          "type": "text"
+        }
+      ]
     }
   ],
   "contract": "message",
@@ -498,6 +558,57 @@
         {
           "by": "self",
           "who": "reader"
+        }
+      ],
+      "sets": [],
+      "standard": "message"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.reaction.message",
+          "name": "message",
+          "read_only": true,
+          "required": true,
+          "target": "Message"
+        },
+        {
+          "basic": "reference",
+          "label": "message.reaction.context",
+          "name": "context",
+          "read_only": true,
+          "required": true,
+          "target": "Conversation"
+        },
+        {
+          "basic": "reference",
+          "label": "message.reaction.actor",
+          "name": "actor",
+          "read_only": true,
+          "required": true,
+          "target": "Person"
+        },
+        {
+          "basic": "text",
+          "label": "message.reaction.emoji",
+          "name": "emoji",
+          "read_only": true,
+          "required": true
+        }
+      ],
+      "kind": "reactions",
+      "label": "message.reaction",
+      "names": "emoji",
+      "object": "Reaction",
+      "sees": [
+        {
+          "by": "memberships",
+          "of": "conversation",
+          "on": "context",
+          "who": "person"
         }
       ],
       "sets": [],

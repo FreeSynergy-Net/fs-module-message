@@ -1,4 +1,4 @@
-//! The five words of the module that are not data. Each is a `Handler<HostUnit>`: it reads and writes through the unit of the host,
+//! The words of the module that are not data. Each is a `Handler<HostUnit>`: it reads and writes through the unit of the host,
 //! never through a store handle of its own.
 
 mod conversation_create;
@@ -10,8 +10,10 @@ mod message_edit;
 mod message_send;
 mod pair_delivery;
 mod participant;
+mod react;
 mod send_many;
 mod stays;
+mod unreact;
 mod words;
 
 pub use conversation_create::ConversationCreate;
@@ -22,5 +24,7 @@ pub use mark_unread::MarkUnread;
 pub use message_edit::MessageEdit;
 pub use message_send::MessageSend;
 pub use participant::{AddParticipant, RemoveParticipant};
+pub use react::MessageReact;
 pub use send_many::SendMany;
+pub use unreact::MessageUnreact;
 pub use words::{WORDS, handlers};

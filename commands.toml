@@ -1,4 +1,4 @@
-# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership and ReadMark kinds as DATA on the object layer, plus the few natives.
+# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership, ReadMark and Reaction kinds as DATA on the object layer, plus the few natives.
 # Design: ideas/NOTE-message-module-kinds.md (JOINT Advisor 3 + Advisor 1, 23.12.2026; musts M1-M4).
 # FACETS (CUT-object-facets): today the sheet keeps the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   Conversation: extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"] (Versioned = card)
@@ -86,6 +86,22 @@ sets = []
 field = [
   { name = "message", basic = "reference", target = "Message", required = true, read_only = true, label = "message.read-mark.message" },
   { name = "reader", basic = "reference", target = "Person", required = true, read_only = true, label = "message.read-mark.reader" },
+]
+
+[[kinds]]
+kind = "reactions"
+object = "Reaction"
+names = "emoji"
+label = "message.reaction"
+ai_access = "no"
+sees = [{ by = "memberships", of = "conversation", who = "person", on = "context" }]
+sets = []
+# one person reacts to one message with one emoji (one per actor and emoji); `sees` = the participants of the conversation of the message (the `context` copy, like a Message); written only by message.react, taken back only by message.unreact; purged with its message and with the actor's forget.
+field = [
+  { name = "message", basic = "reference", target = "Message", required = true, read_only = true, label = "message.reaction.message" },
+  { name = "context", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.reaction.context" },
+  { name = "actor", basic = "reference", target = "Person", required = true, read_only = true, label = "message.reaction.actor" },
+  { name = "emoji", basic = "text", required = true, read_only = true, label = "message.reaction.emoji" },
 ]
 
 [[commands]]
@@ -284,3 +300,53 @@ required = true
 order = 2
 label = "message.param.body"
 hint = "message.hint.body"
+
+[[commands]]
+capability = "message.react"
+object = "Message"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.react"
+help = { "topic" = "message-react", "text" = "message.help.react" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"
+
+[[commands.params]]
+path = "emoji"
+type = "text"
+required = true
+order = 2
+label = "message.param.emoji"
+hint = "message.hint.emoji"
+
+[[commands]]
+capability = "message.unreact"
+object = "Message"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.unreact"
+help = { "topic" = "message-unreact", "text" = "message.help.unreact" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.id"
+hint = "message.hint.id"
+
+[[commands.params]]
+path = "emoji"
+type = "text"
+required = true
+order = 2
+label = "message.param.emoji"
+hint = "message.hint.emoji"
