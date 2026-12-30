@@ -31,6 +31,7 @@ fn the_sheet_has_the_four_kinds() {
         [
             "conversations",
             "memberships",
+            "mentions",
             "messages",
             "reactions",
             "read-marks"
@@ -43,7 +44,7 @@ fn the_owned_and_derived_kinds_have_no_write_words_of_their_own() {
     let sheet = sheet();
     for k in sheet["kinds"].as_array().expect("kinds") {
         let key = k["kind"].as_str().expect("key");
-        if key == "memberships" || key == "read-marks" || key == "reactions" {
+        if key == "memberships" || key == "read-marks" || key == "reactions" || key == "mentions" {
             let sets = k.get("sets").and_then(toml::Value::as_array);
             assert!(
                 sets.is_none_or(Vec::is_empty),

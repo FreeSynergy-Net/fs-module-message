@@ -131,6 +131,13 @@
           "order": 3,
           "path": "inReplyTo",
           "type": "reference"
+        },
+        {
+          "hint": "message.hint.mentions",
+          "label": "message.param.mentions",
+          "order": 4,
+          "path": "mentions",
+          "type": "multilineText"
         }
       ]
     },
@@ -558,6 +565,50 @@
         {
           "by": "self",
           "who": "reader"
+        }
+      ],
+      "sets": [],
+      "standard": "message"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.mention.message",
+          "name": "message",
+          "read_only": true,
+          "required": true,
+          "target": "Message"
+        },
+        {
+          "basic": "reference",
+          "label": "message.mention.context",
+          "name": "context",
+          "read_only": true,
+          "required": true,
+          "target": "Conversation"
+        },
+        {
+          "basic": "reference",
+          "label": "message.mention.person",
+          "name": "person",
+          "read_only": true,
+          "required": true,
+          "target": "Person"
+        }
+      ],
+      "kind": "mentions",
+      "label": "message.mention",
+      "names": "person",
+      "object": "Mention",
+      "sees": [
+        {
+          "by": "memberships",
+          "of": "conversation",
+          "on": "context",
+          "who": "person"
         }
       ],
       "sets": [],

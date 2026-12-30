@@ -10,6 +10,7 @@ use fs_object_host::HostUnit;
 use fs_record_words::{Fields, RecordUnit as _, Write};
 
 use super::member::{caller_person, is_member};
+use super::mentions;
 use super::stays::open_stays;
 use crate::Kinds;
 use crate::args::{Given, set_level};
@@ -21,7 +22,7 @@ const KEY: &str = "message.send";
 /// The longest body of one message, in characters.
 pub const MAX_BODY: usize = 20_000;
 
-/// `message.send {conversation, body, inReplyTo?}`.
+/// `message.send {conversation, body, inReplyTo?, mentions?}`.
 pub struct MessageSend {
     kinds: Kinds,
     budget: Budget,
@@ -81,7 +82,7 @@ impl Handler<HostUnit> for MessageSend {
         Box::pin(async move {
             let c = &sent.command().what;
             set_level(c)?;
-            let given = Given::of(c, &["conversation", "body", "inReplyTo"], &[])?;
+            let given = Given::of(c, &["conversation", "body", "inReplyTo", "mentions"], &[])?;
             let conversation = given
                 .one("conversation")
                 .ok_or_else(|| bad("`conversation` is needed"))?;
@@ -109,6 +110,8 @@ impl Handler<HostUnit> for MessageSend {
                     return Err(bad("`inReplyTo` is a message of another conversation"));
                 }
             }
+            let mentioned = mentions::parse(given.one("mentions"))?;
+            mentions::check(unit, &self.kinds, conversation, &mentioned).await?;
             // a talk between two people: the other person may have blocked the caller (or the caller them) since it began
             let stays = open_stays(unit, conversation).await?;
             if stays.len() == 2 {
@@ -132,6 +135,7 @@ impl Handler<HostUnit> for MessageSend {
                 &time_text(sent.at())?,
             )
             .await?;
+            mentions::write(unit, &self.kinds, conversation, &id, &mentioned).await?;
             let mut done = Applied::default();
             done.record = id;
             "message-sent".clone_into(&mut done.text);

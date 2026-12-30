@@ -1,4 +1,4 @@
-# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership, ReadMark and Reaction kinds as DATA on the object layer, plus the few natives.
+# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership, Mention, ReadMark and Reaction kinds as DATA on the object layer, plus the few natives.
 # Design: ideas/NOTE-message-module-kinds.md (JOINT Advisor 3 + Advisor 1, 23.12.2026; musts M1-M4).
 # FACETS (CUT-object-facets): today the sheet keeps the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   Conversation: extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"] (Versioned = card)
@@ -86,6 +86,21 @@ sets = []
 field = [
   { name = "message", basic = "reference", target = "Message", required = true, read_only = true, label = "message.read-mark.message" },
   { name = "reader", basic = "reference", target = "Person", required = true, read_only = true, label = "message.read-mark.reader" },
+]
+
+[[kinds]]
+kind = "mentions"
+object = "Mention"
+names = "person"
+label = "message.mention"
+ai_access = "no"
+sees = [{ by = "memberships", of = "conversation", who = "person", on = "context" }]
+sets = []
+# one person named by the author of one message when sending (`mentions` of message.send, one person per line, each a participant of the conversation); `sees` = the participants of the conversation (the `context` copy, like a Message); written only by message.send, never read out of the text by a viewer; purged with its message and with the mentioned person's forget.
+field = [
+  { name = "message", basic = "reference", target = "Message", required = true, read_only = true, label = "message.mention.message" },
+  { name = "context", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.mention.context" },
+  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "message.mention.person" },
 ]
 
 [[kinds]]
@@ -216,6 +231,13 @@ type = "reference"
 order = 3
 label = "message.param.inReplyTo"
 hint = "message.hint.inReplyTo"
+
+[[commands.params]]
+path = "mentions"
+type = "multilineText"
+order = 4
+label = "message.param.mentions"
+hint = "message.hint.mentions"
 
 [[commands]]
 capability = "message.send-many"

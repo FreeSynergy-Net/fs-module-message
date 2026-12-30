@@ -1,4 +1,4 @@
-//! The five kinds of the sheet as the natives need them: found by their key once, at start.
+//! The six kinds of the sheet as the natives need them: found by their key once, at start.
 //!
 //! Pattern: Registry (the kinds are looked up by key once and handed to every word).
 
@@ -22,6 +22,7 @@ pub(crate) const REACTION: &str = "Reaction";
 pub struct Kinds {
     pub(crate) conversations: ResolvedKind,
     pub(crate) memberships: ResolvedKind,
+    pub(crate) mentions: ResolvedKind,
     pub(crate) messages: ResolvedKind,
     pub(crate) read_marks: ResolvedKind,
     pub(crate) reactions: ResolvedKind,
@@ -43,6 +44,7 @@ impl Kinds {
         Ok(Self {
             conversations: find("conversations")?,
             memberships: find("memberships")?,
+            mentions: find("mentions")?,
             messages: find("messages")?,
             read_marks: find("read-marks")?,
             reactions: find("reactions")?,
