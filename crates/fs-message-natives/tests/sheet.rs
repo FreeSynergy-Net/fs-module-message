@@ -82,6 +82,7 @@ fn the_words_are_the_natives_of_the_note() {
             "conversation.create",
             "conversation.remove-participant",
             "message.edit",
+            "message.forward",
             "message.mark-read",
             "message.mark-unread",
             "message.pin",

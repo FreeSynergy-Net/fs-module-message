@@ -59,7 +59,32 @@ pub(super) async fn write_message(
     reply_to: Option<&str>,
     now: &str,
 ) -> Result<String, Refusal> {
-    let mut fields = Fields::new();
+    write_message_with(
+        unit,
+        kinds,
+        conversation,
+        author,
+        body,
+        reply_to,
+        now,
+        Fields::new(),
+    )
+    .await
+}
+
+/// [`write_message`] with `extra` fields of the new record (the forward word adds where the message came from).
+#[allow(clippy::too_many_arguments)]
+pub(super) async fn write_message_with(
+    unit: &HostUnit,
+    kinds: &Kinds,
+    conversation: &str,
+    author: &str,
+    body: &str,
+    reply_to: Option<&str>,
+    now: &str,
+    extra: Fields,
+) -> Result<String, Refusal> {
+    let mut fields = extra;
     fields.insert("context".into(), vec![conversation.to_owned()]);
     if let Some(reply_to) = reply_to {
         fields.insert("inReplyTo".into(), vec![reply_to.to_owned()]);
@@ -75,6 +100,31 @@ pub(super) async fn write_message(
         .write(vec![Write::create(fields)])
         .await?;
     Ok(made.object)
+}
+
+/// What stands between a caller who is in `conversation` and a new message there: the guard of the pairs for a talk of two (a block that
+/// came after the talk began still stops it) and one place of the send budget. Shared by `message.send` and `message.forward`.
+pub(super) async fn gate_into(
+    unit: &HostUnit,
+    guard: &Guard,
+    budget: &Budget,
+    me: &str,
+    conversation: &str,
+    at_millis: i64,
+) -> Result<(), Refusal> {
+    let stays = open_stays(unit, conversation).await?;
+    if stays.len() == 2 {
+        let others: Vec<String> = stays
+            .into_iter()
+            .map(|s| s.person)
+            .filter(|p| p != me)
+            .collect();
+        guard.allow_all(me, &others).await?;
+    }
+    if !budget.take(me, at_millis, 1) {
+        return Err(rate_exceeded());
+    }
+    Ok(())
 }
 
 impl Handler<HostUnit> for MessageSend {
@@ -112,19 +162,15 @@ impl Handler<HostUnit> for MessageSend {
             }
             let mentioned = mentions::parse(given.one("mentions"))?;
             mentions::check(unit, &self.kinds, conversation, &mentioned).await?;
-            // a talk between two people: the other person may have blocked the caller (or the caller them) since it began
-            let stays = open_stays(unit, conversation).await?;
-            if stays.len() == 2 {
-                let others: Vec<String> = stays
-                    .into_iter()
-                    .map(|s| s.person)
-                    .filter(|p| *p != me)
-                    .collect();
-                self.guard.allow_all(&me, &others).await?;
-            }
-            if !self.budget.take(&me, sent.at().millis(), 1) {
-                return Err(rate_exceeded());
-            }
+            gate_into(
+                unit,
+                &self.guard,
+                &self.budget,
+                &me,
+                conversation,
+                sent.at().millis(),
+            )
+            .await?;
             let id = write_message(
                 unit,
                 &self.kinds,

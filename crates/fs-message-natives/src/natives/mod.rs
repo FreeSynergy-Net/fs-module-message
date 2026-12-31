@@ -2,6 +2,7 @@
 //! never through a store handle of its own.
 
 mod conversation_create;
+mod forward;
 mod made;
 mod mark_read;
 mod mark_unread;
@@ -21,6 +22,7 @@ mod unreact;
 mod words;
 
 pub use conversation_create::ConversationCreate;
+pub use forward::MessageForward;
 #[cfg(feature = "test-kit")]
 pub use made::{ConversationStore, Failed, Leftover, make_through};
 pub use mark_read::MarkRead;

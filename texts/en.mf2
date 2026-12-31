@@ -100,3 +100,7 @@ message.pin.pinned-by = Pinned by
 message.saved = Saved message
 message.saved.message = Message
 message.saved.person = Saved by
+message.cmd.forward = Forward
+message.help.forward = Passes a message you can see on into a conversation you are in. The new message is yours, and it names who wrote the original. The same rules as for sending apply: a person who cannot be reached safely stops it.
+message.message.forwarded-author = Originally written by
+message.message.forwarded-from = Forwarded from
