@@ -148,11 +148,11 @@ pub async fn check_provider(provider: &dyn MessageProvider, target: &Address, fo
             text: "hello".to_owned(),
         };
         let proof = |to: &Address| {
-            RelayOptIn::from_stored_record(OptInRecord {
-                author: foreign.clone(),
-                source: foreign.clone(),
-                target: to.clone(),
-            })
+            RelayOptIn::from_stored_record(OptInRecord::from_stored_row(
+                foreign.clone(),
+                foreign.clone(),
+                to.clone(),
+            ))
         };
         let relay = |from: &Incoming, to: &Address| Outgoing::relayed("hello", from, proof(to));
         let refused = detail(provider.send(target, &relay(&original, foreign)).await);

@@ -7,15 +7,44 @@
 use crate::Address;
 
 /// The record of an opt-in as the message module stores it: the author agreed that what they wrote in `source` may be relayed to
-/// `target`. Plain data read from the store; it is not yet a proof.
+/// `target`. Plain data read from the store; it is not yet a proof. Made only by the store layer of the message module
+/// ([`OptInRecord::from_stored_row`], a sealed constructor).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OptInRecord {
+    author: Address,
+    source: Address,
+    target: Address,
+}
+
+impl OptInRecord {
+    /// Reads the record from the stored row. Only the store layer of the message module calls it (a sealed constructor, listed in the
+    /// tool's `sealed-constructors.toml`).
+    #[must_use]
+    pub const fn from_stored_row(author: Address, source: Address, target: Address) -> Self {
+        Self {
+            author,
+            source,
+            target,
+        }
+    }
+
     /// Who agreed.
-    pub author: Address,
+    #[must_use]
+    pub const fn author(&self) -> &Address {
+        &self.author
+    }
+
     /// Where the author's text is.
-    pub source: Address,
+    #[must_use]
+    pub const fn source(&self) -> &Address {
+        &self.source
+    }
+
     /// Where the author linked it to go.
-    pub target: Address,
+    #[must_use]
+    pub const fn target(&self) -> &Address {
+        &self.target
+    }
 }
 
 /// What the author of a message agreed to, read from a stored record. The only door that makes one is
@@ -30,7 +59,6 @@ pub struct RelayOptIn {
 impl RelayOptIn {
     /// Turns the stored record of an opt-in into the proof the port takes. Only the store layer of the message module calls it (a
     /// sealed constructor, listed in the tool's `sealed-constructors.toml`); every other caller gets its proof from that layer.
-    #[doc(hidden)]
     #[must_use]
     pub fn from_stored_record(record: OptInRecord) -> Self {
         Self {
