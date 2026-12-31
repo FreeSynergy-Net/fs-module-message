@@ -16,6 +16,9 @@ use crate::args::{Given, set_level};
 use crate::errors::{bad, refuse};
 use crate::kinds::SAVED;
 
+const KEY_SAVE: &str = "message.save";
+const KEY_UNSAVE: &str = "message.unsave";
+
 fn saved_kind() -> Result<KindName, Refusal> {
     KindName::parse(SAVED).map_err(|_| refuse("internal", 500, "SavedMessage is no kind name"))
 }
@@ -35,7 +38,7 @@ impl MessageSave {
 
 impl Keyed for MessageSave {
     fn key(&self) -> &str {
-        "message.save"
+        KEY_SAVE
     }
 }
 
@@ -91,7 +94,7 @@ impl MessageUnsave {
 
 impl Keyed for MessageUnsave {
     fn key(&self) -> &str {
-        "message.unsave"
+        KEY_UNSAVE
     }
 }
 

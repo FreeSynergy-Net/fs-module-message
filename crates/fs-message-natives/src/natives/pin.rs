@@ -20,6 +20,9 @@ use crate::kinds::PIN;
 /// The most pins one conversation holds: a pinboard is a short list of what matters, never the whole talk.
 pub const MOST_PINS: usize = 50;
 
+const KEY_PIN: &str = "message.pin";
+const KEY_UNPIN: &str = "message.unpin";
+
 fn pin_kind() -> Result<KindName, Refusal> {
     KindName::parse(PIN).map_err(|_| refuse("internal", 500, "Pin is no kind name"))
 }
@@ -39,7 +42,7 @@ impl MessagePin {
 
 impl Keyed for MessagePin {
     fn key(&self) -> &str {
-        "message.pin"
+        KEY_PIN
     }
 }
 
@@ -102,7 +105,7 @@ impl MessageUnpin {
 
 impl Keyed for MessageUnpin {
     fn key(&self) -> &str {
-        "message.unpin"
+        KEY_UNPIN
     }
 }
 
