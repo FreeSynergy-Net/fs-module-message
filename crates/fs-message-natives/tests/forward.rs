@@ -33,6 +33,7 @@ fn send_as(w: &World, who: &fs_kernel_types::PersonRef, conversation: &str, body
     .record
 }
 
+#[allow(clippy::result_large_err)]
 fn forward(
     w: &World,
     who: &fs_kernel_types::PersonRef,
