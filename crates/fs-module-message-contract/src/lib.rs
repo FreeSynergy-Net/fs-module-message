@@ -52,7 +52,7 @@ pub use provider_limits::{
     AccountLimits, FetchWait, MAX_FETCH_WAIT_CEILING, MAX_ITEMS_CEILING, MAX_TEXT_CEILING,
 };
 pub use provider_message::{
-    FetchCursor, Fetched, Incoming, OptInRecord, Origin, Outgoing, RelayOptIn, Sent,
+    FetchCursor, Fetched, Incoming, OptInRecord, Origin, Outgoing, Relay, RelayOptIn, Sent,
 };
 pub use report_gate::ReportGate;
 pub use risk_class::{risk_class_of, wire_risk_of};

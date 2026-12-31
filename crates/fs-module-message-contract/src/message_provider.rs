@@ -52,12 +52,10 @@ pub fn check_send(
     if message.text().chars().count() > capabilities.limits().max_text_chars() {
         return Err(body_too_long());
     }
-    if let Origin::Relayed {
-        author,
-        source,
-        opt_in,
-    } = message.origin()
-        && (opt_in.target() != to || opt_in.author() != author || opt_in.source() != source)
+    if let Origin::Relayed(relay) = message.origin()
+        && (relay.opt_in.target() != to
+            || relay.opt_in.author() != &relay.author
+            || relay.opt_in.source() != &relay.source)
     {
         return Err(relay_not_linked());
     }

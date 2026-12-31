@@ -59,21 +59,25 @@ impl RelayOptIn {
     }
 }
 
+/// A message taken from one that arrived: who wrote the original, where, and what the author agreed to. `author` and `source` are those
+/// of the arrived message itself, so the provider can check that the opt-in is the one of THIS message.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Relay {
+    /// Who wrote the original.
+    pub author: Address,
+    /// The conversation it was written in.
+    pub source: Address,
+    /// What the author agreed to.
+    pub opt_in: RelayOptIn,
+}
+
 /// Where the text of an outgoing message comes from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Origin {
     /// The sender wrote it for this target.
     Own,
-    /// Taken from a message that arrived, with the author's opt-in. `author` and `source` are those of the arrived message itself,
-    /// so the provider can check that the opt-in is the one of THIS message.
-    Relayed {
-        /// Who wrote the original.
-        author: Address,
-        /// The conversation it was written in.
-        source: Address,
-        /// What the author agreed to.
-        opt_in: RelayOptIn,
-    },
+    /// Taken from a message that arrived, with the author's opt-in.
+    Relayed(Box<Relay>),
 }
 
 /// A message to send.
@@ -98,11 +102,11 @@ impl Outgoing {
     pub fn relayed(text: impl Into<String>, original: &Incoming, opt_in: RelayOptIn) -> Self {
         Self {
             text: text.into(),
-            origin: Origin::Relayed {
+            origin: Origin::Relayed(Box::new(Relay {
                 author: original.from.clone(),
                 source: original.conversation.clone(),
                 opt_in,
-            },
+            })),
         }
     }
 
