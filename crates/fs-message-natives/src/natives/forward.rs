@@ -11,7 +11,7 @@ use fs_object_host::HostUnit;
 use fs_record_words::Fields;
 
 use super::member::{caller_person, is_member};
-use super::message_send::{gate_into, write_message_with};
+use super::message_send::{MAX_BODY, gate_into, write_message_with};
 use super::seen::seen_message;
 use crate::Kinds;
 use crate::args::{Given, set_level};
@@ -69,6 +69,11 @@ impl Handler<HostUnit> for MessageForward {
                 .get("body")
                 .and_then(|v| v.first())
                 .ok_or_else(|| unknown("message", id))?;
+            if body.chars().count() > MAX_BODY {
+                return Err(bad(format!(
+                    "the message is longer than {MAX_BODY} characters and cannot be forwarded"
+                )));
+            }
             let author = original
                 .fields
                 .get("author")
@@ -86,6 +91,18 @@ impl Handler<HostUnit> for MessageForward {
             let mut extra = Fields::new();
             extra.insert("forwardedFrom".into(), vec![id.to_owned()]);
             extra.insert("forwardedAuthor".into(), vec![author.clone()]);
+            // what the original is stays true of the copy: an AI-marked message is not turned into a person's words, and the media type is kept
+            if original
+                .fields
+                .get("aiMarked")
+                .and_then(|v| v.first())
+                .is_some_and(|t| t == "true")
+            {
+                extra.insert("aiMarked".into(), vec!["true".to_owned()]);
+            }
+            if let Some(media) = original.fields.get("bodyMediaType") {
+                extra.insert("bodyMediaType".into(), media.clone());
+            }
             let made = write_message_with(
                 unit,
                 &self.kinds,

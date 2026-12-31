@@ -196,3 +196,92 @@ fn the_word_takes_only_the_message_and_the_conversation() {
         .unwrap_err();
     assert!(format!("{missing:?}").contains("bad"), "{missing:?}");
 }
+
+/// A message written straight through the unit (what a remote delivery or an AI seat would leave behind): `extra` fields on top of a plain one.
+fn seeded(
+    w: &World,
+    conversation: &str,
+    author: &str,
+    body: &str,
+    extra: &[(&str, &str)],
+) -> String {
+    let mut fields = fs_record_words::Fields::new();
+    for (name, value) in [
+        ("context", conversation),
+        ("author", author),
+        ("body", body),
+        ("bodyMediaType", "plain"),
+        ("sent", "2026-12-31T00:00:00Z"),
+        ("delivery", "sent"),
+        ("encryption", "none"),
+    ] {
+        fields.insert(name.into(), vec![value.to_owned()]);
+    }
+    for (name, value) in extra {
+        fields.insert((*name).into(), vec![(*value).to_owned()]);
+    }
+    use fs_record_words::RecordUnit as _;
+    common::rt()
+        .block_on(
+            w.unit
+                .scoped(&w.kind("messages"))
+                .write(vec![fs_record_words::Write::create(fields)]),
+        )
+        .expect("the message is seeded")
+        .object
+}
+
+#[test]
+fn an_ai_marked_message_stays_ai_marked_when_forwarded() {
+    let w = world();
+    let (first, friend) = talk_with_new(&w);
+    let (second, _) = talk_with_new(&w);
+    let original = seeded(
+        &w,
+        &first,
+        &friend.id.canonical(),
+        "written by a machine",
+        &[("aiMarked", "true")],
+    );
+    let made = forward(&w, &w.owner, &original, &second)
+        .expect("forwarded")
+        .record;
+    assert_eq!(field(&w, &made, "aiMarked").as_deref(), Some("true"));
+    let plain = send_as(&w, &friend, &first, "by a person");
+    let made = forward(&w, &w.owner, &plain, &second)
+        .expect("forwarded")
+        .record;
+    assert_eq!(field(&w, &made, "aiMarked"), None);
+}
+
+#[test]
+fn a_body_longer_than_a_sent_one_is_not_forwarded() {
+    let w = world();
+    let (first, friend) = talk_with_new(&w);
+    let (second, _) = talk_with_new(&w);
+    let long = "x".repeat(20_001);
+    let original = seeded(&w, &first, &friend.id.canonical(), &long, &[]);
+    let refused = forward(&w, &w.owner, &original, &second).unwrap_err();
+    assert!(format!("{refused:?}").contains("bad"), "{refused:?}");
+}
+
+#[test]
+fn the_media_type_of_the_original_is_kept() {
+    let w = world();
+    let (first, friend) = talk_with_new(&w);
+    let (second, _) = talk_with_new(&w);
+    let original = seeded(
+        &w,
+        &first,
+        &friend.id.canonical(),
+        "**bold**",
+        &[("bodyMediaType", "markdown")],
+    );
+    let made = forward(&w, &w.owner, &original, &second)
+        .expect("forwarded")
+        .record;
+    assert_eq!(
+        field(&w, &made, "bodyMediaType").as_deref(),
+        Some("markdown")
+    );
+}

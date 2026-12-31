@@ -91,7 +91,9 @@ pub(super) async fn write_message_with(
     }
     fields.insert("author".into(), vec![author.to_owned()]);
     fields.insert("body".into(), vec![body.to_owned()]);
-    fields.insert("bodyMediaType".into(), vec!["plain".into()]);
+    fields
+        .entry("bodyMediaType".into())
+        .or_insert_with(|| vec!["plain".into()]);
     fields.insert("sent".into(), vec![now.to_owned()]);
     fields.insert("delivery".into(), vec!["sent".into()]);
     fields.insert("encryption".into(), vec!["none".into()]);
