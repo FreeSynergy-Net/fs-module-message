@@ -21,7 +21,7 @@ fn check(dir: &Path, target: &Path, call: &str) -> Output {
         // The harness crate sits outside this repo, so it does not see .cargo/config.toml: name the registry here (the same index string).
         .env(
             "CARGO_REGISTRIES_FREESYNERGY_INDEX",
-            "https://github.com/FreeSynergy-Net/fs-crates",
+            "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/",
         )
         .output()
         .unwrap()
