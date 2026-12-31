@@ -1,4 +1,4 @@
-# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership, Mention, ReadMark and Reaction kinds as DATA on the object layer, plus the few natives.
+# Source of the Message module's catalog (read at start by the object host; catalog/ is generated from this file and committed): the Conversation, Message, Membership, Mention, ReadMark, Reaction, Pin and SavedMessage kinds as DATA on the object layer, plus the few natives.
 # Design: ideas/NOTE-message-module-kinds.md (JOINT Advisor 3 + Advisor 1, 23.12.2026; musts M1-M4).
 # FACETS (CUT-object-facets): today the sheet keeps the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   Conversation: extends = ["Object", "Writable", "Trashable", "Searchable", "Observable", "Linkable"] (Versioned = card)
@@ -117,6 +117,35 @@ field = [
   { name = "context", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.reaction.context" },
   { name = "actor", basic = "reference", target = "Person", required = true, read_only = true, label = "message.reaction.actor" },
   { name = "emoji", basic = "text", required = true, read_only = true, label = "message.reaction.emoji" },
+]
+
+[[kinds]]
+kind = "pins"
+object = "Pin"
+names = "message"
+label = "message.pin"
+ai_access = "no"
+sees = [{ by = "memberships", of = "conversation", who = "person", on = "context" }]
+sets = []
+# one message pinned to its conversation (at most one per message, at most 50 per conversation); `sees` = the participants of the conversation (the `context` copy, like a Message); written only by message.pin, taken away only by message.unpin; purged with its message and with the pinning person's forget.
+field = [
+  { name = "message", basic = "reference", target = "Message", required = true, read_only = true, label = "message.pin.message" },
+  { name = "context", basic = "reference", target = "Conversation", required = true, read_only = true, label = "message.pin.context" },
+  { name = "pinnedBy", basic = "reference", target = "Person", required = true, read_only = true, label = "message.pin.pinned-by" },
+]
+
+[[kinds]]
+kind = "saved-messages"
+object = "SavedMessage"
+names = "message"
+label = "message.saved"
+ai_access = "no"
+sees = [{ by = "self", who = "person" }]
+sets = []
+# one person keeps one message for themself (a bookmark); `sees` = that person only; written only by message.save, taken back only by message.unsave; purged with its message and with the person's forget.
+field = [
+  { name = "message", basic = "reference", target = "Message", required = true, read_only = true, label = "message.saved.message" },
+  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "message.saved.person" },
 ]
 
 [[commands]]
@@ -372,3 +401,71 @@ required = true
 order = 2
 label = "message.param.emoji"
 hint = "message.hint.emoji"
+
+[[commands]]
+capability = "message.pin"
+object = "Message"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.pin"
+help = { "topic" = "message-pin", "text" = "message.help.pin" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.message"
+hint = "message.hint.message"
+
+[[commands]]
+capability = "message.unpin"
+object = "Message"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.unpin"
+help = { "topic" = "message-unpin", "text" = "message.help.unpin" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.message"
+hint = "message.hint.message"
+
+[[commands]]
+capability = "message.save"
+object = "Message"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.save"
+help = { "topic" = "message-save", "text" = "message.help.save" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.message"
+hint = "message.hint.message"
+
+[[commands]]
+capability = "message.unsave"
+object = "Message"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "message.cmd.unsave"
+help = { "topic" = "message-unsave", "text" = "message.help.unsave" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "message.param.message"
+hint = "message.hint.message"

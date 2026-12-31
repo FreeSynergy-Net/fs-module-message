@@ -18,7 +18,7 @@ fn the_sheet_names_the_module() {
 }
 
 #[test]
-fn the_sheet_has_the_four_kinds() {
+fn the_sheet_has_the_eight_kinds() {
     let sheet = sheet();
     let kinds = sheet["kinds"].as_array().expect("kinds");
     let mut names: Vec<&str> = kinds
@@ -33,8 +33,10 @@ fn the_sheet_has_the_four_kinds() {
             "memberships",
             "mentions",
             "messages",
+            "pins",
             "reactions",
-            "read-marks"
+            "read-marks",
+            "saved-messages"
         ]
     );
 }
@@ -44,7 +46,16 @@ fn the_owned_and_derived_kinds_have_no_write_words_of_their_own() {
     let sheet = sheet();
     for k in sheet["kinds"].as_array().expect("kinds") {
         let key = k["kind"].as_str().expect("key");
-        if key == "memberships" || key == "read-marks" || key == "reactions" || key == "mentions" {
+        if [
+            "memberships",
+            "read-marks",
+            "reactions",
+            "mentions",
+            "pins",
+            "saved-messages",
+        ]
+        .contains(&key)
+        {
             let sets = k.get("sets").and_then(toml::Value::as_array);
             assert!(
                 sets.is_none_or(Vec::is_empty),
@@ -73,10 +84,14 @@ fn the_words_are_the_natives_of_the_note() {
             "message.edit",
             "message.mark-read",
             "message.mark-unread",
+            "message.pin",
             "message.react",
+            "message.save",
             "message.send",
             "message.send-many",
+            "message.unpin",
             "message.unreact",
+            "message.unsave",
         ]
     );
 }

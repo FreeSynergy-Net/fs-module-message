@@ -304,6 +304,94 @@
           "type": "text"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Add",
+      "call": "FormSource.invoke",
+      "capability": "message.pin",
+      "help": {
+        "text": "message.help.pin",
+        "topic": "message-pin"
+      },
+      "label": "message.cmd.pin",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.message",
+          "label": "message.param.message",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Remove",
+      "call": "FormSource.invoke",
+      "capability": "message.unpin",
+      "help": {
+        "text": "message.help.unpin",
+        "topic": "message-unpin"
+      },
+      "label": "message.cmd.unpin",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.message",
+          "label": "message.param.message",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Add",
+      "call": "FormSource.invoke",
+      "capability": "message.save",
+      "help": {
+        "text": "message.help.save",
+        "topic": "message-save"
+      },
+      "label": "message.cmd.save",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.message",
+          "label": "message.param.message",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Remove",
+      "call": "FormSource.invoke",
+      "capability": "message.unsave",
+      "help": {
+        "text": "message.help.unsave",
+        "topic": "message-unsave"
+      },
+      "label": "message.cmd.unsave",
+      "object": "Message",
+      "params": [
+        {
+          "hint": "message.hint.message",
+          "label": "message.param.message",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ]
     }
   ],
   "contract": "message",
@@ -659,6 +747,84 @@
           "by": "memberships",
           "of": "conversation",
           "on": "context",
+          "who": "person"
+        }
+      ],
+      "sets": [],
+      "standard": "message"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.pin.message",
+          "name": "message",
+          "read_only": true,
+          "required": true,
+          "target": "Message"
+        },
+        {
+          "basic": "reference",
+          "label": "message.pin.context",
+          "name": "context",
+          "read_only": true,
+          "required": true,
+          "target": "Conversation"
+        },
+        {
+          "basic": "reference",
+          "label": "message.pin.pinned-by",
+          "name": "pinnedBy",
+          "read_only": true,
+          "required": true,
+          "target": "Person"
+        }
+      ],
+      "kind": "pins",
+      "label": "message.pin",
+      "names": "message",
+      "object": "Pin",
+      "sees": [
+        {
+          "by": "memberships",
+          "of": "conversation",
+          "on": "context",
+          "who": "person"
+        }
+      ],
+      "sets": [],
+      "standard": "message"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "message.saved.message",
+          "name": "message",
+          "read_only": true,
+          "required": true,
+          "target": "Message"
+        },
+        {
+          "basic": "reference",
+          "label": "message.saved.person",
+          "name": "person",
+          "read_only": true,
+          "required": true,
+          "target": "Person"
+        }
+      ],
+      "kind": "saved-messages",
+      "label": "message.saved",
+      "names": "message",
+      "object": "SavedMessage",
+      "sees": [
+        {
+          "by": "self",
           "who": "person"
         }
       ],
