@@ -8,6 +8,7 @@ use fs_kernel_interfaces::module::Actor;
 use fs_kernel_types::BasicValue as _;
 use fs_message_natives::Limits;
 use fs_objects::ObjectId;
+use fs_record_words::RecordUnit as _;
 use std::sync::Arc;
 
 /// A conversation of `w.owner` with a new person; the conversation and the person.
@@ -220,7 +221,6 @@ fn seeded(
     for (name, value) in extra {
         fields.insert((*name).into(), vec![(*value).to_owned()]);
     }
-    use fs_record_words::RecordUnit as _;
     common::rt()
         .block_on(
             w.unit
