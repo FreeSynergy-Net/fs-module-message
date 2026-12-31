@@ -1,6 +1,6 @@
 //! [`MessageProvider`]: the port of a messaging service, and the rules every provider shares for a send.
 //!
-//! Pattern: Port + Template Method for the shared rules ([`check_send`]): every service implements the four methods, and the same
+//! Pattern: Port + Template Method for the shared rules ([`check_send`], [`check_fetched`]): every service implements the four methods, and the same
 //! rules (shape of the text, address of this service, relay linked, ability given) are applied by every service the same way, defined
 //! once. The port is async like the other ports of this contract; a connection over the synchronous egress door runs the door call on
 //! its own worker and the port stays the same. The fetch wait is bounded by the limits of the account (the door's own limit). No
@@ -10,7 +10,7 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::module::Refusal;
 
 use crate::provider_refusal::{
-    ability_missing, bad_address, body_empty, body_too_long, relay_not_linked,
+    ability_missing, bad_address, body_empty, body_too_long, fetched_refused, relay_not_linked,
 };
 use crate::{
     Ability, Address, Capabilities, FetchCursor, FetchWait, Fetched, Origin, Outgoing, Sent,
@@ -52,10 +52,35 @@ pub fn check_send(
     if message.text().chars().count() > capabilities.limits().max_text_chars() {
         return Err(body_too_long());
     }
-    if let Origin::Relayed(opt_in) = message.origin()
-        && opt_in.target() != to
+    if let Origin::Relayed {
+        author,
+        source,
+        opt_in,
+    } = message.origin()
+        && (opt_in.target() != to || opt_in.author() != author || opt_in.source() != source)
     {
         return Err(relay_not_linked());
+    }
+    Ok(())
+}
+
+/// The rules of a fetch result that hold for every service, applied by every connection BEFORE it hands items up: not more items than
+/// the limits of the account, every text within `max_text_chars`, no control character in an id, and every address of this service.
+pub fn check_fetched(capabilities: &Capabilities, fetched: &Fetched) -> Result<(), Refusal> {
+    let limits = capabilities.limits();
+    if fetched.items.len() > limits.max_items_per_fetch() {
+        return Err(fetched_refused());
+    }
+    let own = capabilities.scheme();
+    for item in &fetched.items {
+        let bad = item.text.chars().count() > limits.max_text_chars()
+            || item.id.is_empty()
+            || item.id.chars().any(char::is_control)
+            || item.conversation.scheme() != own
+            || item.from.scheme() != own;
+        if bad {
+            return Err(fetched_refused());
+        }
     }
     Ok(())
 }

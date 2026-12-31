@@ -12,7 +12,8 @@ use fs_kernel_interfaces::module::Refusal;
 use crate::provider_refusal::{BAD_ADDRESS, BODY_EMPTY, BODY_TOO_LONG, RELAY_NOT_LINKED};
 use crate::{
     Ability, AccountLimits, Address, AddressScheme, Capabilities, CredentialKind, FetchCursor,
-    FetchWait, Fetched, Incoming, MessageProvider, Outgoing, RelayOptIn, Sent, check_send,
+    FetchWait, Fetched, Incoming, MessageProvider, OptInRecord, Outgoing, RelayOptIn, Sent,
+    check_fetched, check_send,
 };
 
 /// A provider of the scheme `fake` that keeps everything in memory.
@@ -91,10 +92,12 @@ impl MessageProvider for FakeProvider {
             .and_then(|cursor| cursor.as_str().parse::<usize>().ok())
             .unwrap_or(0)
             .min(self.inbox.len());
-        Ok(Fetched {
+        let fetched = Fetched {
             items: self.inbox[start..].to_vec(),
             next: FetchCursor::from_opaque(self.inbox.len().to_string()),
-        })
+        };
+        check_fetched(&self.capabilities, &fetched)?;
+        Ok(fetched)
     }
 }
 
@@ -138,23 +141,40 @@ pub async fn check_provider(provider: &dyn MessageProvider, target: &Address, fo
             BAD_ADDRESS,
             "send: an address of another service is refused"
         );
-        let linked = RelayOptIn::given(foreign.clone(), foreign.clone(), foreign.clone());
+        let original = Incoming {
+            id: "1".to_owned(),
+            conversation: foreign.clone(),
+            from: foreign.clone(),
+            text: "hello".to_owned(),
+        };
+        let proof = |to: &Address| {
+            RelayOptIn::from_stored_record(OptInRecord {
+                author: foreign.clone(),
+                source: foreign.clone(),
+                target: to.clone(),
+            })
+        };
+        let relay = |from: &Incoming, to: &Address| Outgoing::relayed("hello", from, proof(to));
+        let refused = detail(provider.send(target, &relay(&original, foreign)).await);
         assert_eq!(
-            detail(
-                provider
-                    .send(target, &Outgoing::relayed("hello", linked))
-                    .await
-            ),
-            RELAY_NOT_LINKED,
+            refused, RELAY_NOT_LINKED,
             "send: a relay to a target the author did not link is refused"
         );
-        let opted = RelayOptIn::given(foreign.clone(), foreign.clone(), target.clone());
+        let other = Incoming {
+            from: target.clone(),
+            ..original.clone()
+        };
+        let refused = detail(provider.send(target, &relay(&other, target)).await);
+        assert_eq!(
+            refused, RELAY_NOT_LINKED,
+            "send: the opt-in of another author is refused"
+        );
         assert!(
             provider
-                .send(target, &Outgoing::relayed("hello", opted))
+                .send(target, &relay(&original, target))
                 .await
                 .is_ok(),
-            "send: a relay to the linked target goes"
+            "send: a relay with the opt-in of this message to the linked target goes"
         );
     }
     if capabilities.can(Ability::Fetch) {

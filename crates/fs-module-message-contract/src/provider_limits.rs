@@ -10,28 +10,46 @@ use fs_kernel_interfaces::module::Refusal;
 
 use crate::provider_refusal::bad_limits;
 
+/// The most characters one text may be, whatever a profile says.
+pub const MAX_TEXT_CEILING: usize = 65_536;
+/// The longest a fetch may wait, whatever a profile says.
+pub const MAX_FETCH_WAIT_CEILING: Duration = Duration::from_secs(120);
+/// The most items one fetch may bring, whatever a profile says.
+pub const MAX_ITEMS_CEILING: usize = 1_000;
+
 /// The limits of one account of one service.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AccountLimits {
     max_text_chars: usize,
+    max_items_per_fetch: usize,
     min_gap_per_target: Duration,
     retry_after_floor: Duration,
     max_fetch_wait: Duration,
 }
 
 impl AccountLimits {
-    /// Checks the limits: the text bound and the gap and floor are not zero. A zero `max_fetch_wait` is allowed (poll without waiting).
+    /// Checks the limits: the text bound, the item bound, the gap and the floor are not zero, and the text bound, the item bound and the
+    /// fetch wait are within the ceilings of this crate. A zero `max_fetch_wait` is allowed (poll without waiting).
     pub fn new(
         max_text_chars: usize,
+        max_items_per_fetch: usize,
         min_gap_per_target: Duration,
         retry_after_floor: Duration,
         max_fetch_wait: Duration,
     ) -> Result<Self, Refusal> {
-        if max_text_chars == 0 || min_gap_per_target.is_zero() || retry_after_floor.is_zero() {
+        if max_text_chars == 0
+            || max_text_chars > MAX_TEXT_CEILING
+            || max_items_per_fetch == 0
+            || max_items_per_fetch > MAX_ITEMS_CEILING
+            || min_gap_per_target.is_zero()
+            || retry_after_floor.is_zero()
+            || max_fetch_wait > MAX_FETCH_WAIT_CEILING
+        {
             return Err(bad_limits());
         }
         Ok(Self {
             max_text_chars,
+            max_items_per_fetch,
             min_gap_per_target,
             retry_after_floor,
             max_fetch_wait,
@@ -42,6 +60,12 @@ impl AccountLimits {
     #[must_use]
     pub const fn max_text_chars(&self) -> usize {
         self.max_text_chars
+    }
+
+    /// The most items one fetch may bring.
+    #[must_use]
+    pub const fn max_items_per_fetch(&self) -> usize {
+        self.max_items_per_fetch
     }
 
     /// The shortest time between two sends to one target.

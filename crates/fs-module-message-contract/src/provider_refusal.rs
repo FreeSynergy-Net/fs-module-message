@@ -17,6 +17,8 @@ pub const RELAY_NOT_LINKED: &str = "relay-not-linked";
 pub const ABILITY_MISSING: &str = "ability-missing";
 /// Detail code: the limits of an account are not valid (a zero where a bound is needed).
 pub const BAD_LIMITS: &str = "bad-limits";
+/// Detail code: a fetch brought more items than the limits allow, or an item is not valid (too long, a control character).
+pub const FETCHED_REFUSED: &str = "fetched-refused";
 /// Detail code: the service asks to wait (a flood wait); ask again after the floor of the limits.
 pub const FLOOD_WAIT: &str = "flood-wait";
 
@@ -60,4 +62,10 @@ pub fn bad_limits() -> Refusal {
 #[must_use]
 pub fn flood_wait() -> Refusal {
     Refusal::saying(&kinds::UNAVAILABLE, FLOOD_WAIT)
+}
+
+/// What a fetch brought is over the limits or not valid; nothing is handed up.
+#[must_use]
+pub fn fetched_refused() -> Refusal {
+    Refusal::saying(&kinds::INVALID, FETCHED_REFUSED)
 }

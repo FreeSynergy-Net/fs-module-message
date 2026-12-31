@@ -44,12 +44,16 @@ pub use engine_guard::{EngineGuard, SenderLookup};
 pub use guard_attach::GuardAttach;
 pub use guard_writes::{GuardProfile, GuardWrites, PlacedCall, SettledCalls};
 pub use message_action::MessageAction;
-pub use message_provider::{MessageProvider, check_send};
+pub use message_provider::{MessageProvider, check_fetched, check_send};
 pub use message_reads::{EntryCursor, EntryPage, Lease, MessageEntry, MessageReads};
 pub use provider_address::{Address, AddressScheme};
 pub use provider_credential::{Ability, Capabilities, CredentialKind};
-pub use provider_limits::{AccountLimits, FetchWait};
-pub use provider_message::{FetchCursor, Fetched, Incoming, Origin, Outgoing, RelayOptIn, Sent};
+pub use provider_limits::{
+    AccountLimits, FetchWait, MAX_FETCH_WAIT_CEILING, MAX_ITEMS_CEILING, MAX_TEXT_CEILING,
+};
+pub use provider_message::{
+    FetchCursor, Fetched, Incoming, OptInRecord, Origin, Outgoing, RelayOptIn, Sent,
+};
 pub use report_gate::ReportGate;
 pub use risk_class::{risk_class_of, wire_risk_of};
 pub use sender_kind::SenderKind;

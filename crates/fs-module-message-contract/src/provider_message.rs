@@ -6,7 +6,20 @@
 
 use crate::Address;
 
-/// What the author of a message agreed to: it may be relayed from `source` to `target`, and both are linked by the author.
+/// The record of an opt-in as the message module stores it: the author agreed that what they wrote in `source` may be relayed to
+/// `target`. Plain data read from the store; it is not yet a proof.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OptInRecord {
+    /// Who agreed.
+    pub author: Address,
+    /// Where the author's text is.
+    pub source: Address,
+    /// Where the author linked it to go.
+    pub target: Address,
+}
+
+/// What the author of a message agreed to, read from a stored record. The only door that makes one is
+/// [`RelayOptIn::from_stored_record`], guarded by the sealed-constructor gate: no caller can write a consent of its own.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RelayOptIn {
     author: Address,
@@ -15,13 +28,15 @@ pub struct RelayOptIn {
 }
 
 impl RelayOptIn {
-    /// Records the opt-in. The caller holds the author's own, recorded agreement for exactly this source and this target.
+    /// Turns the stored record of an opt-in into the proof the port takes. Only the store layer of the message module calls it (a
+    /// sealed constructor, listed in the tool's `sealed-constructors.toml`); every other caller gets its proof from that layer.
+    #[doc(hidden)]
     #[must_use]
-    pub const fn given(author: Address, source: Address, target: Address) -> Self {
+    pub fn from_stored_record(record: OptInRecord) -> Self {
         Self {
-            author,
-            source,
-            target,
+            author: record.author,
+            source: record.source,
+            target: record.target,
         }
     }
 
@@ -49,8 +64,16 @@ impl RelayOptIn {
 pub enum Origin {
     /// The sender wrote it for this target.
     Own,
-    /// Taken from another place, with the author's opt-in.
-    Relayed(RelayOptIn),
+    /// Taken from a message that arrived, with the author's opt-in. `author` and `source` are those of the arrived message itself,
+    /// so the provider can check that the opt-in is the one of THIS message.
+    Relayed {
+        /// Who wrote the original.
+        author: Address,
+        /// The conversation it was written in.
+        source: Address,
+        /// What the author agreed to.
+        opt_in: RelayOptIn,
+    },
 }
 
 /// A message to send.
@@ -70,12 +93,16 @@ impl Outgoing {
         }
     }
 
-    /// A message taken from another place; there is no way to make one without the author's opt-in.
+    /// A message taken from `original`; there is no way to make one without the author's opt-in.
     #[must_use]
-    pub fn relayed(text: impl Into<String>, opt_in: RelayOptIn) -> Self {
+    pub fn relayed(text: impl Into<String>, original: &Incoming, opt_in: RelayOptIn) -> Self {
         Self {
             text: text.into(),
-            origin: Origin::Relayed(opt_in),
+            origin: Origin::Relayed {
+                author: original.from.clone(),
+                source: original.conversation.clone(),
+                opt_in,
+            },
         }
     }
 
