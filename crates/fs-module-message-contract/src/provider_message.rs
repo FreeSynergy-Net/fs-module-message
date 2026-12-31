@@ -125,11 +125,12 @@ impl Outgoing {
         }
     }
 
-    /// A message taken from `original`; there is no way to make one without the author's opt-in.
+    /// A message taken from `original`: its text is the original's text, word for word (a connection may add its own frame, never
+    /// other words under the author's name); there is no way to make one without the author's opt-in.
     #[must_use]
-    pub fn relayed(text: impl Into<String>, original: &Incoming, opt_in: RelayOptIn) -> Self {
+    pub fn relayed(original: &Incoming, opt_in: RelayOptIn) -> Self {
         Self {
-            text: text.into(),
+            text: original.text.clone(),
             origin: Origin::Relayed(Box::new(Relay {
                 author: original.from.clone(),
                 source: original.conversation.clone(),

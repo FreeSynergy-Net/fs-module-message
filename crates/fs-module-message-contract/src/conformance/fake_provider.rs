@@ -154,7 +154,7 @@ pub async fn check_provider(provider: &dyn MessageProvider, target: &Address, fo
                 to.clone(),
             ))
         };
-        let relay = |from: &Incoming, to: &Address| Outgoing::relayed("hello", from, proof(to));
+        let relay = |from: &Incoming, to: &Address| Outgoing::relayed(from, proof(to));
         let refused = detail(provider.send(target, &relay(&original, foreign)).await);
         assert_eq!(
             refused, RELAY_NOT_LINKED,
@@ -169,11 +169,14 @@ pub async fn check_provider(provider: &dyn MessageProvider, target: &Address, fo
             refused, RELAY_NOT_LINKED,
             "send: the opt-in of another author is refused"
         );
+        let relayed = relay(&original, target);
+        assert_eq!(
+            relayed.text(),
+            original.text,
+            "send: a relay carries the original text and no other"
+        );
         assert!(
-            provider
-                .send(target, &relay(&original, target))
-                .await
-                .is_ok(),
+            provider.send(target, &relayed).await.is_ok(),
             "send: a relay with the opt-in of this message to the linked target goes"
         );
     }
